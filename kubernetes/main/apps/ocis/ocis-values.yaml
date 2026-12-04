@@ -164,5 +164,9 @@ data:
             schedule: "47 * * * *"
       web:
         config:
+          oidc:
+            # offline_access: authentik issues a refresh token, so web stays signed in
+            # without relying on the authentik browser session (silent renew).
+            webClientScope: openid profile email offline_access
           feedbackLink:
             enabled: false
