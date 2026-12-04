@@ -136,8 +136,8 @@ data:
           purgeExpiredTrashBinItems:
             enabled: true
             schedule: "17 * * * *"
-            personalDeleteBefore: 30d
-            projectDeleteBefore: 30d
+            personalDeleteBefore: 720h
+            projectDeleteBefore: 720h
           restartPostprocessing:
             enabled: true
             schedule: "32 * * * *"
@@ -164,5 +164,9 @@ data:
             schedule: "47 * * * *"
       web:
         config:
+          oidc:
+            # offline_access: authentik issues a refresh token, so web stays signed in
+            # without relying on the authentik browser session (silent renew).
+            webClientScope: openid profile email offline_access
           feedbackLink:
             enabled: false
