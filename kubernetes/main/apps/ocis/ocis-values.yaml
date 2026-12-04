@@ -136,8 +136,8 @@ data:
           purgeExpiredTrashBinItems:
             enabled: true
             schedule: "17 * * * *"
-            personalDeleteBefore: 30d
-            projectDeleteBefore: 30d
+            personalDeleteBefore: 720h
+            projectDeleteBefore: 720h
           restartPostprocessing:
             enabled: true
             schedule: "32 * * * *"

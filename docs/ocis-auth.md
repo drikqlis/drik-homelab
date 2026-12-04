@@ -11,5 +11,8 @@ OpenTofu here only manages users/groups. These were changed by hand on 2026-12-0
 ## In this repo
 - `ocis-values.yaml`: `services.web.config.oidc.webClientScope` includes `offline_access`, so oCIS web gets a refresh token.
 
-## Gotcha: oCIS HelmRelease has been failing
-The `ocis` GitRepository tracks `owncloud/ocis-charts` `main` (chart 0.8.0 now). `version: 0.7.*` does not apply to git sources. Since then every upgrade fails the chart schema (`purgeExpiredTrashBinItems.*DeleteBefore` pattern, `features.sharing.users.search.showUserEmail`). Value changes here do **not** reach the cluster until that is fixed. Check: `kubectl -n ocis get helmrelease ocis`.
+## oCIS chart source (Flux)
+- `bootstrap/helm-repos/ocis-helm-repo.yaml` pins `owncloud/ocis-charts` to commit `1614726` = last chart 0.7.x (oCIS 7.1.x). `version: 0.7.*` in the HelmRelease does not limit git sources, so tracking `main` pulled chart 0.8.0 (oCIS 8 baseline) and every upgrade failed the values schema (~8400 failures, release stuck at revision 33 from 2025-04-03).
+- Chart schema needs Go durations: `purgeExpiredTrashBinItems.*DeleteBefore: 720h` (was `30d`, rejected).
+- oCIS 8 upgrade later: move the pin to a 0.8.x commit + image tag together; replace `features.sharing.users.search.showUserEmail: true` with `displayedAttributes: [mail]`.
+- Check: `kubectl -n ocis get helmrelease ocis` (Ready=True) and `helm -n ocis history ocis`.
