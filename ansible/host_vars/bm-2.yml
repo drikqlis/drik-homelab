@@ -38,10 +38,18 @@ zfs_zpools:
     compression: "off"
     datasets:
       - name: vm-nvme
+        set_properties: &vm_image
+          recordsize: "16384"
+          compression: lz4
       - name: vm-nvme/nas-1
+        set_properties: *vm_image
       - name: vm-nvme/kube-1
+        set_properties: *vm_image
       - name: vm-nvme/kube-2
+        set_properties: *vm_image
       - name: vm-nvme/kube-3
+        set_properties: *vm_image
       - name: vm-nvme/kube-4
+        set_properties: *vm_image
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_bm-2', field='zfs_devices_nvme_2') | first }}"
