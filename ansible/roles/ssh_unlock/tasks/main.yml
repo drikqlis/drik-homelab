@@ -36,14 +36,10 @@
     - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
   notify: "ssh_unlock : Rebuild initramfs"
 
-- name: Remove old hook and unlock script
+- name: Remove old unlock script
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: /usr/local/bin/zfs-unlock
     state: absent
-  loop:
-    - /etc/initcpio/install/arp-announce
-    - /etc/initcpio/hooks/arp-announce
-    - /usr/local/bin/zfs-unlock
 
 
 - name: Initramfs network and SSH hooks
