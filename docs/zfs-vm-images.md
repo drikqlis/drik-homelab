@@ -23,6 +23,13 @@ virsh start kube-2
 - Then, with the image on encrypted storage: `-t zfs_unlock -l <vm>` (docs/zfs-unlock.md), reboot the VM, it must come up without a prompt.
 - Old datasets stay until all VMs run from the new ones (rollback = old path in the XML).
 
+## New VM
+VM definitions are not in code yet (Everything-as-code task). A new VM needs:
+- dataset `vm/<vm>` in the bm host_vars (inherits encryption + 16K), disk `/mnt/vm/<vm>/<vm>.img` (raw, `discard='unmap'`)
+- firmware `OVMF_CODE.secboot.4m.fd` (Secure Boot), TPM `tpm-crb` emulator 2.0
+- the VM in inventory group `vm` and in `kvm_autostart_vms`
+- install with `install.yml` as usual (root pool prompts), enroll Secure Boot keys, then `configure.yml`: `zfs_unlock` seals the passphrase in the vTPM. If PCR 7 changes later (Secure Boot keys), the next `-t zfs_unlock` run re-seals.
+
 ## Wear
 - `smartctl -a /dev/nvme1n1`: `Percentage Used`, `Available Spare`, `Media and Data Integrity Errors`. smartd logs changes (docs/smart.md).
 - Write rate: `zpool iostat nvme2 60 2` vs guest writes `virsh domblkstat <vm>`.
