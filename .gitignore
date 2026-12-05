@@ -7,7 +7,7 @@ ansible/files/*-keys
 *.remmina
 ansible/vault_pass
 ansible/files/users/*
-ansible/venv
+ansible/.venv
 .terraform*
 !.terraform.lock.hcl
 *.tfvars

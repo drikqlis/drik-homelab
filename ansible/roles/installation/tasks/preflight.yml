@@ -4,7 +4,7 @@
   ansible.builtin.fail:
     msg: "This host is not booted from the Arch install media!"
   when:
-    - ansible_nodename != 'archiso'
+    - ansible_facts['nodename'] != 'archiso'
     - installation_no_hostname_check | default(true) | bool
 
 - name: Set polish keyboard

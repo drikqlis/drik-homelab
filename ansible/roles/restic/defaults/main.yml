@@ -5,7 +5,7 @@ restic_rclone_client_id: example
 restic_rclone_client_secret: example
 restic_rclone_token: example
 
-restic_repository: "rclone:gdrive:restic/{{ ansible_hostname }}"
+restic_repository: "rclone:gdrive:restic/{{ ansible_facts['hostname'] }}"
 restic_backup_dirs: "/etc /home /root /var"
 restic_exclude: []
 restic_keep_daily: "14"

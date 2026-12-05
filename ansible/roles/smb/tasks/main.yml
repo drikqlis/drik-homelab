@@ -28,7 +28,7 @@
 
 - name: Fetch current smbpasswd users
   ansible.builtin.command: /usr/bin/pdbedit -L
-  register: pdb_users
+  register: smb_pdb_users
   changed_when: false
 
 - name: Set Samba password for user
@@ -37,7 +37,7 @@
     stdin: |
       {{ smb_user_password }}
       {{ smb_user_password }}
-  when: pdb_users.stdout.find(smb_user_name) == -1
+  when: smb_pdb_users.stdout.find(smb_user_name) == -1
   changed_when: true
   no_log: true
   notify: "smb : Restart smb"
