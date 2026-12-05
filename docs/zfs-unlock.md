@@ -22,7 +22,8 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - The passphrase is the one secret behind everything: keep it long.
 
 ## SSH unlock on bm (role `ssh_unlock`, group `baremetal`)
-- Initramfs gets `netconf` + `tinyssh` inserted before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`), static IP on one NIC (`ssh_unlock_interface`: bm-1 eno3, bm-2 eno2: the NIC that is the active bond slave) via `/etc/cmdline.d/ssh-unlock.conf`, NIC driver added to MODULES, udev `75-net-description.rules` (net_id) + `80-net-setup-link.rules` + `99-default.link` added so the NIC gets its `eno*` name in the initramfs (without them it is still `eth*` there and `ipconfig` fails: seen on bm-1 2026-12-05).
+- Initramfs gets `netconf` + `arp-announce` + `tinyssh` inserted before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`), static IP on one NIC (`ssh_unlock_interface`: bm-1 eno3, bm-2 eno2: the NIC that is the active bond slave) via `/etc/cmdline.d/ssh-unlock.conf`, NIC driver added to MODULES, udev `75-net-description.rules` (net_id) + `80-net-setup-link.rules` + `99-default.link` added so the NIC gets its `eno*` name in the initramfs (without them it is still `eth*` there and `ipconfig` fails: seen on bm-1 2026-12-05).
+- `arp-announce` pings the gateway right after netconf: the running system answers with the bridge MAC (br0), so without it the router keeps the old ARP entry and SSH times out until it expires (up to 20 min on OPNsense).
 - Keys: `ssh_pub_keys` → `/etc/tinyssh/root_key`; host key converted from `/etc/ssh/ssh_host_ed25519_key` (same fingerprint as the running host).
 - Unlock: `ssh -t root@<bm> /usr/local/bin/zfs-unlock` (`zfs load-key -a`, then kills the waiting console prompt so boot continues). The console prompt keeps working in parallel.
 - LAN only; nothing is sent out (no Mullvad in the initramfs).

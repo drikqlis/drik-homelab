@@ -31,6 +31,18 @@
     mode: "0600"
   notify: "ssh_unlock : Rebuild initramfs"
 
+- name: Install gateway ping hook
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: arp-announce.install, dest: /etc/initcpio/install/arp-announce }
+    - { src: arp-announce.hook, dest: /etc/initcpio/hooks/arp-announce }
+  notify: "ssh_unlock : Rebuild initramfs"
+
 - name: Unlock script
   ansible.builtin.copy:
     src: zfs-unlock
