@@ -24,6 +24,7 @@ zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: hdd1
     raid: raidz2
+    trim: false
     properties:
       compression: zstd-3
       recordsize: "1048576"
