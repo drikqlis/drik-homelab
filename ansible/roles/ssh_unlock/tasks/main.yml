@@ -44,22 +44,15 @@
     - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
   notify: "ssh_unlock : Rebuild initramfs"
 
-- name: Remove old gateway ping hook
+- name: Remove old hook and unlock script
   ansible.builtin.file:
     path: "{{ item }}"
     state: absent
   loop:
     - /etc/initcpio/install/arp-announce
     - /etc/initcpio/hooks/arp-announce
+    - /usr/local/bin/zfs-unlock
 
-- name: Unlock script
-  ansible.builtin.copy:
-    src: zfs-unlock
-    dest: /usr/local/bin/zfs-unlock
-    owner: root
-    group: root
-    mode: "0755"
-  notify: "ssh_unlock : Rebuild initramfs"
 
 - name: Initramfs network and SSH hooks
   ansible.builtin.template:
