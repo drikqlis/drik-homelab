@@ -25,7 +25,6 @@
     mode: "0600"
   no_log: true
 
-# rclone writes refreshed tokens back to this file
 - name: Add rclone config
   ansible.builtin.template:
     src: rclone.conf.j2
@@ -33,16 +32,18 @@
     owner: root
     group: root
     mode: "0600"
-    force: false
   no_log: true
 
-- name: Add backup script
+- name: Add env and backup scripts
   ansible.builtin.template:
-    src: backup.sh.j2
-    dest: /opt/restic/backup.sh
+    src: "{{ item }}.j2"
+    dest: /opt/restic/{{ item }}
     owner: root
     group: root
     mode: "0700"
+  loop:
+    - env.sh
+    - backup.sh
 
 - name: Add backup service and timer
   ansible.builtin.template:

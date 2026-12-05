@@ -4,7 +4,8 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 
 ## How it works
 - systemd timer `restic-backup.timer` runs `/opt/restic/backup.sh` nightly (`restic_backup_run_hour`).
-- One repo per host: `rclone:gdrive:restic/<hostname>`. restic talks to Drive through rclone (`/opt/restic/rclone.conf`), no local copy.
+- One repo per host: `rclone:gdrive:restic/<hostname>`. restic talks to Drive through rclone, no local copy.
+- `/opt/restic/env.sh` sets the repo, password file and rclone config; source it for manual commands.
 - restic encrypts (AES-256, password-derived key) before upload; Drive only holds encrypted pack files.
 - The script creates the repo on the first run, backs up `restic_backup_dirs`, runs `forget` (keep 14 daily / 4 weekly / 6 monthly) nightly and `prune --max-unused 30%` + `check` weekly (Sunday). Weekly prune keeps re-uploads of repacked files low.
 - Exit code of the unit = worst of backup/forget/prune/check; `systemctl status restic-backup` shows failures.
@@ -18,7 +19,7 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 3. `drive.file`: rclone sees only files it created, not the rest of the Drive.
 
 ## Gotchas
-- rclone rewrites `rclone.conf` when it refreshes the token, so Ansible writes it only if missing (`force: false`). After changing a secret: delete `/opt/restic/rclone.conf` on the host and rerun the role.
+- rclone saves refreshed access tokens into its config. Ansible owns `/opt/restic/rclone.conf`; `env.sh` copies it to `/run/restic/rclone.conf` and rclone writes only to the copy. Google refresh tokens don't change on refresh, so the one in Bitwarden stays valid (unless revoked or unused for 6 months).
 - `use_trash = false`: deleted packs go away at once instead of filling the Drive trash (trash counts against the quota).
 - The Drive quota is shared with Gmail and Photos: a full quota stops backups and incoming mail.
 - Google allows ~750 GB/day of uploads; above it uploads fail for 24 h. `RCLONE_BWLIMIT=8.5M` (~730 GB/day) keeps the first upload of a large host under the cap (it takes days); later runs are incremental.
@@ -27,7 +28,7 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 
 ## Restore
 ```sh
-export RESTIC_REPOSITORY=rclone:gdrive:restic/<hostname> RESTIC_PASSWORD_FILE=/opt/restic/password RCLONE_CONFIG=/opt/restic/rclone.conf
+. /opt/restic/env.sh
 restic snapshots
 restic find 'IMG_2024*'
 restic ls latest /mnt/cloud/some/dir
