@@ -9,5 +9,6 @@ ansible/vault_pass
 ansible/files/users/*
 ansible/venv
 .terraform*
+!.terraform.lock.hcl
 *.tfvars
 terraform.tfstate*
