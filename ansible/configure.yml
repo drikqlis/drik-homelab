@@ -65,6 +65,12 @@
           when: docker_enabled | bool
           tags: [docker]
 
+        - name: ZFS unlock with key files
+          ansible.builtin.import_role:
+            name: zfs_unlock
+          when: zfs_unlock_enabled | bool
+          tags: [zfs_unlock]
+
         - name: ZFS configuration
           ansible.builtin.import_role:
             name: zfs

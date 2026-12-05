@@ -31,24 +31,35 @@ network_config:
   dns4: 192.168.100.1
   dns4_search: "{{ localdomain }}"
 
+kvm_autostart_vms:
+  - nas-1
+  - kube-2
+  - kube-3
+  - kube-4
+
 zfs_additional_drives_enabled: true
+zfs_dataset_keys:
+  nvme2/vm: "{{ lookup('community.general.bitwarden', 'host_vars_bm-2', field='zfs_key_nvme2_vm') | first }}"
 zfs_zpools:
   - name: nvme2
     encryption: false
     compression: zstd-1
     datasets:
       - name: vm-nvme
-        set_properties: &vm_image
-          recordsize: "16384"
       - name: vm-nvme/nas-1
-        set_properties: *vm_image
       - name: vm-nvme/kube-1
-        set_properties: *vm_image
       - name: vm-nvme/kube-2
-        set_properties: *vm_image
       - name: vm-nvme/kube-3
-        set_properties: *vm_image
       - name: vm-nvme/kube-4
-        set_properties: *vm_image
+      - name: vm
+        encrypted: true
+      - name: vm/nas-1
+        recordsize: 16K
+      - name: vm/kube-2
+        recordsize: 16K
+      - name: vm/kube-3
+        recordsize: 16K
+      - name: vm/kube-4
+        recordsize: 16K
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_bm-2', field='zfs_devices_nvme_2') | first }}"

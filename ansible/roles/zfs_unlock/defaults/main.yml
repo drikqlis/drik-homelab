@@ -1,0 +1,5 @@
+---
+
+zfs_unlock_passphrase: "{{ crypt_passphrase }}"
+zfs_unlock_pools:
+  - "{{ installation_drive.root_zpool }}"

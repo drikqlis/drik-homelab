@@ -5,3 +5,4 @@ gpu_manufacturer: virt
 kvm_enabled: false
 
 network_interface: enp1s0
+zfs_unlock_enabled: true

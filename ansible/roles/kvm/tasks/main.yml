@@ -121,3 +121,10 @@
         state: present
       register: kvm_slave_bridge_result
       notify: Reboot after kvm network change
+
+- name: Autostart VMs
+  community.libvirt.virt:
+    name: "{{ item }}"
+    autostart: true
+  loop: "{{ kvm_autostart_vms }}"
+  tags: kvm_autostart

@@ -1,23 +1,28 @@
 # ZFS datasets for VM images (bm-1, bm-2)
 
-VM disks are raw files in `nvme2/vm-nvme/<vm>` (`/mnt/vm-nvme/<vm>/<vm>.img`).
+VM disks are raw files in `nvme2/vm/<vm>` (`/mnt/vm/<vm>/<vm>.img`). The old `nvme2/vm-nvme/<vm>` datasets are being replaced; remove them from host_vars once destroyed.
 
 ## Properties
-- `recordsize=16K` per dataset (`set_properties` in host_vars; in bytes so the check stays idempotent), `compression=zstd-1` on the pool (`compression` of the zpool entry, inherited). Both applied by the zfs role with `community.general.zfs`, also on existing pools.
-- Why: with the old `recordsize=1M` every small sync write from a guest rewrote a whole 1 MB record. Guests wrote ~2 MB/s, the NVMe ~29 MB/s; bm-2's Samsung 980 reached 183% rated wear.
-- A new recordsize applies to new writes only. Existing images keep 1M records until rewritten.
+- `nvme2/vm` is encrypted (aes-256-gcm, hex key). Key: Bitwarden `host_vars_<bm>` field `zfs_key_nvme2_vm` → `/etc/zfs/keys/nvme2-vm.key` on the bm's encrypted root pool; `zfs-load-key.service` loads it at boot. Children inherit the encryption.
+- `recordsize=16K` per VM dataset (zfs role, at creation), `compression=zstd-1` on the pool (zpool entry `compression`, applied to existing pools too).
+- Why 16K: with the old `recordsize=1M` every small sync write from a guest rewrote a whole 1 MB record. Guests wrote ~2 MB/s, the NVMe ~29 MB/s; bm-2's Samsung 980 reached 183% rated wear.
+- `recordsize`, `compression` and encryption apply to new writes / new datasets only: images must be copied into the new datasets.
+- VMs listed in `kvm_autostart_vms` (host_vars) start with libvirt.
 
-## Rewrite an image (one VM at a time)
+## Move a VM into its new dataset (one VM at a time)
 ```
 virsh shutdown kube-2
 virsh domstate kube-2
-cd /mnt/vm-nvme/kube-2
-cp -p --sparse=always kube-2.img kube-2.img.new && mv kube-2.img.new kube-2.img
+cp --sparse=always /mnt/vm-nvme/kube-2/kube-2.img /mnt/vm/kube-2/kube-2.img
+virsh dumpxml --inactive kube-2 > /root/kube-2.xml
+sed -i 's#/mnt/vm-nvme/kube-2/#/mnt/vm/kube-2/#' /root/kube-2.xml
+virsh define /root/kube-2.xml
 virsh start kube-2
 ```
-- Wait for `shut off` before copying. Control-plane VMs (kube-1..3): one at a time, check etcd health before the next.
-- Old blocks stay pinned by sanoid snapshots until those expire (14 days): needs free space of about the image size meanwhile.
-- Check the write rate: `zpool iostat nvme2 60 2` vs guest writes `virsh domblkstat <vm>`.
+- Wait for `shut off` before copying. Control-plane VMs (kube-1..3): check etcd health before the next one.
+- Then, with the image on encrypted storage: `-t zfs_unlock -l <vm>` (docs/zfs-unlock.md), reboot the VM, it must come up without a prompt.
+- Old datasets stay until all VMs run from the new ones (rollback = old path in the XML).
 
 ## Wear
 - `smartctl -a /dev/nvme1n1`: `Percentage Used`, `Available Spare`, `Media and Data Integrity Errors`. smartd logs changes (docs/smart.md).
+- Write rate: `zpool iostat nvme2 60 2` vs guest writes `virsh domblkstat <vm>`.

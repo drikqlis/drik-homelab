@@ -4,6 +4,7 @@
   ansible.builtin.shell: set -o pipefail && zpool list -H | grep ^{{ zpool.name }}
   changed_when: false
   failed_when: false
+  check_mode: false
   register: zfs_zpool_list
 
 - name: Create encrypted zpool
@@ -55,7 +56,28 @@
   ansible.builtin.shell: set -o pipefail && zfs list -H -t fs -o name
   changed_when: false
   failed_when: false
+  check_mode: false
   register: zfs_datasets_list
+
+- name: Create key directory
+  ansible.builtin.file:
+    path: /etc/zfs/keys
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
+
+- name: Write dataset keys
+  ansible.builtin.copy:
+    content: "{{ zfs_dataset_keys[zpool.name + '/' + item.name] }}"
+    dest: /etc/zfs/keys/{{ zpool.name }}-{{ item.name | replace('/', '-') }}.key
+    owner: root
+    group: root
+    mode: "0400"
+  loop: "{{ zpool.datasets }}"
+  when: item.encrypted | default(false)
+  no_log: true
 
 - name: Create datasets
   ansible.builtin.command:
@@ -64,18 +86,11 @@
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
       -o recordsize={{ item.recordsize | default(zfs_default_recordsize) }}
       {{ item.properties | default('') | trim }}
+      {{ ('-o encryption=aes-256-gcm -o keyformat=hex -o keylocation=file:///etc/zfs/keys/' + zpool.name + '-' + (item.name | replace('/', '-')) + '.key') if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
-  when: item.name not in zfs_datasets_list.stdout
+  when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines
   changed_when: true
-
-- name: Set dataset properties
-  community.general.zfs:
-    name: "{{ zpool.name }}/{{ item.name }}"
-    state: present
-    extra_zfs_properties: "{{ item.set_properties }}"
-  loop: "{{ zpool.datasets }}"
-  when: item.set_properties is defined
 
 - name: Mount datasets
   ansible.builtin.command: zfs mount -a
