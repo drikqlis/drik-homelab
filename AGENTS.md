@@ -4,6 +4,7 @@ Homelab infra: `ansible/` (hosts and roles, servers and PCs), `kubernetes/` (Flu
 
 ## Rules
 - Bigger changes: branch + PR, never straight to `main` (Flux deploys `main`).
+- Server changes only through ansible (roles/host_vars), cluster through `kubernetes/` (Flux), cloud/authentik through `opentofu/`. One-off manual operations get written down.
 - Secrets never in git: 1Password/OnePasswordItem, Bitwarden lookups (Ansible), ansible-vault. tfstate/tfvars are git-ignored and live only in the ownCloud folder.
 
 ## Docs
@@ -12,4 +13,5 @@ Homelab infra: `ansible/` (hosts and roles, servers and PCs), `kubernetes/` (Flu
 - `docs/ocis-auth.md`: oCIS/authentik login settings (what lives in the authentik DB), oCIS chart pin.
 - `docs/jellyfin.md`: Authentik password reset steps.
 - `docs/mailcow.md`: mailcow on vps-1: host nginx/TLS setup, update procedure, rollback, known issues.
+- `docs/zfs-snapshots.md`: sanoid/syncoid PVC snapshots and replication to nas-1, space handling (refquota, reserved dataset), re-seed and restore (added in PR #7).
 - `docs/signal-cli.md`: signal-cli REST API: numbers, consumers, version limits.
