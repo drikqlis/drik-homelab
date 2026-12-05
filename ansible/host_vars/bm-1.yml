@@ -24,6 +24,7 @@ network_bond_slaves:
   - eno3
   - eno4
 network_interface: bond0
+ssh_unlock_interface: eno3
 network_config:
   connection_name: "Wired connection 1"
   ipv4: 192.168.100.51/24
@@ -31,14 +32,28 @@ network_config:
   dns4: 192.168.100.1
   dns4_search: "{{ localdomain }}"
 
+kvm_autostart_vms:
+  - kube-1
+  - kube-5
+
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme2
     encryption: false
-    compression: "off"
+    properties:
+      compression: "off"
     datasets:
       - name: vm-nvme
       - name: vm-nvme/kube-1
       - name: vm-nvme/kube-5
+      - name: vm
+        properties:
+          encryption: aes-256-gcm
+          keyformat: passphrase
+          keylocation: file:///etc/zfs/keys/zfs.key
+          recordsize: "16384"
+          primarycache: metadata
+      - name: vm/kube-1
+      - name: vm/kube-5
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_bm-1', field='zfs_devices_nvme_2') | first }}"

@@ -4,26 +4,21 @@
   ansible.builtin.shell: set -o pipefail && zpool list -H | grep ^{{ zpool.name }}
   changed_when: false
   failed_when: false
+  check_mode: false
   register: zfs_zpool_list
+
+- name: Set pool properties
+  ansible.builtin.set_fact:
+    zfs_pool_properties: "{{ zfs_default_pool_properties | combine(zpool.properties | default({})) }}"
 
 - name: Create encrypted zpool
   ansible.builtin.expect:
     command: >
       zpool create -o ashift=12
-      -O acltype=posixacl
-      -O relatime=on
       -o autotrim=on
       -o autoexpand=on
-      -O xattr=sa
-      -O dnodesize=legacy
-      -O normalization=formD
-      -O mountpoint=none
-      -O canmount=off
-      -O compression={{ zpool.compression | default(zfs_default_zpool_compression) }}
-      -O devices=off
+      {% for k, v in zfs_pool_properties.items() %}-O {{ k }}={{ v }} {% endfor %}
       {{ '-O encryption=aes-256-gcm -O keyformat=passphrase -O keylocation=prompt' if zpool.encryption | default(true) else '' }}
-      -O recordsize={{ zpool.recordsize | default(zfs_default_recordsize) }}
-      {{ zpool.additional_properties | default('') | trim }}
       {{ zpool.name }} {{ zpool.raid | default('') }}
       {{ zpool.devices | join(' ') }}
     responses:
@@ -32,34 +27,45 @@
   changed_when: true
   when: zpool.name not in zfs_zpool_list.stdout
 
-- name: Enable weekly scrub timer
-  ansible.builtin.systemd:
-    name: zfs-scrub-weekly@{{ zpool.name }}.timer
-    enabled: true
-  when: zpool.raid is defined
-
-- name: Enable monthly trimming
-  ansible.builtin.systemd:
-    name: zfs-trim@{{ zpool.name }}.timer
-    enabled: true
+- name: Apply pool properties to an existing pool
+  community.general.zfs:
+    name: "{{ zpool.name }}"
+    state: present
+    extra_zfs_properties: "{{ zfs_pool_properties }}"
 
 - name: Check if datasets already exist
   ansible.builtin.shell: set -o pipefail && zfs list -H -t fs -o name
   changed_when: false
   failed_when: false
+  check_mode: false
   register: zfs_datasets_list
+
+- name: Key file for encrypted datasets
+  ansible.builtin.import_role:
+    name: zfs_unlock
+    tasks_from: key.yml
+  when: zpool.datasets | selectattr('properties.encryption', 'defined') | list | length > 0
 
 - name: Create datasets
   ansible.builtin.command:
     cmd: >
       zfs create
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
-      -o recordsize={{ item.recordsize | default(zfs_default_recordsize) }}
-      {{ item.properties | default('') | trim }}
+      {% for k, v in (item.properties | default({})).items() %}-o {{ k }}={{ v }} {% endfor %}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
-  when: item.name not in zfs_datasets_list.stdout
+  when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines
   changed_when: true
+
+- name: Apply dataset properties to existing datasets
+  community.general.zfs:
+    name: "{{ zpool.name }}/{{ item.name }}"
+    state: present
+    extra_zfs_properties: "{{ item.properties }}"
+  loop: "{{ zpool.datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.properties is defined and (zpool.name + '/' + item.name) in zfs_datasets_list.stdout_lines
 
 - name: Mount datasets
   ansible.builtin.command: zfs mount -a

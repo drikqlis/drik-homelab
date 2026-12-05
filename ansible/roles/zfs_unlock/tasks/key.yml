@@ -1,0 +1,38 @@
+---
+
+- name: List encryption roots
+  ansible.builtin.command: zfs list -H -o encryptionroot
+  register: zfs_unlock_list
+  changed_when: false
+  check_mode: false
+
+- name: Set encryption roots
+  ansible.builtin.set_fact:
+    zfs_unlock_roots: "{{ zfs_unlock_list.stdout_lines | unique | reject('equalto', '-') | list }}"
+
+- name: Check the passphrase unlocks every encryption root
+  ansible.builtin.command:
+    cmd: zfs load-key -n -L prompt {{ item }}
+    stdin: "{{ zfs_unlock_passphrase }}"
+  loop: "{{ zfs_unlock_roots }}"
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: Create key directory
+  ansible.builtin.file:
+    path: /etc/zfs/keys
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write key file
+  ansible.builtin.copy:
+    content: "{{ zfs_unlock_passphrase }}"
+    dest: /etc/zfs/keys/zfs.key
+    owner: root
+    group: root
+    mode: "0400"
+  no_log: true
+  notify: "zfs_unlock : Rebuild initramfs"

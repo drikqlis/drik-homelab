@@ -1,0 +1,1 @@
+_zfs_tpm_hooks=(); for x in "${HOOKS[@]}"; do [[ $x == zfs ]] && _zfs_tpm_hooks+=(zfs-tpm); _zfs_tpm_hooks+=("$x"); done; HOOKS=("${_zfs_tpm_hooks[@]}")

@@ -10,11 +10,19 @@ zfs_zpools:
     datasets:
       - name: data
       - name: backup
-        properties: >
-          -o compression=zstd-9
+        properties:
+          compression: zstd-9
 
-zfs_default_zpool_compression: lz4
-zfs_default_recordsize: 1M
+zfs_default_pool_properties:
+  acltype: posix
+  relatime: "on"
+  xattr: sa
+  dnodesize: auto
+  normalization: formD
+  mountpoint: none
+  canmount: "off"
+  compression: lz4
+  devices: "off"
 
 zfs_lts_packages:
   - zfs-dkms

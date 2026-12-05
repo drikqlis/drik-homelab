@@ -1,0 +1,45 @@
+---
+
+- name: List pools
+  ansible.builtin.command: zpool list -H -o name
+  register: zfs_pool_list
+  changed_when: false
+  check_mode: false
+
+- name: Find old custom trim timers
+  ansible.builtin.find:
+    paths: /etc/systemd/system
+    patterns: zfs-trim@?*.timer
+    recurse: true
+    file_type: link
+  register: zfs_old_trim
+
+- name: Disable old custom trim timers
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: "{{ zfs_old_trim.files | map(attribute='path') | map('basename') | unique }}"
+
+- name: Remove old custom trim units
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ item }}
+    state: absent
+  loop:
+    - zfs-trim@.timer
+    - zfs-trim@.service
+
+- name: Enable trim timers
+  ansible.builtin.systemd:
+    name: zfs-trim-monthly@{{ item }}.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: "{{ zfs_pool_list.stdout_lines | difference(zfs_zpools | selectattr('trim', 'defined') | rejectattr('trim') | map(attribute='name')) }}"
+
+- name: Enable scrub timers
+  ansible.builtin.systemd:
+    name: zfs-scrub-{{ 'weekly' if item in zfs_zpools | selectattr('raid', 'defined') | map(attribute='name') else 'monthly' }}@{{ item }}.timer
+    enabled: true
+    state: started
+  loop: "{{ zfs_pool_list.stdout_lines }}"

@@ -1,0 +1,4 @@
+---
+
+ssh_unlock_interface: eno1
+ssh_unlock_netmask: 255.255.255.0

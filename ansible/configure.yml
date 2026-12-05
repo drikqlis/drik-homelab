@@ -65,11 +65,37 @@
           when: docker_enabled | bool
           tags: [docker]
 
+        - name: Boot config (initramfs hooks, modules, kernel cmdline)
+          ansible.builtin.import_role:
+            name: installation
+            tasks_from: boot.yml
+          when: boot_configure_enabled | bool
+          tags: [boot]
+
+        - name: SSH unlock in initramfs
+          ansible.builtin.import_role:
+            name: ssh_unlock
+          when: ssh_unlock_enabled | bool
+          tags: [ssh_unlock]
+
+        - name: ZFS unlock with key files
+          ansible.builtin.import_role:
+            name: zfs_unlock
+          when: zfs_unlock_enabled | bool
+          tags: [zfs_unlock]
+
         - name: ZFS configuration
           ansible.builtin.import_role:
             name: zfs
           when: zfs_additional_drives_enabled | bool and zfs_configure | default(false) | bool
           tags: [zfs]
+
+        - name: ZFS scrub and trim timers
+          ansible.builtin.import_role:
+            name: zfs
+            tasks_from: maintenance.yml
+          when: zfs_maintenance_enabled | bool
+          tags: [zfs_maintenance]
 
         - name: NFS configuration
           ansible.builtin.import_role:

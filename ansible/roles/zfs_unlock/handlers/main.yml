@@ -1,0 +1,6 @@
+---
+
+- name: Rebuild initramfs
+  ansible.builtin.command: mkinitcpio -P
+  changed_when: true
+  when: zfs_unlock_enabled | bool

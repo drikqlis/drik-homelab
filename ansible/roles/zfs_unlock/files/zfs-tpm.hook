@@ -1,0 +1,10 @@
+#!/usr/bin/ash
+
+run_hook() {
+    udevadm settle
+    mkdir -p /etc/zfs/keys
+    if ! tpm2 unseal -T device:/dev/tpmrm0 -c 0x81000100 -p pcr:sha256:7 > /etc/zfs/keys/zfs.key 2>/dev/null; then
+        rm -f /etc/zfs/keys/zfs.key
+        echo "zfs-tpm: unseal failed, falling back to the passphrase prompt"
+    fi
+}

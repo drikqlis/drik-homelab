@@ -22,7 +22,11 @@ CleanMethod = KeepCurrent
 Architecture = auto
 
 # Pacman won't upgrade packages listed in IgnorePkg and members of IgnoreGroup
+{% if pacman_ignore_packages %}
+IgnorePkg   = {{ pacman_ignore_packages | join(' ') }}
+{% else %}
 #IgnorePkg   =
+{% endif %}
 #IgnoreGroup =
 
 #NoUpgrade   =

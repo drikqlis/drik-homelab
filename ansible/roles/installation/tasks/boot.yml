@@ -1,0 +1,42 @@
+---
+
+- name: Find TPM driver
+  ansible.builtin.shell: set -o pipefail && systemd-cryptenroll --tpm2-device=list 2>&1 | grep -o "tpm_.*"
+  args:
+    executable: /bin/bash
+  register: installation_boot_tpm_driver
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Add mkinitcpio.conf hooks
+  ansible.builtin.lineinfile:
+    dest: "{{ installation_boot_root }}/etc/mkinitcpio.conf"
+    regexp: ^HOOKS=
+    line: HOOKS=({{ installation_mkinitcpio_hooks }})
+  notify: "installation : Rebuild initramfs"
+
+- name: Add mkinitcpio.conf modules
+  ansible.builtin.lineinfile:
+    dest: "{{ installation_boot_root }}/etc/mkinitcpio.conf"
+    regexp: ^MODULES=
+    line: MODULES=({{ (installation_mkinicpio_modules | trim + ' ' + installation_boot_tpm_driver.stdout) | trim }})
+  notify: "installation : Rebuild initramfs"
+
+- name: Create cmdline dir
+  ansible.builtin.file:
+    dest: "{{ installation_boot_root }}/etc/cmdline.d"
+    owner: root
+    group: root
+    mode: "0700"
+    state: directory
+
+- name: Configure kernel parametres
+  ansible.builtin.copy:
+    content: >
+      zfs={{ installation_zfs_root_dataset }} rw nosgx {{ installation_kernel_cmdline }}
+    dest: "{{ installation_boot_root }}/etc/cmdline.d/arch.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: "installation : Rebuild initramfs"

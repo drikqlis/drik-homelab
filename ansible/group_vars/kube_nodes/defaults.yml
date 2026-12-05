@@ -2,3 +2,9 @@
 
 kubernetes_enabled: true
 ufw_enabled: false
+pacman_ignore_packages:
+  - kubelet
+  - kubeadm
+  - kubectl
+  - containerd
+  - runc
