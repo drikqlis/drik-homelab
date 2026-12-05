@@ -30,7 +30,8 @@ network_config:
   dns4: 192.168.100.1
   dns4_search: "{{ localdomain }}"
 
-kvm_autostart_vms:
+kvm_nfs_vm: nas-1
+kvm_vms:
   - kube-1
   - kube-5
 
