@@ -26,6 +26,7 @@ zfs_zpools:
     raid: raidz2
     properties:
       compression: zstd-3
+      recordsize: "1048576"
     datasets:
       - name: media
       - name: cloud

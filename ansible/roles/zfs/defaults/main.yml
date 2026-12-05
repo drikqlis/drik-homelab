@@ -17,13 +17,12 @@ zfs_default_pool_properties:
   acltype: posix
   relatime: "on"
   xattr: sa
-  dnodesize: legacy
+  dnodesize: auto
   normalization: formD
   mountpoint: none
   canmount: "off"
   compression: lz4
   devices: "off"
-  recordsize: "1048576"
 
 zfs_lts_packages:
   - zfs-dkms
