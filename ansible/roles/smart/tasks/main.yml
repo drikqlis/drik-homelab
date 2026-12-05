@@ -1,0 +1,21 @@
+---
+
+- name: Ensure smartmontools is installed
+  community.general.pacman:
+    name: smartmontools
+    state: present
+
+- name: Add smartd config
+  ansible.builtin.template:
+    src: smartd.conf.j2
+    dest: /etc/smartd.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "smart : Restart smartd"
+
+- name: Enable smartd
+  ansible.builtin.systemd:
+    name: smartd
+    enabled: true
+    state: started

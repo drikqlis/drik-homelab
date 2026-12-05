@@ -15,6 +15,7 @@ gui_enabled: false
 kvm_enabled: false
 docker_enabled: false
 restic_enabled: false
+smart_enabled: false
 nfs_enabled: false
 smb_enabled: false
 kubernetes_enabled: false
