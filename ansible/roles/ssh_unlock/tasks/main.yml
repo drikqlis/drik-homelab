@@ -7,14 +7,6 @@
       - tinyssh
     state: present
 
-- name: Find network drivers
-  ansible.builtin.shell: set -o pipefail && for m in /sys/class/net/e*/device/driver/module; do basename "$(readlink -f "$m")"; done | sort -u | xargs
-  args:
-    executable: /bin/bash
-  register: ssh_unlock_driver
-  changed_when: false
-  check_mode: false
-
 - name: Create tinyssh directory
   ansible.builtin.file:
     path: /etc/tinyssh

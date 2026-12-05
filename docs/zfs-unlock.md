@@ -24,7 +24,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 ## SSH unlock on bm (role `ssh_unlock`, group `baremetal`)
 - Initramfs gets `ssh-net` + `tinyssh` + `zfsencryptssh` inserted before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`).
 - `ssh-net` (own hook): static IP from `ip=` in `/etc/cmdline.d/ssh-unlock.conf` (no device field) on the first port with a link (waits up to 20 s), then pings the gateway so the router learns that port's MAC (the running system uses the bridge MAC). Cleanup flushes the ports before switch-root.
-- NIC drivers of all ports go into MODULES; udev `75-net-description.rules` + `80-net-setup-link.rules` + `99-default.link` give the ports their `eno*` names there.
+- No udev naming in the initramfs (ports are `eth*` there; `ssh-net` doesn't need names). NIC drivers come in via the tinyssh hook (`add_checked_modules /drivers/net/`).
 - Needs plain switch ports: with a static LAG the switch sends to any member and the initramfs port misses it (bm LAGs on the TP-Link removed 2026-12-05; bond is `active-backup`, any single cable works).
 - Link comes up ~13 s after the tg3 driver loads (Dell BCM5720): `ssh-net` waits up to 20 s for a carrier.
 - Keys: `ssh_pub_keys` → `/etc/tinyssh/root_key`; host key converted from `/etc/ssh/ssh_host_ed25519_key` (same fingerprint as the running host).
