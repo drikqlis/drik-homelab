@@ -28,9 +28,10 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - LAN only; nothing is sent out (no Mullvad in the initramfs).
 
 ## Boot config on running hosts
-- `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf` and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.
+- `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf`, the kernel preset (UKI) and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.
 - Drop-ins only insert their hooks before `zfs` (they never replace the list), so they combine and follow install changes.
 
 ## Secure Boot on VMs
 - VMs enroll only our own sbctl keys (`installation_secure_boot_microsoft_keys: false` in group `vm`): OVMF has its own virtio/NVMe drivers, no Microsoft-signed option ROMs needed. Real hardware keeps the Microsoft keys (GPU/NIC option ROMs).
 - Existing VM to own keys only: `virsh start --reset-nvram <vm>` (firmware back to Setup Mode, boots `EFI/BOOT/BOOTX64.EFI`), then in the VM `sbctl enroll-keys`, reboot. Seal the TPM only after a boot with Secure Boot on (PCR 7 differs in Setup Mode).
+- All hosts boot UKIs (`/efi/EFI/Linux/arch-<kernel>.efi`, systemd-boot picks them up); the kernel command line is `/etc/cmdline.d/*.conf`. bm-1/bm-2 moved from loader entries + separate initramfs to UKI on 2026-12-05: the role removes the old entries and images (ESP is 510 MB, the fallback UKI ~245 MB).

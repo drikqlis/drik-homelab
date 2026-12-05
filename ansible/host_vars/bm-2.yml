@@ -13,7 +13,6 @@ gpu_manufacturer: intel
 system_language: en_PL
 kvm_enabled: true
 installation_secure_boot_enabled: false
-installation_uki_enabled: false
 
 installation_kernel_cmdline: intel_iommu=on iommu=pt
 
