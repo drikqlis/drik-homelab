@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+handle=0x81000100
+key=/etc/zfs/keys/zfs.key
+
+if [ "${1:-}" = --check ]; then
+    cmp -s <(tpm2 unseal -c "$handle" -p pcr:sha256:7 2>/dev/null) "$key"
+    exit
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+if tpm2 getcap handles-persistent | grep -qi "$handle"; then
+    tpm2 evictcontrol -Q -C o -c "$handle"
+fi
+tpm2 createprimary -Q -C o -c "$tmp/primary.ctx"
+tpm2 pcrread -Q sha256:7 -o "$tmp/pcr.bin"
+tpm2 createpolicy -Q --policy-pcr -l sha256:7 -f "$tmp/pcr.bin" -L "$tmp/policy"
+tpm2 create -Q -C "$tmp/primary.ctx" -a "fixedtpm|fixedparent" -L "$tmp/policy" -i "$key" -u "$tmp/key.pub" -r "$tmp/key.priv"
+tpm2 load -Q -C "$tmp/primary.ctx" -u "$tmp/key.pub" -r "$tmp/key.priv" -c "$tmp/key.ctx"
+tpm2 evictcontrol -Q -C o -c "$tmp/key.ctx" "$handle"

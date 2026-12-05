@@ -11,9 +11,57 @@
       keylocation: file:///etc/zfs/keys/zfs.key
   loop: "{{ zfs_unlock_roots }}"
 
-- name: Add key file to initramfs
-  ansible.builtin.lineinfile:
-    path: /etc/mkinitcpio.conf
-    regexp: ^FILES=
-    line: FILES=(/etc/zfs/keys/zfs.key)
+- name: Install TPM seal script
+  ansible.builtin.copy:
+    src: zfs-tpm-seal
+    dest: /usr/local/bin/zfs-tpm-seal
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Install initcpio TPM hook
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: zfs-tpm.install, dest: /etc/initcpio/install/zfs-tpm }
+    - { src: zfs-tpm.hook, dest: /etc/initcpio/hooks/zfs-tpm }
   notify: "zfs_unlock : Rebuild initramfs"
+
+- name: Create mkinitcpio drop-in directory
+  ansible.builtin.file:
+    path: /etc/mkinitcpio.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add TPM hook before zfs
+  ansible.builtin.template:
+    src: zfs-tpm.conf.j2
+    dest: /etc/mkinitcpio.conf.d/zfs-tpm.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "zfs_unlock : Rebuild initramfs"
+
+- name: Check the passphrase fits in the TPM
+  ansible.builtin.assert:
+    that: zfs_unlock_passphrase | length <= 128
+    quiet: true
+  no_log: true
+
+- name: Check the sealed passphrase
+  ansible.builtin.command: /usr/local/bin/zfs-tpm-seal --check
+  register: zfs_unlock_sealed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Seal the passphrase in the TPM (PCR 7)
+  ansible.builtin.command: /usr/local/bin/zfs-tpm-seal
+  when: zfs_unlock_sealed.rc != 0
+  changed_when: true

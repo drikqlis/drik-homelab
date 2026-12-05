@@ -1,0 +1,11 @@
+#!/bin/bash
+
+build() {
+    add_binary tpm2
+    add_binary /usr/lib/libtss2-tcti-device.so.0
+    add_runscript
+}
+
+help() {
+    echo "Unseals the ZFS passphrase from the TPM (PCR 7) into /etc/zfs/keys/zfs.key for the zfs hook."
+}

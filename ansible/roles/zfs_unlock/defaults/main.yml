@@ -1,3 +1,4 @@
 ---
 
 zfs_unlock_passphrase: "{{ crypt_passphrase }}"
+zfs_unlock_mkinitcpio_hooks: base udev autodetect microcode modconf kms keyboard keymap consolefont block zfs-tpm zfs filesystems
