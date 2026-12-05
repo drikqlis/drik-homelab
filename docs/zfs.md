@@ -6,5 +6,5 @@
 - Changed `recordsize`/`compression` only affect new writes: rewrite or copy data to apply them to existing files.
 - Values are compared in `zfs get -p` form: `recordsize` in bytes (`"16384"` = 16K), `acltype: posix` (not posixacl).
 - Removing a property from the dict does not reset it on existing datasets (`zfs inherit` by hand).
-- Scrub and trim timers for every imported pool (`-t zfs_maintenance`, `zfs_maintenance_enabled` on bm + VMs): scrub weekly for pools with `raid`, monthly otherwise; `zfs-trim@<pool>.timer` monthly.
+- Scrub and trim timers for every imported pool (`-t zfs_maintenance`, `zfs_maintenance_enabled` on bm + VMs): scrub weekly for pools with `raid`, monthly otherwise; `zfs-trim-monthly@<pool>.timer` (both timers from zfs-utils; the old custom `zfs-trim@` units are disabled and removed by the role).
 - VM image datasets: `primarycache=metadata` (guests cache their own data).
