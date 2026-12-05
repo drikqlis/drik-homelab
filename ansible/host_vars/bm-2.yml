@@ -41,7 +41,8 @@ zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme2
     encryption: false
-    compression: "off"
+    properties:
+      compression: "off"
     datasets:
       - name: vm-nvme
       - name: vm-nvme/nas-1
@@ -51,7 +52,8 @@ zfs_zpools:
       - name: vm-nvme/kube-4
       - name: vm
         encrypted: true
-        recordsize: 16K
+        properties:
+          recordsize: 16K
       - name: vm/nas-1
       - name: vm/kube-2
       - name: vm/kube-3

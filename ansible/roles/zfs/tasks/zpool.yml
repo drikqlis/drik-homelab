@@ -7,24 +7,18 @@
   check_mode: false
   register: zfs_zpool_list
 
+- name: Set pool properties
+  ansible.builtin.set_fact:
+    zfs_pool_properties: "{{ zfs_default_pool_properties | combine(zpool.properties | default({})) }}"
+
 - name: Create encrypted zpool
   ansible.builtin.expect:
     command: >
       zpool create -o ashift=12
-      -O acltype=posixacl
-      -O relatime=on
       -o autotrim=on
       -o autoexpand=on
-      -O xattr=sa
-      -O dnodesize=legacy
-      -O normalization=formD
-      -O mountpoint=none
-      -O canmount=off
-      -O compression={{ zpool.compression | default(zfs_default_zpool_compression) }}
-      -O devices=off
+      {% for k, v in zfs_pool_properties.items() %}-O {{ k }}={{ v }} {% endfor %}
       {{ '-O encryption=aes-256-gcm -O keyformat=passphrase -O keylocation=prompt' if zpool.encryption | default(true) else '' }}
-      -O recordsize={{ zpool.recordsize | default(zfs_default_recordsize) }}
-      {{ zpool.additional_properties | default('') | trim }}
       {{ zpool.name }} {{ zpool.raid | default('') }}
       {{ zpool.devices | join(' ') }}
     responses:
@@ -33,13 +27,11 @@
   changed_when: true
   when: zpool.name not in zfs_zpool_list.stdout
 
-- name: Set pool compression
+- name: Apply pool properties to an existing pool
   community.general.zfs:
     name: "{{ zpool.name }}"
     state: present
-    extra_zfs_properties:
-      compression: "{{ zpool.compression }}"
-  when: zpool.compression is defined
+    extra_zfs_properties: "{{ zfs_pool_properties | dict2items | rejectattr('key', 'in', zfs_create_only_properties) | items2dict | combine({'recordsize': zfs_pool_properties.recordsize | human_to_bytes | string}) }}"
 
 - name: Enable weekly scrub timer
   ansible.builtin.systemd:
@@ -70,13 +62,22 @@
     cmd: >
       zfs create
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
-      {{ ('-o recordsize=' + item.recordsize) if item.recordsize is defined else '' }}
-      {{ item.properties | default('') | trim }}
+      {% for k, v in (item.properties | default({})).items() %}-o {{ k }}={{ v }} {% endfor %}
       {{ zfs_dataset_encryption_options if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
   when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines
   changed_when: true
+
+- name: Apply dataset properties to existing datasets
+  community.general.zfs:
+    name: "{{ zpool.name }}/{{ item.name }}"
+    state: present
+    extra_zfs_properties: "{{ item.properties | dict2items | rejectattr('key', 'in', zfs_create_only_properties) | items2dict | combine({'recordsize': item.properties.recordsize | human_to_bytes | string} if 'recordsize' in item.properties else {}) }}"
+  loop: "{{ zpool.datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.properties is defined and (zpool.name + '/' + item.name) in zfs_datasets_list.stdout_lines
 
 - name: Mount datasets
   ansible.builtin.command: zfs mount -a
