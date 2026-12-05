@@ -2,7 +2,7 @@ terraform {
   required_providers {
     hcloud = {
       source = "hetznercloud/hcloud"
-      version = "~> 1.45"
+      version = "~> 1.71"
     }
   }
 }
@@ -138,9 +138,8 @@ resource "hcloud_firewall" "vps_1_firewall" {
 
 resource "hcloud_primary_ip" "vps_1_primary_ip" {
 name          = "vps-1-primary-ip"
-datacenter    = "hel1-dc2"
+location      = "hel1"
 type          = "ipv4"
-assignee_type = "server"
 auto_delete   = false
 }
 
@@ -150,7 +149,7 @@ resource "hcloud_server" "vps_1" {
   iso          = "111971"
   server_type  = "cx32"
   firewall_ids = [hcloud_firewall.vps_1_firewall.id]
-  datacenter   = "hel1-dc2"
+  location     = "hel1"
   backups      = true
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
