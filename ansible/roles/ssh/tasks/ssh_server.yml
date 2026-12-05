@@ -8,3 +8,9 @@
     owner: root
     group: root
   notify: Reload sshd
+
+- name: Authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ user_name }}"
+    key: "{{ item }}"
+  loop: "{{ ssh_pub_keys }}"
