@@ -30,6 +30,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 ## Boot config on running hosts
 - `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf`, the kernel preset (UKI) and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.
 - Drop-ins only insert their hooks before `zfs` (they never replace the list), so they combine and follow install changes.
+- The preset must not set `ALL_config`: with a config given (`-c` or preset) mkinitcpio ignores `/etc/mkinitcpio.conf.d/`.
 
 ## Secure Boot on VMs
 - VMs enroll only our own sbctl keys (`installation_secure_boot_microsoft_keys: false` in group `vm`): OVMF has its own virtio/NVMe drivers, no Microsoft-signed option ROMs needed. Real hardware keeps the Microsoft keys (GPU/NIC option ROMs).
