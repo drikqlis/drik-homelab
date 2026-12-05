@@ -31,7 +31,7 @@
   community.general.zfs:
     name: "{{ zpool.name }}"
     state: present
-    extra_zfs_properties: "{{ zfs_pool_properties | dict2items | rejectattr('key', 'in', zfs_create_only_properties) | items2dict | combine({'recordsize': zfs_pool_properties.recordsize | human_to_bytes | string}) }}"
+    extra_zfs_properties: "{{ zfs_pool_properties | combine({'recordsize': zfs_pool_properties.recordsize | human_to_bytes | string}) }}"
 
 - name: Enable weekly scrub timer
   ansible.builtin.systemd:
@@ -55,7 +55,7 @@
   ansible.builtin.include_role:
     name: zfs_unlock
     tasks_from: key.yml
-  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
+  when: zpool.datasets | selectattr('properties.encryption', 'defined') | list | length > 0
 
 - name: Create datasets
   ansible.builtin.command:
@@ -63,7 +63,6 @@
       zfs create
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
       {% for k, v in (item.properties | default({})).items() %}-o {{ k }}={{ v }} {% endfor %}
-      {{ zfs_dataset_encryption_options if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
   when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines
@@ -73,7 +72,7 @@
   community.general.zfs:
     name: "{{ zpool.name }}/{{ item.name }}"
     state: present
-    extra_zfs_properties: "{{ item.properties | dict2items | rejectattr('key', 'in', zfs_create_only_properties) | items2dict | combine({'recordsize': item.properties.recordsize | human_to_bytes | string} if 'recordsize' in item.properties else {}) }}"
+    extra_zfs_properties: "{{ item.properties | combine({'recordsize': item.properties.recordsize | human_to_bytes | string} if 'recordsize' in item.properties else {}) }}"
   loop: "{{ zpool.datasets }}"
   loop_control:
     label: "{{ item.name }}"

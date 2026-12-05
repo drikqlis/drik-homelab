@@ -13,8 +13,6 @@ zfs_zpools:
         properties:
           compression: zstd-9
 
-zfs_default_zpool_compression: lz4
-zfs_default_recordsize: 1M
 zfs_default_pool_properties:
   acltype: posix
   relatime: "on"
@@ -23,14 +21,9 @@ zfs_default_pool_properties:
   normalization: formD
   mountpoint: none
   canmount: "off"
-  compression: "{{ zfs_default_zpool_compression }}"
+  compression: lz4
   devices: "off"
-  recordsize: "{{ zfs_default_recordsize }}"
-zfs_create_only_properties:
-  - normalization
-  - utf8only
-  - casesensitivity
-zfs_dataset_encryption_options: -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=file:///etc/zfs/keys/zfs.key
+  recordsize: 1M
 
 zfs_lts_packages:
   - zfs-dkms
