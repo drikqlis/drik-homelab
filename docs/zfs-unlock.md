@@ -11,7 +11,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 
 ## Role `zfs_unlock` (group `vm`, `zfs_unlock_enabled`)
 - `tasks/key.yml` (also used by the zfs role for encrypted datasets on bm): checks the passphrase (`crypt_passphrase`) against every encryption root on the host (`zfs load-key -n`), writes it to `/etc/zfs/keys/zfs.key` (0400) on the encrypted root.
-- `tasks/main.yml` (guests): every encryption root → `keylocation=file:///etc/zfs/keys/zfs.key`; passphrase sealed in the VM's vTPM at persistent handle `0x81000100`, policy PCR 7 (Secure Boot state: own keys via sbctl, stable across kernel updates); initcpio hook `zfs-tpm` (before `zfs`, drop-in `/etc/mkinitcpio.conf.d/zfs-tpm.conf`) unseals it into `/etc/zfs/keys/zfs.key` in the initramfs.
+- `tasks/main.yml` (guests): every encryption root → `keylocation=file:///etc/zfs/keys/zfs.key`; passphrase sealed in the VM's vTPM at persistent handle `0x81000100`, policy PCR 7 (Secure Boot state: own keys via sbctl, stable across kernel updates); initcpio hook `zfs-tpm` (inserted before `zfs` by the drop-in `/etc/mkinitcpio.conf.d/zfs-tpm.conf`) unseals it into `/etc/zfs/keys/zfs.key` in the initramfs.
 - The key is never in the initramfs or on the ESP. Data pools (kube-4/5 `nvme1`, nas-1 `hdd1`) load from the key file on the root pool (`zfs-load-key.service`).
 - Unseal fails (TPM state lost, Secure Boot keys changed): the zfs hook waits 10 s, then prompts for the passphrase (`keyformat` stays passphrase). Re-seal after boot: `zfs-tpm-seal` (check: `zfs-tpm-seal --check`), or rerun the role.
 - vTPM state: bm `/var/lib/libvirt/swtpm/<uuid>` (bm encrypted root), not with the VM image.
@@ -22,7 +22,11 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - The passphrase is the one secret behind everything: keep it long.
 
 ## SSH unlock on bm (role `ssh_unlock`, group `baremetal`)
-- Initramfs gets `netconf` + `tinyssh` before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`), static IP on one NIC (`ssh_unlock_interface`: bm-1 eno3, bm-2 eno2: the NIC that is the active bond slave) via `/etc/cmdline.d/ssh-unlock.conf`, NIC driver added to MODULES.
+- Initramfs gets `netconf` + `tinyssh` inserted before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`), static IP on one NIC (`ssh_unlock_interface`: bm-1 eno3, bm-2 eno2: the NIC that is the active bond slave) via `/etc/cmdline.d/ssh-unlock.conf`, NIC driver added to MODULES.
 - Keys: `ssh_pub_keys` → `/etc/tinyssh/root_key`; host key converted from `/etc/ssh/ssh_host_ed25519_key` (same fingerprint as the running host).
 - Unlock: `ssh -t root@<bm> /usr/local/bin/zfs-unlock` (`zfs load-key -a`, then kills the waiting console prompt so boot continues). The console prompt keeps working in parallel.
 - LAN only; nothing is sent out (no Mullvad in the initramfs).
+
+## Boot config on running hosts
+- `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf` and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.
+- Drop-ins only insert their hooks before `zfs` (they never replace the list), so they combine and follow install changes.

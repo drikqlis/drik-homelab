@@ -65,6 +65,13 @@
           when: docker_enabled | bool
           tags: [docker]
 
+        - name: Boot config (initramfs hooks, modules, kernel cmdline)
+          ansible.builtin.include_role:
+            name: installation
+            tasks_from: boot.yml
+          when: boot_configure_enabled | bool
+          tags: [boot]
+
         - name: SSH unlock in initramfs
           ansible.builtin.import_role:
             name: ssh_unlock

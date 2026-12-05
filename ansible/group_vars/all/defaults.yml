@@ -19,6 +19,7 @@ smart_enabled: false
 zfs_unlock_enabled: false
 zfs_maintenance_enabled: false
 ssh_unlock_enabled: false
+boot_configure_enabled: false
 pacman_ignore_packages: []
 nfs_enabled: false
 smb_enabled: false

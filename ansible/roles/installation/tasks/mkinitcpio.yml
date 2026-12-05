@@ -1,38 +1,14 @@
 ---
 
-- name: Add mkinitcpio.conf hooks
-  ansible.builtin.lineinfile:
-    dest: /mnt/etc/mkinitcpio.conf
-    regexp: ^HOOKS=
-    line: HOOKS=({{ installation_mkinitcpio_hooks }})
-
-- name: Add mkinitcpio.conf modules
-  ansible.builtin.lineinfile:
-    dest: /mnt/etc/mkinitcpio.conf
-    regexp: ^MODULES=
-    line: MODULES=({{ installation_mkinicpio_modules | trim + ' ' + installation_tpm_driver.stdout | default('') }})
+- name: Boot config
+  ansible.builtin.import_tasks: boot.yml
+  vars:
+    installation_boot_root: /mnt
 
 - name: Create linux preset
   ansible.builtin.template:
     src: linux.preset.j2
     dest: /mnt/etc/mkinitcpio.d/{{ installation_kernel_version }}.preset
-    owner: root
-    group: root
-    mode: "0600"
-
-- name: Create cmdline dir
-  ansible.builtin.file:
-    dest: /mnt/etc/cmdline.d
-    owner: root
-    group: root
-    mode: "0700"
-    state: directory
-
-- name: Configure kernel parametres
-  ansible.builtin.copy:
-    content: >
-      zfs={{ installation_zfs_root_dataset }} rw nosgx {{ installation_kernel_cmdline }}
-    dest: /mnt/etc/cmdline.d/arch.conf
     owner: root
     group: root
     mode: "0600"
