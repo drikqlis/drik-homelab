@@ -61,6 +61,14 @@
   when: item.name not in zfs_datasets_list.stdout
   changed_when: true
 
+- name: Set dataset properties
+  community.general.zfs:
+    name: "{{ zpool.name }}/{{ item.name }}"
+    state: present
+    extra_zfs_properties: "{{ item.set_properties }}"
+  loop: "{{ zpool.datasets }}"
+  when: item.set_properties is defined
+
 - name: Mount datasets
   ansible.builtin.command: zfs mount -a
   changed_when: true
