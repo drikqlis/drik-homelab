@@ -1,0 +1,32 @@
+#!/bin/sh
+
+export RESTIC_REPOSITORY={{ restic_repository }}
+export RESTIC_PASSWORD_FILE=/opt/restic/password
+export RESTIC_PACK_SIZE=64
+export RCLONE_CONFIG=/opt/restic/rclone.conf
+
+restic cat config >/dev/null 2>&1 || restic init || exit 1
+
+restic backup \
+    --verbose \
+    --exclude-caches \
+{% for path in restic_exclude %}
+    --exclude '{{ path }}' \
+{% endfor %}
+    {{ restic_backup_dirs }}
+rc=$?
+
+restic forget \
+    --keep-daily {{ restic_keep_daily }} \
+    --keep-weekly {{ restic_keep_weekly }} \
+    --keep-monthly {{ restic_keep_monthly }}
+r=$?; [ $r -gt $rc ] && rc=$r
+
+if [ "$(date +%u)" = "{{ restic_prune_weekday }}" ]; then
+    restic prune --max-unused 30%
+    r=$?; [ $r -gt $rc ] && rc=$r
+    restic check
+    r=$?; [ $r -gt $rc ] && rc=$r
+fi
+
+exit $rc

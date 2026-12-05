@@ -83,11 +83,11 @@
           when: sanoid_enabled | bool
           tags: [sanoid]
 
-        - name: Borg configuration
+        - name: Restic configuration
           ansible.builtin.import_role:
-            name: borg
-          when: borg_enabled | bool
-          tags: [borg]
+            name: restic
+          when: restic_enabled | bool
+          tags: [restic]
 
     - name: Server configuration
       tags: [server]

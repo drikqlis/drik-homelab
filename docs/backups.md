@@ -1,0 +1,32 @@
+# Off-site backups (restic → Google Drive)
+
+Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1, vps-1).
+
+## How it works
+- systemd timer `restic-backup.timer` runs `/opt/restic/backup.sh` nightly (`restic_backup_run_hour`).
+- One repo per host: `rclone:gdrive:restic/<hostname>`. restic talks to Drive through rclone (`/opt/restic/rclone.conf`), no local copy.
+- restic encrypts (AES-256, password-derived key) before upload; Drive only holds encrypted pack files.
+- The script creates the repo on the first run, backs up `restic_backup_dirs`, runs `forget` (keep 14 daily / 4 weekly / 6 monthly) nightly and `prune --max-unused 30%` + `check` weekly (Sunday). Weekly prune keeps re-uploads of repacked files low.
+- Exit code of the unit = worst of backup/forget/prune/check; `systemctl status restic-backup` shows failures.
+
+## Secrets (Bitwarden item `group_vars_all`)
+`restic_password`, `restic_rclone_client_id`, `restic_rclone_client_secret`, `restic_rclone_token` (single-line JSON from `rclone config`).
+
+## Google Drive access (once)
+1. Google Cloud Console: project, enable Drive API, OAuth consent screen (external, publish it: in testing mode refresh tokens expire after 7 days), OAuth client of type "Desktop app".
+2. On a PC: `rclone config` → new remote `gdrive`, type `drive`, the client id/secret, scope `drive.file`, auto config (browser login). Copy the `token = {...}` line value to Bitwarden.
+3. `drive.file`: rclone sees only files it created, not the rest of the Drive.
+
+## Gotchas
+- rclone rewrites `rclone.conf` when it refreshes the token, so Ansible writes it only if missing (`force: false`). After changing a secret: delete `/opt/restic/rclone.conf` on the host and rerun the role.
+- `use_trash = false`: deleted packs go away at once instead of filling the Drive trash (trash counts against the quota).
+- The Drive quota is shared with Gmail and Photos: a full quota stops backups and incoming mail.
+- First upload of a large host: Google allows ~750 GB/day of uploads; the run takes days, later runs are incremental.
+
+## Restore
+```sh
+export RESTIC_REPOSITORY=rclone:gdrive:restic/<hostname> RESTIC_PASSWORD_FILE=/opt/restic/password RCLONE_CONFIG=/opt/restic/rclone.conf
+restic snapshots
+restic restore latest --target /tmp/restore --include /mnt/cloud/some/dir
+restic mount /mnt/restic   # browse all snapshots
+```

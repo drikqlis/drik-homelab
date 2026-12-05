@@ -1,0 +1,10 @@
+[Unit]
+Description=Run restic backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/restic/backup.sh
+Nice=10
+IOSchedulingClass=idle
