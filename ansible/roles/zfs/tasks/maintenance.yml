@@ -1,11 +1,23 @@
 ---
 
-- name: Disable old custom trim timers
-  ansible.builtin.shell: >
-    for t in $(systemctl list-unit-files --no-legend 'zfs-trim@*.timer' | awk '$1 != "zfs-trim@.timer" {print $1}');
-    do systemctl disable --now "$t"; echo "$t"; done
+- name: List pools
+  ansible.builtin.command: zpool list -H -o name
+  register: zfs_pool_list
+  changed_when: false
+  check_mode: false
+
+- name: Check for old custom trim units
+  ansible.builtin.stat:
+    path: /etc/systemd/system/zfs-trim@.timer
   register: zfs_old_trim
-  changed_when: zfs_old_trim.stdout | length > 0
+
+- name: Disable old custom trim timers
+  ansible.builtin.systemd:
+    name: zfs-trim@{{ item }}.timer
+    enabled: false
+    state: stopped
+  loop: "{{ zfs_pool_list.stdout_lines }}"
+  when: zfs_old_trim.stat.exists
 
 - name: Remove old custom trim units
   ansible.builtin.file:
@@ -14,12 +26,6 @@
   loop:
     - zfs-trim@.timer
     - zfs-trim@.service
-
-- name: List pools
-  ansible.builtin.command: zpool list -H -o name
-  register: zfs_pool_list
-  changed_when: false
-  check_mode: false
 
 - name: Enable trim timers
   ansible.builtin.systemd:
