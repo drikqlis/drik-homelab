@@ -21,7 +21,7 @@ zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme1
     properties:
-      recordsize: 128k
+      recordsize: "131072"
     datasets:
       - name: kube-nvme
         snapshot_template: kube

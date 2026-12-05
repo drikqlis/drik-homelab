@@ -4,5 +4,5 @@
 - Pool root properties: `zfs_default_pool_properties` (role defaults) merged with the pool's `properties:` dict. Dataset properties: the dataset's `properties:` dict; datasets without it inherit.
 - Used at creation (`-O`/`-o`) and applied to existing pools/datasets on every run (`community.general.zfs`). Creation-only properties (normalization, encryption, keyformat, ...) pass while their value matches; changing one fails the run (needs a new dataset). Pool encryption: `encryption` flag (passphrase prompt); dataset encryption: `encryption`/`keyformat`/`keylocation` in `properties` (a key file under `/etc/zfs/keys/zfs.key` is written when a dataset has `encryption`).
 - Changed `recordsize`/`compression` only affect new writes: rewrite or copy data to apply them to existing files.
-- Values are compared in `zfs get -p` form: write `acltype: posix` (not posixacl); `recordsize` is converted with `human_to_bytes`.
+- Values are compared in `zfs get -p` form: `recordsize` in bytes (`"16384"` = 16K), `acltype: posix` (not posixacl).
 - Removing a property from the dict does not reset it on existing datasets (`zfs inherit` by hand).

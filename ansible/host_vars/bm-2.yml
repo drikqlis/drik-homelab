@@ -55,7 +55,7 @@ zfs_zpools:
           encryption: aes-256-gcm
           keyformat: passphrase
           keylocation: file:///etc/zfs/keys/zfs.key
-          recordsize: 16K
+          recordsize: "16384"
       - name: vm/nas-1
       - name: vm/kube-2
       - name: vm/kube-3

@@ -31,7 +31,7 @@
   community.general.zfs:
     name: "{{ zpool.name }}"
     state: present
-    extra_zfs_properties: "{{ zfs_pool_properties | combine({'recordsize': zfs_pool_properties.recordsize | human_to_bytes | string}) }}"
+    extra_zfs_properties: "{{ zfs_pool_properties }}"
 
 - name: Enable weekly scrub timer
   ansible.builtin.systemd:
@@ -72,7 +72,7 @@
   community.general.zfs:
     name: "{{ zpool.name }}/{{ item.name }}"
     state: present
-    extra_zfs_properties: "{{ item.properties | combine({'recordsize': item.properties.recordsize | human_to_bytes | string} if 'recordsize' in item.properties else {}) }}"
+    extra_zfs_properties: "{{ item.properties }}"
   loop: "{{ zpool.datasets }}"
   loop_control:
     label: "{{ item.name }}"

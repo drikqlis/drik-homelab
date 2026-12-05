@@ -23,7 +23,7 @@ zfs_default_pool_properties:
   canmount: "off"
   compression: lz4
   devices: "off"
-  recordsize: 1M
+  recordsize: "1048576"
 
 zfs_lts_packages:
   - zfs-dkms
