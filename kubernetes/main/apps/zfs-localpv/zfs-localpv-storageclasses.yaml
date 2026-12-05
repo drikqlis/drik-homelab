@@ -4,11 +4,14 @@ kind: StorageClass
 metadata:
   annotations:
     storageclass.kubernetes.io/is-default-class: 'true'
+    # parameters are immutable, let Flux recreate it
+    kustomize.toolkit.fluxcd.io/force: enabled
   name: localpv-nvme
 allowVolumeExpansion: true
 parameters:
   fstype: zfs
   poolname: nvme1/kube-nvme
+  quotatype: refquota
 provisioner: zfs.csi.openebs.io
 reclaimPolicy: Delete
 volumeBindingMode: Immediate

@@ -17,7 +17,7 @@
 {% for dataset in zpool.datasets %}
 {% if dataset.snapshots_enabled | default(true) %}
 [{{ zpool.name }}/{{ dataset.name }}]
-	use_template = default
+	use_template = {{ dataset.snapshot_template | default('default') }}
 	recursive = yes
 
 {% endif %}
@@ -34,4 +34,22 @@
     monthly = 0
     yearly = 0
     autosnap = yes
+    autoprune = yes
+
+[template_kube]
+    frequently = 0
+    hourly = 6
+    daily = 7
+    monthly = 0
+    yearly = 0
+    autosnap = yes
+    autoprune = yes
+
+[template_backup]
+    frequently = 0
+    hourly = 24
+    daily = 90
+    monthly = 0
+    yearly = 0
+    autosnap = no
     autoprune = yes
