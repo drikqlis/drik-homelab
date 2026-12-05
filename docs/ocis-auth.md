@@ -16,3 +16,8 @@ OpenTofu here only manages users/groups. These were changed by hand on 2026-12-0
 - Chart schema needs Go durations: `purgeExpiredTrashBinItems.*DeleteBefore: 720h` (was `30d`, rejected).
 - oCIS 8 upgrade later: move the pin to a 0.8.x commit + image tag together; replace `features.sharing.users.search.showUserEmail: true` with `displayedAttributes: [mail]`.
 - Check: `kubectl -n ocis get helmrelease ocis` (Ready=True) and `helm -n ocis history ocis`.
+
+## NATS startup probe
+- The chart hard-codes the NATS liveness probe (`ocis.livenessProbe`: /healthz, 60 s delay, 3 x 20 s). After an unclean stop NATS rebuilds its JetStream index (2026-12-05: `KV_activitylog` took 2m40s), the probe killed it mid-recovery in a loop and oCIS stayed down.
+- `ocis-helmrelease.yaml` `postRenderers` adds a `startupProbe` (same endpoint, up to 10 min); liveness only starts after it passes.
+- After any NATS restart, restart the other oCIS deployments (not nats): `kubectl -n ocis get deploy -o name | grep -v '/nats$' | xargs kubectl -n ocis rollout restart`.
