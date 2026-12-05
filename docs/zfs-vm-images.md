@@ -3,7 +3,7 @@
 VM disks are raw files in `nvme2/vm/<vm>` (`/mnt/vm/<vm>/<vm>.img`). The old `nvme2/vm-nvme/<vm>` datasets are being replaced; remove them from host_vars once destroyed.
 
 ## Properties
-- `nvme2/vm` is encrypted (aes-256-gcm, hex key). Key: Bitwarden `host_vars_<bm>` field `zfs_key_nvme2_vm` → `/etc/zfs/keys/nvme2-vm.key` on the bm's encrypted root pool; `zfs-load-key.service` loads it at boot. Children inherit the encryption.
+- `nvme2/vm` is encrypted (aes-256-gcm) with the same passphrase as the bm root (`crypt_passphrase`), from the key file `/etc/zfs/keys/zfs.key` on the bm's encrypted root pool; `zfs-load-key.service` loads it at boot. Children inherit the encryption. Key file broken: `zfs load-key -L prompt nvme2/vm`, then `zfs mount -a`.
 - `recordsize=16K` per VM dataset (zfs role, at creation). Compression off: guests compress and encrypt inside their own ZFS pools, the host only sees incompressible data.
 - Why 16K: with the old `recordsize=1M` every small sync write from a guest rewrote a whole 1 MB record. Guests wrote ~2 MB/s, the NVMe ~29 MB/s; bm-2's Samsung 980 reached 183% rated wear.
 - `recordsize` and encryption apply to new writes / new datasets only: images must be copied into the new datasets.

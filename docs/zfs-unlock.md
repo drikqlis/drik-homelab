@@ -1,11 +1,11 @@
 # ZFS unlock at boot
 
-Goal: after a power outage only the bare-metal hosts need a passphrase; everything else unlocks itself.
+Goal: after a power outage only the bare-metal hosts need a passphrase; everything else unlocks itself. One passphrase everywhere (`crypt_passphrase`), so any prompt fallback takes the one you know.
 
 | Host | Pools | Unlock |
 |---|---|---|
 | bm-1, bm-2 | `arch` | passphrase at boot (SSH unlock in initramfs: planned) |
-| bm-1, bm-2 | `nvme2/vm` (VM images) | key file on the bm root pool (docs/zfs-vm-images.md) |
+| bm-1, bm-2 | `nvme2/vm` (VM images) | key file `/etc/zfs/keys/zfs.key` on the bm root pool (docs/zfs-vm-images.md) |
 | kube-1..5, nas-1 | `arch`, kube-4/5 `nvme1`, nas-1 `hdd1` | key file `/etc/zfs/keys/zfs.key`, role `zfs_unlock` |
 
 ## Role `zfs_unlock` (group `vm`, `zfs_unlock_enabled`)

@@ -59,6 +59,15 @@
   check_mode: false
   register: zfs_datasets_list
 
+- name: Check the passphrase unlocks the root pool
+  ansible.builtin.command:
+    cmd: zfs load-key -n -L prompt {{ installation_drive.root_zpool }}
+    stdin: "{{ crypt_passphrase }}"
+  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
+  changed_when: false
+  check_mode: false
+  no_log: true
+
 - name: Create key directory
   ansible.builtin.file:
     path: /etc/zfs/keys
@@ -68,15 +77,14 @@
     mode: "0700"
   when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
 
-- name: Write dataset keys
+- name: Write key file
   ansible.builtin.copy:
-    content: "{{ zfs_dataset_keys[zpool.name + '/' + item.name] }}"
-    dest: /etc/zfs/keys/{{ zpool.name }}-{{ item.name | replace('/', '-') }}.key
+    content: "{{ crypt_passphrase }}"
+    dest: /etc/zfs/keys/zfs.key
     owner: root
     group: root
     mode: "0400"
-  loop: "{{ zpool.datasets }}"
-  when: item.encrypted | default(false)
+  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
   no_log: true
 
 - name: Create datasets
@@ -86,7 +94,7 @@
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
       -o recordsize={{ item.recordsize | default(zfs_default_recordsize) }}
       {{ item.properties | default('') | trim }}
-      {{ ('-o encryption=aes-256-gcm -o keyformat=hex -o keylocation=file:///etc/zfs/keys/' + zpool.name + '-' + (item.name | replace('/', '-')) + '.key') if item.encrypted | default(false) else '' }}
+      {{ '-o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=file:///etc/zfs/keys/zfs.key' if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
   when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines

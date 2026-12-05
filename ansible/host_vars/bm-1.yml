@@ -36,8 +36,6 @@ kvm_autostart_vms:
   - kube-5
 
 zfs_additional_drives_enabled: true
-zfs_dataset_keys:
-  nvme2/vm: "{{ lookup('community.general.bitwarden', 'host_vars_bm-1', field='zfs_key_nvme2_vm') | first }}"
 zfs_zpools:
   - name: nvme2
     encryption: false
