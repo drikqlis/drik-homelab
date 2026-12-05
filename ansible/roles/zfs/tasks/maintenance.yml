@@ -6,18 +6,20 @@
   changed_when: false
   check_mode: false
 
-- name: List old custom trim timers
-  ansible.builtin.command: systemctl list-unit-files --no-legend --state=enabled zfs-trim@*.timer
+- name: Find old custom trim timers
+  ansible.builtin.find:
+    paths: /etc/systemd/system
+    patterns: zfs-trim@?*.timer
+    recurse: true
+    file_type: link
   register: zfs_old_trim
-  changed_when: false
-  check_mode: false
 
 - name: Disable old custom trim timers
   ansible.builtin.systemd:
-    name: "{{ item.split()[0] }}"
+    name: "{{ item }}"
     enabled: false
     state: stopped
-  loop: "{{ zfs_old_trim.stdout_lines }}"
+  loop: "{{ zfs_old_trim.files | map(attribute='path') | map('basename') | unique }}"
 
 - name: Remove old custom trim units
   ansible.builtin.file:
