@@ -40,3 +40,53 @@
     group: root
     mode: "0600"
   notify: "installation : Rebuild initramfs"
+
+- name: Create linux preset
+  ansible.builtin.template:
+    src: linux.preset.j2
+    dest: "{{ installation_boot_root }}/etc/mkinitcpio.d/{{ installation_kernel_version }}.preset"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: "installation : Rebuild initramfs"
+
+- name: Make sure EFI dir exists
+  ansible.builtin.file:
+    path: "{{ installation_boot_root }}{{ installation_efi_partiton_mount_point }}/EFI/Linux"
+    state: directory
+    mode: "0700"
+
+- name: Boot UKI by default
+  ansible.builtin.lineinfile:
+    path: "{{ installation_efi_partiton_mount_point }}/loader/loader.conf"
+    regexp: ^default
+    line: default arch-{{ installation_kernel_version }}.efi
+  when: installation_uki_enabled and installation_boot_root == ''
+
+- name: Check which entry booted
+  ansible.builtin.command: bootctl status
+  register: installation_boot_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: installation_uki_enabled and installation_boot_root == ''
+
+- name: Remove pre-UKI fallback (frees ESP space for the fallback UKI)
+  ansible.builtin.file:
+    path: "{{ installation_efi_partiton_mount_point }}/{{ item }}"
+    state: absent
+  loop:
+    - loader/entries/arch-fallback.conf
+    - initramfs-{{ installation_kernel_version }}-fallback.img
+  when: installation_uki_enabled and installation_boot_root == ''
+
+- name: Remove pre-UKI default once a UKI has booted
+  ansible.builtin.file:
+    path: "{{ installation_efi_partiton_mount_point }}/{{ item }}"
+    state: absent
+  loop:
+    - loader/entries/arch.conf
+    - initramfs-{{ installation_kernel_version }}.img
+  when:
+    - installation_uki_enabled and installation_boot_root == ''
+    - "'Current Entry: arch-' + installation_kernel_version + '.efi' in installation_boot_status.stdout"

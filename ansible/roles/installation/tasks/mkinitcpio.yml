@@ -5,20 +5,6 @@
   vars:
     installation_boot_root: /mnt
 
-- name: Create linux preset
-  ansible.builtin.template:
-    src: linux.preset.j2
-    dest: /mnt/etc/mkinitcpio.d/{{ installation_kernel_version }}.preset
-    owner: root
-    group: root
-    mode: "0600"
-
-- name: Make sure EFI dir exists
-  ansible.builtin.file:
-    path: /mnt{{ installation_efi_partiton_mount_point }}/EFI/Linux
-    state: directory
-    mode: "0700"
-
 - name: Generate hostid
   ansible.builtin.shell: arch-chroot /mnt zgenhostid -f "$(hostid)"
   changed_when: true
