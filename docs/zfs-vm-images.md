@@ -3,7 +3,7 @@
 VM disks are raw files in `nvme2/vm-nvme/<vm>` (`/mnt/vm-nvme/<vm>/<vm>.img`).
 
 ## Properties
-- `recordsize=16K`, `compression=lz4`, set by the zfs role from `set_properties` in host_vars (`community.general.zfs`; recordsize in bytes so the check stays idempotent).
+- `recordsize=16K` per dataset (`set_properties` in host_vars; in bytes so the check stays idempotent), `compression=zstd-1` on the pool (`compression` of the zpool entry, inherited). Both applied by the zfs role with `community.general.zfs`, also on existing pools.
 - Why: with the old `recordsize=1M` every small sync write from a guest rewrote a whole 1 MB record. Guests wrote ~2 MB/s, the NVMe ~29 MB/s; bm-2's Samsung 980 reached 183% rated wear.
 - A new recordsize applies to new writes only. Existing images keep 1M records until rewritten.
 

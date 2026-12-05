@@ -32,6 +32,14 @@
   changed_when: true
   when: zpool.name not in zfs_zpool_list.stdout
 
+- name: Set pool compression
+  community.general.zfs:
+    name: "{{ zpool.name }}"
+    state: present
+    extra_zfs_properties:
+      compression: "{{ zpool.compression }}"
+  when: zpool.compression is defined
+
 - name: Enable weekly scrub timer
   ansible.builtin.systemd:
     name: zfs-scrub-weekly@{{ zpool.name }}.timer

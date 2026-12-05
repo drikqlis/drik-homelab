@@ -35,12 +35,11 @@ zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme2
     encryption: false
-    compression: "off"
+    compression: zstd-1
     datasets:
       - name: vm-nvme
         set_properties: &vm_image
           recordsize: "16384"
-          compression: lz4
       - name: vm-nvme/nas-1
         set_properties: *vm_image
       - name: vm-nvme/kube-1
