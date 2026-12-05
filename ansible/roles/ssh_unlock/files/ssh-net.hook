@@ -25,7 +25,8 @@ run_hook() {
         return 0
     fi
     ifconfig "$dev" "$addr" netmask "$mask" up
-    route add default gw "$gw"
+    ip route add default via "$gw" dev "$dev" || echo "ssh-net: default route via $gw failed" > /dev/kmsg
+    echo "ssh-net: $addr on $dev, routes: $(ip route)" > /dev/kmsg
     echo "ssh-net: $addr on $dev"
     ping -c 3 -W 1 "$gw" >/dev/null 2>&1 &
 }
