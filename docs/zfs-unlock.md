@@ -26,6 +26,8 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - `ssh-net` (own hook): static IP from `ip=` in `/etc/cmdline.d/ssh-unlock.conf` (no device field) on the first port with a link (waits up to 20 s), then pings the gateway so the router learns that port's MAC (the running system uses the bridge MAC). Cleanup flushes the ports before switch-root.
 - NIC drivers of all ports go into MODULES; udev `75-net-description.rules` + `80-net-setup-link.rules` + `99-default.link` give the ports their `eno*` names there.
 - Needs plain switch ports: with a static LAG the switch sends to any member and the initramfs port misses it (bm LAGs on the TP-Link removed 2026-12-05; bond is `active-backup`, any single cable works).
+- `ssh-net` also writes a minimal `/etc/passwd` + `/etc/group` (root, `/root`, `/bin/sh`) into the image: tinysshd looks up the user there ("account root: not exist" without it).
+- Link comes up ~13 s after the tg3 driver loads (Dell BCM5720): `ssh-net` waits up to 20 s for a carrier.
 - Keys: `ssh_pub_keys` → `/etc/tinyssh/root_key`; host key converted from `/etc/ssh/ssh_host_ed25519_key` (same fingerprint as the running host).
 - Unlock: `unlock` / `unlock bm-1` (bash function on mk-x870) = `ssh -t root@<bm> /usr/local/bin/zfs-unlock` (`zfs load-key -a`, then kills the waiting console prompt so boot continues). The console prompt keeps working in parallel.
 - LAN only; nothing is sent out (no Mullvad in the initramfs).

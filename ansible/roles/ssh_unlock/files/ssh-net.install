@@ -2,6 +2,8 @@
 
 build() {
     add_runscript
+    echo 'root:x:0:0:root:/root:/bin/sh' > "$BUILDROOT/etc/passwd"
+    echo 'root:x:0:' > "$BUILDROOT/etc/group"
 }
 
 help() {
