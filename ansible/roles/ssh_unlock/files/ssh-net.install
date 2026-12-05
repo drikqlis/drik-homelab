@@ -1,0 +1,9 @@
+#!/bin/bash
+
+build() {
+    add_runscript
+}
+
+help() {
+    echo "Static IP from ip= on the first port with a link, then pings the gateway so the router learns the port's MAC."
+}

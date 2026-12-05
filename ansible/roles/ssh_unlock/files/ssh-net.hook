@@ -1,0 +1,39 @@
+#!/usr/bin/ash
+
+run_hook() {
+    local arg cfg addr gw mask dev n i
+    for arg in $(cat /proc/cmdline); do
+        case "$arg" in
+            ip=*) cfg="${arg#ip=}" ;;
+        esac
+    done
+    [ -n "$cfg" ] || return 0
+    addr=$(echo "$cfg" | cut -d: -f1)
+    gw=$(echo "$cfg" | cut -d: -f3)
+    mask=$(echo "$cfg" | cut -d: -f4)
+    for n in /sys/class/net/e*; do
+        ip link set "${n##*/}" up
+    done
+    for i in $(seq 1 20); do
+        for n in /sys/class/net/e*; do
+            [ "$(cat "$n/carrier" 2>/dev/null)" = 1 ] && dev="${n##*/}" && break 2
+        done
+        sleep 1
+    done
+    if [ -z "$dev" ]; then
+        echo "ssh-net: no port with link"
+        return 0
+    fi
+    ifconfig "$dev" "$addr" netmask "$mask" up
+    route add default gw "$gw"
+    echo "ssh-net: $addr on $dev"
+    ping -c 3 -W 1 "$gw" >/dev/null 2>&1 &
+}
+
+run_cleanuphook() {
+    local n
+    for n in /sys/class/net/e*; do
+        ip addr flush dev "${n##*/}"
+        ip link set "${n##*/}" down
+    done
+}

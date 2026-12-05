@@ -1,9 +1,0 @@
-#!/bin/bash
-
-build() {
-    add_runscript
-}
-
-help() {
-    echo "Pings the gateway from ip= once, so the router learns the NIC's MAC (the running system uses the bridge MAC)."
-}
