@@ -92,7 +92,7 @@
     cmd: >
       zfs create
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
-      -o recordsize={{ item.recordsize | default(zfs_default_recordsize) }}
+      {{ ('-o recordsize=' + item.recordsize) if item.recordsize is defined else '' }}
       {{ item.properties | default('') | trim }}
       {{ '-o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=file:///etc/zfs/keys/zfs.key' if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}

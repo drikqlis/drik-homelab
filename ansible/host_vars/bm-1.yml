@@ -46,9 +46,8 @@ zfs_zpools:
       - name: vm-nvme/kube-5
       - name: vm
         encrypted: true
+        recordsize: 16K
       - name: vm/kube-1
-        recordsize: 16K
       - name: vm/kube-5
-        recordsize: 16K
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_bm-1', field='zfs_devices_nvme_2') | first }}"
