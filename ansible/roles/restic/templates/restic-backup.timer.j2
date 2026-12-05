@@ -1,0 +1,9 @@
+[Unit]
+Description=Run restic backup
+
+[Timer]
+OnCalendar=*-*-* {{ restic_backup_run_hour }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

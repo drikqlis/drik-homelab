@@ -1,0 +1,67 @@
+---
+
+- name: Ensure restic, rclone and fuse3 are installed
+  community.general.pacman:
+    name:
+      - restic
+      - rclone
+      - fuse3
+    state: present
+
+- name: Make sure restic dir is present
+  ansible.builtin.file:
+    path: /opt/restic
+    state: directory
+    mode: "0700"
+    owner: root
+    group: root
+
+- name: Save restic password
+  ansible.builtin.copy:
+    content: "{{ restic_password }}"
+    dest: /opt/restic/password
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Add rclone config
+  ansible.builtin.template:
+    src: rclone.conf.j2
+    dest: /opt/restic/rclone.conf
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Add env and backup scripts
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /opt/restic/{{ item }}
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - env.sh
+    - backup.sh
+
+- name: Add backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - restic-backup.service
+    - restic-backup.timer
+  notify: "restic : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable restic timer
+  ansible.builtin.systemd:
+    name: restic-backup.timer
+    enabled: true
+    state: started
