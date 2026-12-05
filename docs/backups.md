@@ -21,7 +21,9 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 - rclone rewrites `rclone.conf` when it refreshes the token, so Ansible writes it only if missing (`force: false`). After changing a secret: delete `/opt/restic/rclone.conf` on the host and rerun the role.
 - `use_trash = false`: deleted packs go away at once instead of filling the Drive trash (trash counts against the quota).
 - The Drive quota is shared with Gmail and Photos: a full quota stops backups and incoming mail.
-- First upload of a large host: Google allows ~750 GB/day of uploads; the run takes days, later runs are incremental.
+- Google allows ~750 GB/day of uploads; above it uploads fail for 24 h. `RCLONE_BWLIMIT=8.5M` (~730 GB/day) keeps the first upload of a large host under the cap (it takes days); later runs are incremental.
+- The restic password is needed for any restore: keep a copy outside the homelab (Vaultwarden runs in the cluster that is being backed up).
+- Emergency restore without the OAuth client: download the `restic/<hostname>` folder from the Drive web UI and run `restic -r /path/to/folder restore ...`.
 
 ## Restore
 ```sh
