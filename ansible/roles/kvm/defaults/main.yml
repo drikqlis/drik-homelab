@@ -2,3 +2,4 @@
 
 kvm_bridge_interface: br0
 kvm_autostart_vms: []
+kvm_bond_mode: active-backup

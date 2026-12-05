@@ -100,7 +100,8 @@
             conn_name: bond0
             slave_type: bridge
             master: "{{ kvm_bridge_interface }}"
-            mode: balance-rr
+            mode: "{{ kvm_bond_mode }}"
+            miimon: 100
             state: present
 
         - name: Add bond-slaves
@@ -109,6 +110,7 @@
             conn_name: "bond-slave-{{ item }}"
             ifname: "{{ item }}"
             master: bond0
+            autoconnect: true
             state: present
           loop: "{{ network_bond_slaves }}"
 

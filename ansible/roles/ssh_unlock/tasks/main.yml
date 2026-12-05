@@ -3,13 +3,14 @@
 - name: Install initramfs SSH packages
   community.general.pacman:
     name:
-      - mkinitcpio-netconf
       - mkinitcpio-tinyssh
       - tinyssh
     state: present
 
-- name: Find network driver
-  ansible.builtin.shell: basename "$(readlink -f /sys/class/net/{{ ssh_unlock_interface }}/device/driver/module)"
+- name: Find network drivers
+  ansible.builtin.shell: set -o pipefail && for m in /sys/class/net/e*/device/driver/module; do basename "$(readlink -f "$m")"; done | sort -u | xargs
+  args:
+    executable: /bin/bash
   register: ssh_unlock_driver
   changed_when: false
   check_mode: false
@@ -31,7 +32,7 @@
     mode: "0600"
   notify: "ssh_unlock : Rebuild initramfs"
 
-- name: Install gateway ping hook
+- name: Install network hook
   ansible.builtin.copy:
     src: "{{ item.src }}"
     dest: "{{ item.dest }}"
@@ -39,9 +40,17 @@
     group: root
     mode: "0644"
   loop:
-    - { src: arp-announce.install, dest: /etc/initcpio/install/arp-announce }
-    - { src: arp-announce.hook, dest: /etc/initcpio/hooks/arp-announce }
+    - { src: ssh-net.install, dest: /etc/initcpio/install/ssh-net }
+    - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
   notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Remove old gateway ping hook
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/initcpio/install/arp-announce
+    - /etc/initcpio/hooks/arp-announce
 
 - name: Unlock script
   ansible.builtin.copy:
