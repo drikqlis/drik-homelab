@@ -14,6 +14,31 @@
     mode: "0644"
   notify: "smart : Restart smartd"
 
+- name: Let smartd run in VMs with passed-through disks
+  when: ansible_virtualization_role == 'guest'
+  block:
+    - name: Make sure smartd drop-in dir is present
+      ansible.builtin.file:
+        path: /etc/systemd/system/smartd.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Drop the virtualization condition
+      ansible.builtin.copy:
+        content: "[Unit]\nConditionVirtualization=\n"
+        dest: /etc/systemd/system/smartd.service.d/vm.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify:
+        - "smart : Daemon reload"
+        - "smart : Restart smartd"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
 - name: Enable smartd
   ansible.builtin.systemd:
     name: smartd
