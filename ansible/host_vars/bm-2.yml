@@ -43,7 +43,7 @@ zfs_dataset_keys:
 zfs_zpools:
   - name: nvme2
     encryption: false
-    compression: zstd-1
+    compression: "off"
     datasets:
       - name: vm-nvme
       - name: vm-nvme/nas-1

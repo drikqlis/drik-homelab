@@ -90,4 +90,3 @@ sanoid_syncoid_target_dataset: hdd1/backup
 zfs_unlock_pools:
   - arch
   - hdd1
-zfs_unlock_enabled: false
