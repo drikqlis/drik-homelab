@@ -36,7 +36,3 @@ sanoid_syncoid_target_dataset: hdd1/backup
 sanoid_syncoid_target_host: nas-1.serv.drik.it
 
 smart_enabled: true
-
-zfs_unlock_pools:
-  - arch
-  - nvme1

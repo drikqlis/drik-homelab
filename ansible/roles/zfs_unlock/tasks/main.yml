@@ -1,39 +1,15 @@
 ---
 
-- name: Check the passphrase unlocks each pool
-  ansible.builtin.command:
-    cmd: zfs load-key -n -L prompt {{ item }}
-    stdin: "{{ zfs_unlock_passphrase }}"
-  loop: "{{ zfs_unlock_pools }}"
-  changed_when: false
-  check_mode: false
-  no_log: true
+- name: Key file
+  ansible.builtin.import_tasks: key.yml
 
-- name: Create key directory
-  ansible.builtin.file:
-    path: /etc/zfs/keys
-    state: directory
-    owner: root
-    group: root
-    mode: "0700"
-
-- name: Write key file
-  ansible.builtin.copy:
-    content: "{{ zfs_unlock_passphrase }}"
-    dest: /etc/zfs/keys/zfs.key
-    owner: root
-    group: root
-    mode: "0400"
-  no_log: true
-  notify: "zfs_unlock : Rebuild initramfs"
-
-- name: Point pools at the key file
+- name: Point every encryption root at the key file
   community.general.zfs:
     name: "{{ item }}"
     state: present
     extra_zfs_properties:
       keylocation: file:///etc/zfs/keys/zfs.key
-  loop: "{{ zfs_unlock_pools }}"
+  loop: "{{ zfs_unlock_roots }}"
 
 - name: Add key file to initramfs
   ansible.builtin.lineinfile:

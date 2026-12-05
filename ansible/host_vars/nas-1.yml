@@ -86,7 +86,3 @@ restic_backup_run_hour: "3:00"
 sanoid_syncoid_enabled: true
 sanoid_syncoid_target: true
 sanoid_syncoid_target_dataset: hdd1/backup
-
-zfs_unlock_pools:
-  - arch
-  - hdd1

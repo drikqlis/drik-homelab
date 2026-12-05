@@ -15,6 +15,7 @@ zfs_zpools:
 
 zfs_default_zpool_compression: lz4
 zfs_default_recordsize: 1M
+zfs_dataset_encryption_options: -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=file:///etc/zfs/keys/zfs.key
 
 zfs_lts_packages:
   - zfs-dkms

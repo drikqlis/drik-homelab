@@ -59,33 +59,11 @@
   check_mode: false
   register: zfs_datasets_list
 
-- name: Check the passphrase unlocks the root pool
-  ansible.builtin.command:
-    cmd: zfs load-key -n -L prompt {{ installation_drive.root_zpool }}
-    stdin: "{{ crypt_passphrase }}"
+- name: Key file for encrypted datasets
+  ansible.builtin.include_role:
+    name: zfs_unlock
+    tasks_from: key.yml
   when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
-  changed_when: false
-  check_mode: false
-  no_log: true
-
-- name: Create key directory
-  ansible.builtin.file:
-    path: /etc/zfs/keys
-    state: directory
-    owner: root
-    group: root
-    mode: "0700"
-  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
-
-- name: Write key file
-  ansible.builtin.copy:
-    content: "{{ crypt_passphrase }}"
-    dest: /etc/zfs/keys/zfs.key
-    owner: root
-    group: root
-    mode: "0400"
-  when: zpool.datasets | selectattr('encrypted', 'defined') | list | length > 0
-  no_log: true
 
 - name: Create datasets
   ansible.builtin.command:
@@ -94,7 +72,7 @@
       -o mountpoint={{ item.mount_point | default('/mnt/' + item.name) }}
       {{ ('-o recordsize=' + item.recordsize) if item.recordsize is defined else '' }}
       {{ item.properties | default('') | trim }}
-      {{ '-o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=file:///etc/zfs/keys/zfs.key' if item.encrypted | default(false) else '' }}
+      {{ zfs_dataset_encryption_options if item.encrypted | default(false) else '' }}
       {{ zpool.name }}/{{ item.name }}
   loop: "{{ zpool.datasets }}"
   when: (zpool.name + '/' + item.name) not in zfs_datasets_list.stdout_lines
