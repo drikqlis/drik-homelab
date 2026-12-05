@@ -58,7 +58,7 @@
   community.crypto.openssh_keypair:
     path: /home/{{ sanoid_syncoid_user }}/.ssh/id_ed25519
     type: ed25519
-    comment: "{{ sanoid_syncoid_user }}@{{ ansible_hostname }}"
+    comment: "{{ sanoid_syncoid_user }}@{{ ansible_facts['hostname'] }}"
     owner: "{{ sanoid_syncoid_user }}"
     group: "{{ sanoid_syncoid_user }}"
   register: sanoid_ssh_key_gen_result
