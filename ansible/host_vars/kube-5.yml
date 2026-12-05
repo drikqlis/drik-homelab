@@ -23,8 +23,6 @@ zfs_zpools:
     datasets:
       - name: kube-nvme
         snapshot_template: kube
-      # Empty dataset holding back ~10% of the pool, so the pool never fills
-      # up completely. If it does fill: lower the reservation to get room.
       - name: reserved
         snapshots_enabled: false
         properties: >
