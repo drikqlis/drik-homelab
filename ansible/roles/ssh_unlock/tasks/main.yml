@@ -7,14 +7,6 @@
       - tinyssh
     state: present
 
-- name: Find network drivers
-  ansible.builtin.shell: set -o pipefail && for m in /sys/class/net/e*/device/driver/module; do basename "$(readlink -f "$m")"; done | sort -u | xargs
-  args:
-    executable: /bin/bash
-  register: ssh_unlock_driver
-  changed_when: false
-  check_mode: false
-
 - name: Create tinyssh directory
   ansible.builtin.file:
     path: /etc/tinyssh
@@ -44,22 +36,11 @@
     - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
   notify: "ssh_unlock : Rebuild initramfs"
 
-- name: Remove old gateway ping hook
+- name: Remove old unlock script
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: /usr/local/bin/zfs-unlock
     state: absent
-  loop:
-    - /etc/initcpio/install/arp-announce
-    - /etc/initcpio/hooks/arp-announce
 
-- name: Unlock script
-  ansible.builtin.copy:
-    src: zfs-unlock
-    dest: /usr/local/bin/zfs-unlock
-    owner: root
-    group: root
-    mode: "0755"
-  notify: "ssh_unlock : Rebuild initramfs"
 
 - name: Initramfs network and SSH hooks
   ansible.builtin.template:
