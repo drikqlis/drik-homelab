@@ -41,7 +41,7 @@
   register: zfs_datasets_list
 
 - name: Key file for encrypted datasets
-  ansible.builtin.include_role:
+  ansible.builtin.import_role:
     name: zfs_unlock
     tasks_from: key.yml
   when: zpool.datasets | selectattr('properties.encryption', 'defined') | list | length > 0

@@ -66,7 +66,7 @@
           tags: [docker]
 
         - name: Boot config (initramfs hooks, modules, kernel cmdline)
-          ansible.builtin.include_role:
+          ansible.builtin.import_role:
             name: installation
             tasks_from: boot.yml
           when: boot_configure_enabled | bool
@@ -91,7 +91,7 @@
           tags: [zfs]
 
         - name: ZFS scrub and trim timers
-          ansible.builtin.include_role:
+          ansible.builtin.import_role:
             name: zfs
             tasks_from: maintenance.yml
           when: zfs_maintenance_enabled | bool
