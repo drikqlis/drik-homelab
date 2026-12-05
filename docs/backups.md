@@ -29,6 +29,9 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 ```sh
 export RESTIC_REPOSITORY=rclone:gdrive:restic/<hostname> RESTIC_PASSWORD_FILE=/opt/restic/password RCLONE_CONFIG=/opt/restic/rclone.conf
 restic snapshots
+restic find 'IMG_2024*'
+restic ls latest /mnt/cloud/some/dir
+restic dump latest /mnt/cloud/some/file.pdf > file.pdf
 restic restore latest --target /tmp/restore --include /mnt/cloud/some/dir
 restic mount /mnt/restic   # browse all snapshots
 ```

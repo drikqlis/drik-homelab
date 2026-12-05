@@ -1,10 +1,11 @@
 ---
 
-- name: Ensure restic and rclone are installed
+- name: Ensure restic, rclone and fuse3 are installed
   community.general.pacman:
     name:
       - restic
       - rclone
+      - fuse3
     state: present
 
 - name: Make sure restic dir is present
