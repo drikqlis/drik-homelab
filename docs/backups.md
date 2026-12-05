@@ -38,3 +38,11 @@ restic dump latest /mnt/cloud/some/file.pdf > file.pdf
 restic restore latest --target /tmp/restore --include /mnt/cloud/some/dir
 restic mount /mnt/restic   # browse all snapshots
 ```
+
+## OPNsense config (`opnsense_backup` role, nas-1)
+- `opnsense-backup.timer` (02:30, before restic) downloads the newest config via `GET /api/core/backup/download/this` into `/mnt/backup/opnsense/config-<date>.xml`, only when it changed; copies older than 365 days are pruned (the newest always stays). `/mnt/backup` is encrypted (hdd1) and in restic scope → off-site.
+- Connects to `opnsense.drik.it` on 192.168.100.1 (`--resolve`, Let's Encrypt cert verified). The GUI must listen on the VLAN 100 interface; a firewall rule lets only nas-1 reach 443.
+- API user `backup` with only "Diagnostics: Configuration History"; key + secret in Bitwarden `group_vars_all`: `opnsense_backup_api_key`, `opnsense_backup_api_secret`.
+- The file is plain `config.xml` with secrets: keep it root-only, never copy it unencrypted elsewhere.
+- Restore: System > Configuration > Backups > Restore, upload the XML (fresh install: console option 13 or the same page after the setup wizard).
+- Check: `systemctl start opnsense-backup; ls -l /mnt/backup/opnsense`.

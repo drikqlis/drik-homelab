@@ -1,0 +1,8 @@
+[Unit]
+Description=Download OPNsense config backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/opnsense-backup/backup.sh
