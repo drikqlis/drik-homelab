@@ -10,11 +10,10 @@
 ## Space
 - StorageClass `quotatype: refquota`: a PVC's size limits its live data only; snapshots don't count against it.
   - Volumes created before the change got `refquota=<size> quota=none` set by hand. zfs-localpv sets `quota` again when a PVC is **resized**: after a resize run `zfs set refquota=<new size> quota=none nvme1/kube-nvme/<pv>`.
-- Pool guard: dataset `nvme1/reserved` holds `reservation=46G` (~10% of the pool) and is never mounted. If the pool fills up, get room immediately with `zfs set reservation=20G nvme1/reserved`, then find the cause. Set it back afterwards. (The ansible role only sets it when creating the dataset.)
 - Where the space goes: `zfs list -o name,used,usedbysnapshots,referenced -r nvme1/kube-nvme`.
 
 ## Rules
-- Don't delete snapshots by hand to free space: the replication only needs the newest snapshot that is already on nas-1, but deleting it breaks the chain ("Cowardly refusing to destroy your existing target"). Use the reservation above, or lower the `kube` template retention in ansible.
+- Don't delete snapshots by hand to free space: the replication only needs the newest snapshot that is already on nas-1, but deleting it breaks the chain ("Cowardly refusing to destroy your existing target"). Lower the `kube` template retention in ansible instead.
 - Replication must succeed at least once within the source's daily retention (7 days), else the chain breaks and needs a re-seed.
 - A PVC created between the hourly snapshot and the syncoid run has no snapshot yet; that night's run can report it. It's picked up the next night.
 

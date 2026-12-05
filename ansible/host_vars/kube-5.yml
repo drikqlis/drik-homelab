@@ -23,10 +23,6 @@ zfs_zpools:
     datasets:
       - name: kube-nvme
         snapshot_template: kube
-      - name: reserved
-        snapshots_enabled: false
-        properties: >
-          -o reservation=46G -o canmount=off
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_kube-5', field='zfs_devices_nvme_1') | first }}"
 
