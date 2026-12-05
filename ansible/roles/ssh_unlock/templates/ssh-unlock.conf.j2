@@ -1,3 +1,3 @@
 MODULES+=({{ ssh_unlock_driver.stdout }})
 FILES+=(/usr/local/bin/zfs-unlock /usr/lib/udev/rules.d/75-net-description.rules /usr/lib/udev/rules.d/80-net-setup-link.rules /usr/lib/systemd/network/99-default.link)
-_ssh_unlock_hooks=(); for x in "${HOOKS[@]}"; do [[ $x == zfs ]] && _ssh_unlock_hooks+=(netconf tinyssh); _ssh_unlock_hooks+=("$x"); done; HOOKS=("${_ssh_unlock_hooks[@]}")
+_ssh_unlock_hooks=(); for x in "${HOOKS[@]}"; do [[ $x == zfs ]] && _ssh_unlock_hooks+=(netconf arp-announce tinyssh); _ssh_unlock_hooks+=("$x"); done; HOOKS=("${_ssh_unlock_hooks[@]}")
