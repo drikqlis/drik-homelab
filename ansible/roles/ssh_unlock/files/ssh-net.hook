@@ -28,11 +28,24 @@ run_hook() {
     ip route add default via "$gw" dev "$dev" || echo "ssh-net: default route via $gw failed" > /dev/kmsg
     echo "ssh-net: $addr on $dev, routes: $(ip route)" > /dev/kmsg
     echo "ssh-net: $addr on $dev"
-    ping -c 3 -W 1 "$gw" >/dev/null 2>&1 &
+    for n in /sys/class/net/e*; do
+        [ "${n##*/}" = "$dev" ] || ip link set "${n##*/}" down
+    done
+    (
+        for i in $(seq 1 60); do
+            if ping -c 1 -W 1 "$gw" >/dev/null 2>&1; then
+                echo "ssh-net: gateway $gw answered at $(cut -d' ' -f1 /proc/uptime) s" > /dev/kmsg
+                exit 0
+            fi
+        done
+        echo "ssh-net: gateway $gw not answering" > /dev/kmsg
+    ) &
+    ssh_net_ping=$!
 }
 
 run_cleanuphook() {
     local n
+    [ -n "$ssh_net_ping" ] && kill "$ssh_net_ping" 2>/dev/null
     for n in /sys/class/net/e*; do
         ip addr flush dev "${n##*/}"
         ip link set "${n##*/}" down

@@ -23,7 +23,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 
 ## SSH unlock on bm (role `ssh_unlock`, group `baremetal`)
 - Initramfs gets `ssh-net` + `tinyssh` + `zfsencryptssh` inserted before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`).
-- `ssh-net` (own hook): static IP from `ip=` in `/etc/cmdline.d/ssh-unlock.conf` (no device field) on the first port with a link (waits up to 20 s), then pings the gateway so the router learns that port's MAC (the running system uses the bridge MAC). Cleanup flushes the ports before switch-root.
+- `ssh-net` (own hook): static IP from `ip=` in `/etc/cmdline.d/ssh-unlock.conf` (no device field) on the first port with a link (waits up to 20 s), takes the other ports down (otherwise all of them answer ARP for the IP), then pings the gateway once a second until it answers (max 60 s, logs the time to kmsg). That ping is what makes the router learn the port's MAC: the running system uses the bridge MAC, and the router keeps the old entry for 20 min. The switch passes traffic only ~10 s after link-up, so a few early pings get lost. Cleanup stops the ping loop and flushes the ports before switch-root.
 - No udev naming in the initramfs (ports are `eth*` there; `ssh-net` doesn't need names). NIC drivers come in via the tinyssh hook (`add_checked_modules /drivers/net/`).
 - Needs plain switch ports: with a static LAG the switch sends to any member and the initramfs port misses it (bm LAGs on the TP-Link removed 2026-12-05; bond is `active-backup`, any single cable works).
 - Link comes up ~13 s after the tg3 driver loads (Dell BCM5720): `ssh-net` waits up to 20 s for a carrier.
