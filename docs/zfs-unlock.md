@@ -4,7 +4,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 
 | Host | Pools | Unlock |
 |---|---|---|
-| bm-1, bm-2 | `arch` | passphrase at boot (SSH unlock in initramfs: planned) |
+| bm-1, bm-2 | `arch` | passphrase at boot: console or SSH (role `ssh_unlock`) |
 | bm-1, bm-2 | `nvme2/vm` (VM images) | key file `/etc/zfs/keys/zfs.key` on the bm root pool (docs/zfs-vm-images.md) |
 | kube-1..5, nas-1 | `arch` | passphrase sealed in the vTPM (PCR 7), role `zfs_unlock` |
 | kube-4/5, nas-1 | `nvme1`, `hdd1` | key file on the guest's encrypted root |
@@ -20,3 +20,9 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 ## What it protects
 - Disks leaving the house (RMA, disposal, a stolen disk) and copies of VM images: without the vTPM state a copy only offers the passphrase prompt. A stolen whole bm still needs its passphrase. Nothing protects a running system.
 - The passphrase is the one secret behind everything: keep it long.
+
+## SSH unlock on bm (role `ssh_unlock`, group `baremetal`)
+- Initramfs gets `netconf` + `tinyssh` before `zfs` (drop-in `/etc/mkinitcpio.conf.d/ssh-unlock.conf`), static IP on one NIC (`ssh_unlock_interface`: bm-1 eno3, bm-2 eno2: the NIC that is the active bond slave) via `/etc/cmdline.d/ssh-unlock.conf`, NIC driver added to MODULES.
+- Keys: `ssh_pub_keys` → `/etc/tinyssh/root_key`; host key converted from `/etc/ssh/ssh_host_ed25519_key` (same fingerprint as the running host).
+- Unlock: `ssh -t root@<bm> /usr/local/bin/zfs-unlock` (`zfs load-key -a`, then kills the waiting console prompt so boot continues). The console prompt keeps working in parallel.
+- LAN only; nothing is sent out (no Mullvad in the initramfs).

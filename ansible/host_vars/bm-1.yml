@@ -24,6 +24,7 @@ network_bond_slaves:
   - eno3
   - eno4
 network_interface: bond0
+ssh_unlock_interface: eno3
 network_config:
   connection_name: "Wired connection 1"
   ipv4: 192.168.100.51/24
@@ -51,6 +52,7 @@ zfs_zpools:
           keyformat: passphrase
           keylocation: file:///etc/zfs/keys/zfs.key
           recordsize: "16384"
+          primarycache: metadata
       - name: vm/kube-1
       - name: vm/kube-5
     devices:

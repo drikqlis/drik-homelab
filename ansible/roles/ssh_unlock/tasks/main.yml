@@ -1,0 +1,59 @@
+---
+
+- name: Install initramfs SSH packages
+  community.general.pacman:
+    name:
+      - mkinitcpio-netconf
+      - mkinitcpio-tinyssh
+      - tinyssh
+    state: present
+
+- name: Find network driver
+  ansible.builtin.shell: basename "$(readlink -f /sys/class/net/{{ ssh_unlock_interface }}/device/driver/module)"
+  register: ssh_unlock_driver
+  changed_when: false
+  check_mode: false
+
+- name: Create tinyssh directory
+  ansible.builtin.file:
+    path: /etc/tinyssh
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Authorized keys for unlock
+  ansible.builtin.template:
+    src: root_key.j2
+    dest: /etc/tinyssh/root_key
+    owner: root
+    group: root
+    mode: "0600"
+  notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Unlock script
+  ansible.builtin.copy:
+    src: zfs-unlock
+    dest: /usr/local/bin/zfs-unlock
+    owner: root
+    group: root
+    mode: "0755"
+  notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Initramfs network and SSH hooks
+  ansible.builtin.template:
+    src: ssh-unlock.conf.j2
+    dest: /etc/mkinitcpio.conf.d/ssh-unlock.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Initramfs network config
+  ansible.builtin.template:
+    src: cmdline.conf.j2
+    dest: /etc/cmdline.d/ssh-unlock.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: "ssh_unlock : Rebuild initramfs"

@@ -1,0 +1,33 @@
+---
+
+- name: Create trim units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/systemd/system/{{ item }}
+    mode: "0644"
+    owner: root
+    group: root
+  loop:
+    - zfs-trim@.timer
+    - zfs-trim@.service
+
+- name: List pools
+  ansible.builtin.command: zpool list -H -o name
+  register: zfs_pool_list
+  changed_when: false
+  check_mode: false
+
+- name: Enable trim timers
+  ansible.builtin.systemd:
+    name: zfs-trim@{{ item }}.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: "{{ zfs_pool_list.stdout_lines }}"
+
+- name: Enable scrub timers
+  ansible.builtin.systemd:
+    name: zfs-scrub-{{ 'weekly' if item in zfs_zpools | selectattr('raid', 'defined') | map(attribute='name') else 'monthly' }}@{{ item }}.timer
+    enabled: true
+    state: started
+  loop: "{{ zfs_pool_list.stdout_lines }}"

@@ -6,3 +6,4 @@ kvm_enabled: false
 
 network_interface: enp1s0
 zfs_unlock_enabled: true
+zfs_maintenance_enabled: true

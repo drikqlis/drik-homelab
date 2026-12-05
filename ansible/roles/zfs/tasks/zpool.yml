@@ -33,17 +33,6 @@
     state: present
     extra_zfs_properties: "{{ zfs_pool_properties }}"
 
-- name: Enable weekly scrub timer
-  ansible.builtin.systemd:
-    name: zfs-scrub-weekly@{{ zpool.name }}.timer
-    enabled: true
-  when: zpool.raid is defined
-
-- name: Enable monthly trimming
-  ansible.builtin.systemd:
-    name: zfs-trim@{{ zpool.name }}.timer
-    enabled: true
-
 - name: Check if datasets already exist
   ansible.builtin.shell: set -o pipefail && zfs list -H -t fs -o name
   changed_when: false

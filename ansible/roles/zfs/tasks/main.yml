@@ -5,20 +5,13 @@
     name: "{{ zfs_packages }}"
     state: present
 
-- name: Create required services and timers
+- name: Create required services
   ansible.builtin.copy:
-    src: "{{ item.src }}"
-    dest: "{{ item.dest }}"
+    src: zfs-load-key.service
+    dest: /etc/systemd/system/zfs-load-key.service
     mode: "0644"
     owner: root
     group: root
-  loop:
-    - src: zfs-trim@.timer
-      dest: /etc/systemd/system/zfs-trim@.timer
-    - src: zfs-trim@.service
-      dest: /etc/systemd/system/zfs-trim@.service
-    - src: zfs-load-key.service
-      dest: /etc/systemd/system/zfs-load-key.service
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

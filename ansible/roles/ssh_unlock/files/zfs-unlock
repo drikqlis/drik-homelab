@@ -1,0 +1,2 @@
+#!/bin/sh
+zfs load-key -a && killall zfs

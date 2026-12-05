@@ -4,3 +4,5 @@ host_type: server
 kvm_enabled: true
 installation_intel_kernel_cmdline: ""
 smart_enabled: true
+zfs_maintenance_enabled: true
+ssh_unlock_enabled: true
