@@ -6,7 +6,7 @@ Inventory: `docs/overview.md`. Phases are ordered by dependency; each phase is i
 
 | # | Problem | Evidence | Fix |
 |---|---|---|---|
-| F1 | **borg backup failing on nas-1** | `borg-backup.service` exit 2 (last run 2026-12-04 03:00); also `zfs-trim@hdd1`, `zfs-trim@nvme1` failed | `sudo journalctl -u borg-backup -n 100` on nas-1 (needs root). All other servers: borg OK |
+| F1 | **borg backup failing on nas-1** | `borg-backup.service` exit 2 (last run 2026-12-04 03:00); also `zfs-trim@hdd1`, `zfs-trim@nvme1` failed | `sudo journalctl -u borg-backup -n 100` on nas-1 (needs root) |
 | F2 | **etcd unstable on kube-1** | in 10 min: ~1400 "apply request took too long", lost leader 15x; `kube-apiserver-kube-1` 93 restarts (liveness fails when local etcd stalls); WAL fsync: 30 % of syncs 8-32 ms (target p99 < 10 ms) | check the VM disk (cache mode, zvol `sync`, NVMe); finish the half-done 1.34 upgrade (below) |
 | F3 | **Half-finished 1.34 upgrade** | etcd 3.6.5 on kube-1 vs 3.5.21 on kube-2/3; kubeadm 1.33.4 on kube-4/5 | `kubeadm upgrade node` on kube-2/3 with kubeadm 1.34.3, so all etcd members run the same version |
 | F4 | ingress-nginx and kubernetes-dashboard are **archived upstream** (no security fixes) | ingress-nginx last release 1.15.1 (2026-03), dashboard repo archived | phases 5 and 6 |
