@@ -1,5 +1,8 @@
 ---
 
 kvm_bridge_interface: br0
-kvm_autostart_vms: []
+kvm_vms: []
+kvm_nfs_vm: ""
+kvm_nfs_wait: 600
+kvm_vm_stop_timeout: 180
 kvm_bond_mode: active-backup

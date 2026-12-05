@@ -1,0 +1,33 @@
+#!/bin/bash
+vms=({{ kvm_vms | join(' ') }})
+nfs={{ kvm_nfs_vm }}
+
+running() { [ "$(virsh domstate "$1" 2>/dev/null)" = running ]; }
+
+shut() {
+    local vm end=$((SECONDS + {{ kvm_vm_stop_timeout }}))
+    for vm in "$@"; do running "$vm" && virsh shutdown "$vm"; done
+    for vm in "$@"; do
+        while running "$vm" && [ "$SECONDS" -lt "$end" ]; do sleep 2; done
+        running "$vm" && virsh destroy "$vm"
+    done
+}
+
+case "$1" in
+    start)
+        for vm in "${vms[@]}"; do
+            [ "$vm" = "$nfs" ] && ! running "$vm" && virsh start "$vm"
+        done
+        if [ -n "$nfs" ]; then
+            timeout {{ kvm_nfs_wait }} bash -c "until : 2>/dev/null </dev/tcp/$nfs.{{ localdomain }}/2049; do sleep 5; done" \
+                || echo "$nfs NFS not answering, starting VMs anyway"
+        fi
+        for vm in "${vms[@]}"; do
+            running "$vm" || virsh start "$vm"
+        done
+        ;;
+    stop)
+        shut $(printf '%s\n' "${vms[@]}" | grep -vx "$nfs")
+        shut $(printf '%s\n' "${vms[@]}" | grep -x "$nfs")
+        ;;
+esac

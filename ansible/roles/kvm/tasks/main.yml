@@ -124,9 +124,32 @@
       register: kvm_slave_bridge_result
       notify: Reboot after kvm network change
 
-- name: Autostart VMs
-  community.libvirt.virt:
-    name: "{{ item }}"
-    autostart: true
-  loop: "{{ kvm_autostart_vms }}"
+- name: VM start/stop order
+  when: kvm_vms | length > 0
   tags: kvm_autostart
+  block:
+    - name: Disable libvirt autostart (vm-order starts the VMs)
+      community.libvirt.virt:
+        name: "{{ item }}"
+        autostart: false
+      loop: "{{ kvm_vms }}"
+
+    - name: Install vm-order script
+      ansible.builtin.template:
+        src: vm-order.sh.j2
+        dest: /usr/local/bin/vm-order
+        mode: "0755"
+
+    - name: Install vm-order unit
+      ansible.builtin.template:
+        src: vm-order.service.j2
+        dest: /etc/systemd/system/vm-order.service
+        mode: "0644"
+      register: kvm_vm_order_unit
+
+    - name: Enable and start vm-order
+      ansible.builtin.systemd:
+        name: vm-order.service
+        enabled: true
+        state: started
+        daemon_reload: "{{ kvm_vm_order_unit.changed }}"

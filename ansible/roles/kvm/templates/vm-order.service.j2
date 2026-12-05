@@ -1,0 +1,15 @@
+[Unit]
+Description=Start and stop VMs in order
+Wants=libvirtd.service network-online.target virt-guest-shutdown.target
+After=libvirtd.service libvirtd.socket network-online.target virt-guest-shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/vm-order start
+ExecStop=/usr/local/bin/vm-order stop
+TimeoutStartSec={{ kvm_nfs_wait + 300 }}
+TimeoutStopSec={{ kvm_vm_stop_timeout * 2 + 60 }}
+
+[Install]
+WantedBy=multi-user.target
