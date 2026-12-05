@@ -36,7 +36,7 @@
     - not installation_existing_secureboot_keys
 
 - name: Enroll SecureBoot keys
-  ansible.builtin.command: arch-chroot /mnt sbctl enroll-keys --microsoft
+  ansible.builtin.command: arch-chroot /mnt sbctl enroll-keys {{ '--microsoft' if installation_secure_boot_microsoft_keys else '' }}
   changed_when: true
   when:
     - not installation_existing_secureboot_keys

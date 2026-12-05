@@ -65,3 +65,4 @@ installation_mkinitcpio_hooks: "base udev autodetect microcode modconf kms keybo
 installation_existing_secureboot_keys: false
 installation_reboot_after_install: true
 installation_boot_root: ""
+installation_secure_boot_microsoft_keys: true
