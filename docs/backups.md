@@ -20,6 +20,8 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 
 ## Gotchas
 - rclone saves refreshed access tokens into its config. Ansible owns `/opt/restic/rclone.conf`; `env.sh` copies it to `/run/restic/rclone.conf` and rclone writes only to the copy. Google refresh tokens don't change on refresh, so the one in Bitwarden stays valid (unless revoked or unused for 6 months).
+- Token stops working (revoked, unused 6 months): `rclone config reconnect gdrive:` on a PC, new `{...}` into Bitwarden, rerun the role.
+- systemd units have no `$HOME`: `env.sh` sets `RESTIC_CACHE_DIR=/var/cache/restic`, else restic fails without a cache.
 - `use_trash = false`: deleted packs go away at once instead of filling the Drive trash (trash counts against the quota).
 - The Drive quota is shared with Gmail and Photos: a full quota stops backups and incoming mail.
 - Google allows ~750 GB/day of uploads; above it uploads fail for 24 h. `RCLONE_BWLIMIT=8.5M` (~730 GB/day) keeps the first upload of a large host under the cap (it takes days); later runs are incremental.
