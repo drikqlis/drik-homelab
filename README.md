@@ -37,7 +37,7 @@ uv run ansible-playbook configure.yml -l <host> -C -D
 Update: bump versions in `pyproject.toml`, `uv lock --upgrade`, `uv sync`, then `uv run ansible-lint` and a dry run.
 
 ### Installation
-My `install.yml` playbook can install (duh again!) Arch Linux from scrach using archiso and archzfs, configuring all the system components up to my liking (but it is still somewhat customizable). All my partitions are encrypted by default, I use systemd-boot with unified kernel image, SecureBoot, and ZFS for all storage including root. Install config diffres according to the type of machine (baremetal server, virtual machine, PC with nVIDIA GPU - they all need diffrent customizations).
+My `install.yml` playbook can install (duh again!) Arch Linux from scrach from a stock Arch ISO of any age (ZFS from my own `[aur]` repo), configuring all the system components up to my liking (but it is still somewhat customizable). All my partitions are encrypted by default, I use systemd-boot with unified kernel image, SecureBoot, and ZFS for all storage including root. Install config diffres according to the type of machine (baremetal server, virtual machine, PC with nVIDIA GPU - they all need diffrent customizations).
 
 ### Configuration
 Next is `configure.yml` that is responsible for, guess what, configuration of all the things. It gathers lots of roles, each one for specific app or zone of intrest. It is divided in four phases:

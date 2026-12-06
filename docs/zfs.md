@@ -6,6 +6,7 @@
 - Built against OpenSSL 4 since 2.4.5 (2026-12): `openssl-3` (libcrypto.so.3 for zfs 2.4.0) is no longer installed; remove it once a host runs 2.4.5 (`pacman -Qi openssl-3`: Required By none).
 - A new zfs-dkms only builds the module; it loads after a reboot. Before rebooting a host: `dkms status` shows zfs built for the running kernel, `lsinitcpio /boot/initramfs-linux-lts.img | grep -E 'zfs.ko|bin/zpool'`.
 - Without the cluster (aur.drik.it down): each host keeps its installed packages in `/var/cache/pacman/pkg`; the repo files sit on nas-1 (`/mnt/kube-hdd/pvc-cdfebc46-ffa4-4a72-8f03-9626624672e0/`); or build on an Arch PC: `git clone https://aur.archlinux.org/zfs-utils.git` (and zfs-dkms), `makepkg -s`, copy, `pacman -U`.
+- Install from a stock Arch ISO of any age (`install.yml`, `installation_install_zfs_on_archiso: true`, default): current mirror (`installation_mirror`) + `archlinux-keyring`, the live system upgraded except `linux`/`linux-firmware*`, headers for the running ISO kernel from archive.archlinux.org (`pacman -U`, signature checked), then zfs from `[aur]` builds via DKMS and loads; pacstrap installs current packages. Cowspace 75 % of RAM (the upgrade lives in RAM). A custom ISO with ZFS built in: set it `false` (then only the keyring is updated; the ISO should be current).
 - 2026-11-25 to 12-06 `[aur]` held only the git packages; servers stayed on 2.4.0 + openssl-3. archzfs (archzfs.com, later GitHub) is not used.
 
 ## Pools and datasets
