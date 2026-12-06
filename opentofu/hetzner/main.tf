@@ -170,8 +170,8 @@ resource "hcloud_firewall" "vps_install_firewall" {
   }
 }
 
-resource "hcloud_server" "vps_2" {
-  name         = "vps-2"
+resource "hcloud_server" "mail_1" {
+  name         = "mail-1"
   image        = "debian-13"
   iso          = "archlinux-2026.02.01-x86_64.iso"
   server_type  = "cx33"
