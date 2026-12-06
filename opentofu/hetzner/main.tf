@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     hcloud = {
-      source = "hetznercloud/hcloud"
+      source  = "hetznercloud/hcloud"
       version = "~> 1.71"
     }
   }
@@ -137,10 +137,10 @@ resource "hcloud_firewall" "vps_1_firewall" {
 }
 
 resource "hcloud_primary_ip" "vps_1_primary_ip" {
-name          = "vps-1-primary-ip"
-location      = "hel1"
-type          = "ipv4"
-auto_delete   = false
+  name        = "vps-1-primary-ip"
+  location    = "hel1"
+  type        = "ipv4"
+  auto_delete = false
 }
 
 resource "hcloud_server" "vps_1" {
@@ -154,7 +154,7 @@ resource "hcloud_server" "vps_1" {
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
     ipv4_enabled = true
-    ipv4 = hcloud_primary_ip.vps_1_primary_ip.id
+    ipv4         = hcloud_primary_ip.vps_1_primary_ip.id
     ipv6_enabled = false
   }
 }
@@ -163,4 +163,97 @@ resource "hcloud_rdns" "vps_1_ptr" {
   server_id  = hcloud_server.vps_1.id
   ip_address = hcloud_server.vps_1.ipv4_address
   dns_ptr    = var.vps_1_ptr_record
+}
+
+locals {
+  mail_ports = {
+    "80"  = "http", "443" = "https", "25" = "smtp", "465" = "smtps", "587" = "submission",
+    "143" = "imap", "993" = "imaps", "110" = "pop3", "995" = "pop3s", "4190" = "managesieve"
+  }
+}
+
+resource "hcloud_firewall" "unlock_firewall" {
+  name = "unlock_firewall"
+  rule {
+    direction   = "in"
+    protocol    = "icmp"
+    description = "ping"
+    source_ips  = var.ssh_source_ips
+  }
+  rule {
+    direction   = "in"
+    protocol    = "tcp"
+    port        = "22"
+    source_ips  = var.ssh_source_ips
+    description = "initramfs ssh unlock, install ISO"
+  }
+}
+
+resource "hcloud_firewall" "setup_firewall" {
+  name = "setup_firewall"
+  rule {
+    direction   = "in"
+    protocol    = "tcp"
+    port        = var.ssh_port
+    source_ips  = var.ssh_source_ips
+    description = "ssh until wireguard is up"
+  }
+}
+
+resource "hcloud_firewall" "mail_firewall" {
+  name = "mail_firewall"
+  dynamic "rule" {
+    for_each = local.mail_ports
+    content {
+      direction   = "in"
+      protocol    = "tcp"
+      port        = rule.key
+      description = rule.value
+      source_ips  = ["0.0.0.0/0", "::/0"]
+    }
+  }
+}
+
+import {
+  to = hcloud_server.bao_1
+  id = "179298736"
+}
+
+resource "hcloud_server" "bao_1" {
+  name         = "bao-1"
+  image        = "debian-13"
+  server_type  = "cx23"
+  location     = "hel1"
+  firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id]
+  backups      = false
+  ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
+  public_net {
+    ipv4_enabled = true
+    ipv6_enabled = false
+  }
+  lifecycle {
+    ignore_changes = [image, ssh_keys]
+  }
+}
+
+import {
+  to = hcloud_server.mail_1
+  id = "179298651"
+}
+
+resource "hcloud_server" "mail_1" {
+  name         = "mail-1"
+  image        = "debian-13"
+  server_type  = "cx33"
+  location     = "hel1"
+  firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id, hcloud_firewall.mail_firewall.id]
+  backups      = false
+  ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
+  public_net {
+    ipv4_enabled = true
+    ipv6_enabled = false
+  }
+  lifecycle {
+    ignore_changes = [image, ssh_keys]
+  }
 }
