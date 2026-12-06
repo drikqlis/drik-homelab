@@ -1,0 +1,17 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: wish-journal
+  namespace: wish-journal
+spec:
+  parentRefs:
+    - name: public
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - wish-journal.drik.it
+  rules:
+    - backendRefs:
+        - name: wish-journal
+          port: 5000

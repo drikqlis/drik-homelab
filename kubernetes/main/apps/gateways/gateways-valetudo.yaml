@@ -1,0 +1,29 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: valetudo
+  namespace: envoy-gateway
+spec:
+  endpoints:
+    - fqdn:
+        hostname: u02293zm.off.drik.it
+        port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: valetudo
+  namespace: envoy-gateway
+spec:
+  parentRefs:
+    - name: internal
+      sectionName: https
+  hostnames:
+    - valetudo.drik.it
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: valetudo
+          port: 80
