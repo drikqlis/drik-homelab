@@ -14,19 +14,68 @@
   ansible.builtin.package_facts:
   tags: [kubernetes_packages]
 
-- name: Install Kubernetes packages in the cluster version
-  community.general.pacman:
-    name: "https://archive.archlinux.org/packages/{{ item.key[0] }}/{{ item.key }}/{{ item.key }}-{{ item.value }}-x86_64.pkg.tar.zst"
-    state: present
-  loop: "{{ kubernetes_package_versions | dict2items }}"
+- name: Select Kubernetes packages to install
+  ansible.builtin.set_fact:
+    kubernetes_package_installs: >-
+      {%- set out = [] -%}
+      {%- for name, version in kubernetes_package_versions.items() -%}
+      {%- if name not in ansible_facts.packages
+            or (name in kubernetes_upgrade_packages and ansible_facts.packages[name][0].version != version) -%}
+      {%- set _ = out.append({'name': name, 'version': version,
+                              'own': kubernetes_own_build | bool and name in ['kubeadm', 'kubelet', 'kubectl']}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ out }}
   vars:
     kubernetes_package_versions: >-
       {{ {'runc': kubernetes_runc_version, 'containerd': kubernetes_containerd_version,
           'kubeadm': kubernetes_version, 'kubelet': kubernetes_version}
          | combine({'kubectl': kubernetes_version} if kubernetes_control_plane_node | bool else {}) }}
-  when: >-
-    item.key not in ansible_facts.packages
-    or (item.key in kubernetes_upgrade_packages and ansible_facts.packages[item.key][0].version != item.value)
+  tags: [kubernetes_packages]
+
+- name: Download own Kubernetes packages from aur.drik.it
+  ansible.builtin.get_url:
+    url: "{{ kubernetes_own_build_url }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    dest: "/var/cache/pacman/pkg/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    mode: "0644"
+  loop: "{{ kubernetes_package_installs | selectattr('own') }}"
+  register: kubernetes_own_download
+  ignore_errors: true
+  tags: [kubernetes_packages]
+
+- name: Build own Kubernetes packages on the controller (aur.drik.it unavailable)
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail &&
+      test "$(makepkg --printsrcinfo | awk '/pkgver =/{v=$3} /pkgrel =/{r=$3} END{print v"-"r}')" = "{{ kubernetes_version }}" &&
+      PKGDEST={{ kubernetes_own_build_dir }} BUILDDIR={{ kubernetes_own_build_dir }}/build SRCDEST={{ kubernetes_own_build_dir }}/src
+      makepkg --nodeps --cleanbuild --force --noconfirm
+    chdir: "{{ playbook_dir }}/../packages/kubernetes"
+    creates: "{{ kubernetes_own_build_dir }}/kubelet-{{ kubernetes_version }}-x86_64.pkg.tar.zst"
+  delegate_to: localhost
+  become: false
+  throttle: 1
+  when: kubernetes_own_download.results | default([]) | selectattr('failed') | list | length > 0
+  tags: [kubernetes_packages]
+
+- name: Copy own Kubernetes packages built on the controller
+  ansible.builtin.copy:
+    src: "{{ kubernetes_own_build_dir }}/{{ item.item.name }}-{{ item.item.version }}-x86_64.pkg.tar.zst"
+    dest: "/var/cache/pacman/pkg/{{ item.item.name }}-{{ item.item.version }}-x86_64.pkg.tar.zst"
+    mode: "0644"
+  loop: "{{ kubernetes_own_download.results | default([]) | selectattr('failed') }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  tags: [kubernetes_packages]
+
+- name: Install Kubernetes packages in the cluster version
+  community.general.pacman:
+    name: >-
+      {{ '/var/cache/pacman/pkg' if item.own
+         else 'https://archive.archlinux.org/packages/' ~ item.name[0] ~ '/' ~ item.name
+      }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst
+    state: present
+  loop: "{{ kubernetes_package_installs }}"
   tags: [kubernetes_packages]
 
 - name: Make sure modules are loaded

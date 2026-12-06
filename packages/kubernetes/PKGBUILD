@@ -1,0 +1,82 @@
+# Upstream release binaries packaged like Arch's kubernetes split package, for patch releases
+# Arch no longer builds. Support files: archlinux/packaging/packages/kubernetes (0BSD).
+pkgbase=kubernetes-bin
+pkgname=(kubeadm kubectl kubelet)
+pkgver=1.36.7
+pkgrel=1
+pkgdesc="Production-Grade Container Scheduling and Management (upstream release binaries)"
+arch=(x86_64)
+url="https://kubernetes.io/"
+license=(Apache-2.0)
+options=(!strip !debug)
+source=(
+  kubeadm-$pkgver::https://dl.k8s.io/release/v$pkgver/bin/linux/amd64/kubeadm
+  kubectl-$pkgver::https://dl.k8s.io/release/v$pkgver/bin/linux/amd64/kubectl
+  kubelet-$pkgver::https://dl.k8s.io/release/v$pkgver/bin/linux/amd64/kubelet
+  10-kubeadm-kubelet.conf
+  50-kubelet-sysctl.conf
+  kubelet-modules.conf
+  kubelet.env
+  kubelet.service
+)
+sha512sums=('3b8eac18c59fabd4816d1bd8c7b9dd1d0ab04405db9a8b70db9c7209191bea4a7c74d5ff1c6cc8cd753f32ac2b188f193620e56db9091a01e7a9abdd53080023'
+            'c399fa3d059f26ab367e869c2b484353cd6fbc219e2b463be9049834af006639b1a932ee7be4f4c49b9474ba76ee1ffc8add00aa0f749859641dbcb8cfad096b'
+            '9c8f3a28256790a9b64f08c407a3bff2e5670663e29c2b13858ccad7da3bc1973c1171f5536426be98b2448e59d2a953308befa2027045969463b8b1f251b423'
+            '5f7132636b6afe9f00dc450c58073c0829942fa44070e7ec5a2c227c485c83f076bdea081d207f926b44d02700be65bf19a61f5d8d1472edd480f980e6ffbc3a'
+            'ed5ba22b37eaa9f4950ff3b57d60dd7866fcd5b8bd5197eab3170470528e8d91379483d3eb724589e695184f9b0ed506ebaee73ecca0dc40afdb5f35e79d178a'
+            'c318b64a03da07dfe435b2d8c368e55b0ab567da78c57ed814a7864fa75aeac52b28cf562b4afd8daa52168af93b318c1fead557ee676e950af25d422c276a17'
+            '3e1da5921322a2adf2a03fa8cdc900011031d73776d481da1a7bc81562e1eef84f8f1b4cf808d63382159f3042dcfba9b0ee5426265cea97030b764e75d8cb1a'
+            '84179330d28863b38e6e090210c80fb23355131fe1c9053f6ec74c70975b9370051a094e1fad27e6896d7cc8c6491b1b0fbaa1e97c920b9bb31731a6a439f0aa')
+
+build() {
+  chmod 755 kubeadm-$pkgver kubectl-$pkgver kubelet-$pkgver
+  mkdir -p completions
+  local _binary
+  for _binary in kubeadm kubectl; do
+    ./$_binary-$pkgver completion bash > completions/$_binary
+    ./$_binary-$pkgver completion zsh > completions/_$_binary
+  done
+  ./kubectl-$pkgver completion fish > completions/kubectl.fish
+}
+
+package_kubeadm() {
+  pkgdesc='A tool for quickly installing Kubernetes and setting up a secure cluster'
+  groups=(kubernetes-tools)
+  depends=(glibc crictl)
+  install=$pkgname.install
+
+  install -vDm 755 $pkgname-$pkgver "$pkgdir/usr/bin/$pkgname"
+  install -vDm 644 10-$pkgname-kubelet.conf "$pkgdir/usr/lib/systemd/system/kubelet.service.d/10-$pkgname.conf"
+  install -vDm 644 completions/$pkgname -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -vDm 644 completions/_$pkgname -t "$pkgdir/usr/share/zsh/site-functions/"
+}
+
+package_kubectl() {
+  pkgdesc='A command line tool for communicating with a Kubernetes API server'
+  groups=(kubernetes-tools)
+  depends=(glibc)
+
+  install -vDm 755 $pkgname-$pkgver "$pkgdir/usr/bin/$pkgname"
+  install -vDm 644 completions/$pkgname -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -vDm 644 completions/_$pkgname -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -vDm 644 completions/$pkgname.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+}
+
+package_kubelet() {
+  pkgdesc='An agent that runs on each node in a Kubernetes cluster making sure that containers are running in a Pod'
+  groups=(kubernetes-control-plane kubernetes-node)
+  depends=(cni-plugins conntrack-tools ethtool glibc iptables-nft socat)
+  optdepends=(
+    'containerd: for using the containerd container runtime'
+    'cri-o: for using the cri-o container runtime'
+  )
+  backup=(etc/kubernetes/$pkgname.env)
+  install=$pkgname.install
+
+  install -vDm 755 $pkgname-$pkgver "$pkgdir/usr/bin/$pkgname"
+  install -vDm 644 $pkgname.env -t "$pkgdir/etc/kubernetes/"
+  install -vDm 644 $pkgname.service -t "$pkgdir/usr/lib/systemd/system"
+  install -vDm 644 $pkgname-modules.conf "$pkgdir/usr/lib/modules-load.d/$pkgname.conf"
+  install -vDm 644 50-$pkgname-sysctl.conf "$pkgdir/usr/lib/sysctl.d/50-$pkgname.conf"
+  install -vdm 700 "$pkgdir/etc/kubernetes/manifests"
+}

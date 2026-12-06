@@ -2,6 +2,9 @@
 
 kubernetes_control_plane_node: false
 kubernetes_upgrade_packages: []
+kubernetes_own_build: false
+kubernetes_own_build_url: https://aur.drik.it
+kubernetes_own_build_dir: "{{ lookup('env', 'HOME') }}/.cache/drik-homelab/kubernetes-packages"
 kubernetes_modprobe_modules:
   - overlay
   - br_netfilter
