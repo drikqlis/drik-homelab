@@ -1,7 +1,8 @@
 ---
 
 kubernetes_enabled: true
-kubernetes_version: 1.36.4-1
+kubernetes_version: 1.36.7-1
+kubernetes_own_build: true
 kubernetes_containerd_version: 2.4.3-1
 kubernetes_runc_version: 1.6.0-1
 ufw_enabled: false
