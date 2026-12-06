@@ -1,0 +1,6 @@
+[Unit]
+Description=Re-resolve the WireGuard endpoint
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /usr/share/wireguard-tools/examples/reresolve-dns/reresolve-dns.sh {{ wireguard_interface }}

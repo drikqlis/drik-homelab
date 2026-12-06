@@ -1,0 +1,71 @@
+---
+
+- name: Ensure wireguard-tools is installed
+  community.general.pacman:
+    name: wireguard-tools
+    state: present
+
+- name: Generate private key
+  ansible.builtin.shell: umask 077 && wg genkey > /etc/wireguard/{{ wireguard_interface }}.key
+  args:
+    creates: /etc/wireguard/{{ wireguard_interface }}.key
+
+- name: Get public key
+  ansible.builtin.shell: wg pubkey < /etc/wireguard/{{ wireguard_interface }}.key
+  register: wireguard_public_key
+  changed_when: false
+  check_mode: false
+
+- name: Show public key (for the peer on OPNsense)
+  ansible.builtin.debug:
+    var: wireguard_public_key.stdout
+
+- name: Configure the tunnel
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: /etc/wireguard/{{ wireguard_interface }}.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: "wireguard : Restart wg-quick"
+
+- name: Make sure wg-quick drop-in dir is present
+  ansible.builtin.file:
+    path: /etc/systemd/system/wg-quick@{{ wireguard_interface }}.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Retry when the endpoint does not resolve at boot
+  ansible.builtin.copy:
+    content: "[Unit]\nStartLimitIntervalSec=0\n\n[Service]\nRestart=on-failure\nRestartSec=10\n"
+    dest: /etc/systemd/system/wg-quick@{{ wireguard_interface }}.service.d/restart.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "wireguard : Restart wg-quick"
+
+- name: Follow endpoint IP changes
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - wireguard-reresolve.service
+    - wireguard-reresolve.timer
+
+- name: Enable the tunnel and the endpoint timer
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop:
+    - wg-quick@{{ wireguard_interface }}.service
+    - wireguard-reresolve.timer
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

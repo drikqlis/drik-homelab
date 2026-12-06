@@ -25,6 +25,10 @@
     {{ 'sbctl' if installation_secure_boot_enabled else '' }}
   changed_when: true
 
+- name: Check that the ZFS module was built for the new system
+  ansible.builtin.shell: ls /mnt/usr/lib/modules/*/updates/dkms/zfs.ko*
+  changed_when: false
+
 - name: Make sure pacman hook dir exisits
   ansible.builtin.file:
     path: /mnt/etc/pacman.d/hooks

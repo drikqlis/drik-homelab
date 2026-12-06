@@ -222,7 +222,6 @@ import {
 resource "hcloud_server" "bao_1" {
   name         = "bao-1"
   image        = "debian-13"
-  iso          = "124878"
   server_type  = "cx23"
   location     = "hel1"
   firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id]
@@ -245,7 +244,6 @@ import {
 resource "hcloud_server" "mail_1" {
   name         = "mail-1"
   image        = "debian-13"
-  iso          = "124878"
   server_type  = "cx33"
   location     = "hel1"
   firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id, hcloud_firewall.mail_firewall.id]
