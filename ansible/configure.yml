@@ -121,6 +121,12 @@
           when: restic_enabled | bool
           tags: [restic]
 
+        - name: OPNsense config backup
+          ansible.builtin.import_role:
+            name: opnsense_backup
+          when: opnsense_backup_enabled | bool
+          tags: [opnsense_backup]
+
     - name: Server configuration
       tags: [server]
       block:

@@ -86,6 +86,8 @@ restic_exclude:
   - /mnt/kube-hdd/pvc-cdfebc46-ffa4-4a72-8f03-9626624672e0
 restic_backup_run_hour: "3:00"
 
+opnsense_backup_enabled: true
+
 sanoid_syncoid_enabled: true
 sanoid_syncoid_target: true
 sanoid_syncoid_target_dataset: hdd1/backup

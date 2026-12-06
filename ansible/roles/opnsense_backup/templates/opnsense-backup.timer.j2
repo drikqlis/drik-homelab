@@ -1,0 +1,9 @@
+[Unit]
+Description=Download OPNsense config backup
+
+[Timer]
+OnCalendar=*-*-* {{ opnsense_backup_run_time }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

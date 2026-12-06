@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+dir={{ opnsense_backup_dir }}
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+curl -sSf --max-time 120 -K /opt/opnsense-backup/curl.conf \
+    --resolve {{ opnsense_backup_host }}:443:{{ opnsense_backup_ip }} \
+    -o "$tmp" https://{{ opnsense_backup_host }}/api/core/backup/download/this
+grep -q '</opnsense>' "$tmp"
+
+latest=$(ls -1t "$dir"/config-*.xml 2>/dev/null | head -1 || true)
+if [ -z "$latest" ] || ! cmp -s "$tmp" "$latest"; then
+    install -m 0600 "$tmp" "$dir/config-$(date +%F-%H%M).xml"
+    latest=$(ls -1t "$dir"/config-*.xml | head -1)
+fi
+find "$dir" -name 'config-*.xml' -mtime +{{ opnsense_backup_keep_days }} ! -path "$latest" -delete

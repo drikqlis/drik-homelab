@@ -11,3 +11,5 @@ restic_password: "{{ lookup('community.general.bitwarden', 'group_vars_all', fie
 restic_rclone_client_id: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_client_id') | first }}"
 restic_rclone_client_secret: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_client_secret') | first }}"
 restic_rclone_token: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_token') | first }}"
+opnsense_backup_api_key: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='opnsense_backup_api_key') | first }}"
+opnsense_backup_api_secret: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='opnsense_backup_api_secret') | first }}"
