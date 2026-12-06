@@ -48,6 +48,12 @@
           when: ufw_enabled | bool
           tags: [ufw]
 
+        - name: WireGuard tunnel
+          ansible.builtin.import_role:
+            name: wireguard
+          when: wireguard_enabled | bool
+          tags: [wireguard]
+
         - name: SSH configuration
           ansible.builtin.import_role:
             name: ssh

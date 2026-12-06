@@ -3,4 +3,4 @@
 - name: Rebuild initramfs
   ansible.builtin.command: mkinitcpio -P
   changed_when: true
-  when: installation_boot_root == ''
+  when: ansible_facts['nodename'] != 'archiso'

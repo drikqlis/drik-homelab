@@ -19,8 +19,20 @@
 - Importing an existing server: the provider powers it on when it syncs `public_net`.
 
 ## Install Arch on a new server
-1. `iso` set on the server (Arch ISO from Hetzner's list), `tofu apply`, boot (it boots the ISO while attached).
-2. Hetzner console: `passwd` for root on the ISO, or put a key in `/root/.ssh/authorized_keys`.
-3. `cd ansible && printf '[install_medium]\n<host>\n' > /tmp/install.ini`
-4. `uv run ansible-playbook install.yml -i inventory -i /tmp/install.ini -l <host> -e ansible_port=22 -e ansible_user=root -e ansible_host=<public IP>`
-5. Remove `iso`, `tofu apply`, reboot; unlock the root pool on the Hetzner console.
+1. `iso` set on the server (Arch ISO from Hetzner's list), `tofu apply`; it boots the ISO while attached. The project SSH key works for root on the ISO.
+2. On the ISO: `hostnamectl hostname archiso` (cloud-init renames it, the role refuses other names) and a second sshd on the host's `ansible_port`: `/usr/bin/sshd -p <port>` (the role writes `ansible_port` into the installed sshd config, so do not override it). The live upgrade replaces sshd: before a rerun, kill and start it again.
+3. 4 GB RAM or less (the live system is in RAM): compressed swap, otherwise the ZFS module build is killed.
+   ```
+   modprobe zram && echo zstd > /sys/block/zram0/comp_algorithm && echo 6G > /sys/block/zram0/disksize
+   mkswap /dev/zram0 && swapon -p 100 /dev/zram0 && sysctl vm.swappiness=180
+   ```
+   If the RAM disk (`/run/archiso/cowspace`) still fills up: empty `/var/cache/pacman/pkg` and rerun.
+4. From `ansible/`, with the host in a throwaway `install_medium` group:
+   ```
+   printf '[install_medium]\n<host>\n' > /tmp/install.ini
+   ansible-playbook install.yml -i inventory -i /tmp/install.ini -l <host> -e ansible_user=root -e installation_reboot_after_install=false
+   ```
+5. Remove `iso`, `tofu apply` (the provider detaches it and resets the server; attaching resets too); unlock the root pool on the Hetzner console.
+
+## WireGuard to home
+Role `wireguard` (`wireguard_enabled`, bao-1 + mail-1): the server connects out to OPNsense (interface HET), so Hetzner needs no inbound rule. The private key is generated on the host and stays there; the role prints the public key for the OPNsense peer. `wireguard-reresolve.timer` follows home IP changes. OPNsense blocks everything from the tunnel into the home network.

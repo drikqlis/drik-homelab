@@ -30,3 +30,6 @@ network_config:
   gw4: "172.31.1.1"
   dns4: "1.1.1.1"
   dns4_search: ""
+
+wireguard_enabled: true
+wireguard_address: "{{ lookup('community.general.bitwarden', 'host_vars_mail-1', field='wireguard_address') | join }}"

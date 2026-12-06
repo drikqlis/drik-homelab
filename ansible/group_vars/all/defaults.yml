@@ -19,6 +19,7 @@ smart_enabled: false
 zfs_unlock_enabled: false
 zfs_maintenance_enabled: false
 ssh_unlock_enabled: false
+wireguard_enabled: false
 opnsense_backup_enabled: false
 etcd_backup_enabled: false
 boot_configure_enabled: false

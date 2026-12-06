@@ -1,0 +1,9 @@
+[Interface]
+Address = {{ wireguard_address }}
+PostUp = wg set %i private-key /etc/wireguard/%i.key
+
+[Peer]
+PublicKey = {{ wireguard_peer_public_key }}
+Endpoint = {{ wireguard_endpoint }}
+AllowedIPs = {{ wireguard_allowed_ips }}
+PersistentKeepalive = {{ wireguard_keepalive }}
