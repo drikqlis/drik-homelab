@@ -3,7 +3,8 @@
 Flux reconciles `kubernetes/main` (GitRepository `flux-system`, Kustomization `flux-system` → `kubernetes/main/bootstrap`). Installed from `kubernetes/main/bootstrap/flux-system/gotk-components.yaml` (generated, do not edit) + `gotk-sync.yaml` + a resource patch in `kustomization.yaml`.
 
 ## Upgrade the controllers
-- One minor at a time (official guide: https://github.com/fluxcd/flux2/discussions/5572). Before a minor that removes API versions: `flux migrate -f kubernetes --version=<minor>` (repo) and `flux migrate` (cluster).
+- Running 2.9.6 (supports Kubernetes 1.34–1.36). 2.10 needs Kubernetes 1.35+: upgrade it with Kubernetes 1.37.
+- One minor at a time (official guide: https://github.com/fluxcd/flux2/discussions/5572). Before a minor that removes API versions: `flux migrate -f kubernetes --version=<minor>` (repo) and `flux migrate` (cluster). Cluster migrate done when every Flux CRD's `status.storedVersions` lists only the newest version.
 - Generate with the CLI of the target version (newer CLIs refuse older targets; official binaries from the GitHub release, check `checksums.txt`):
   ```
   flux install --version=v2.X.Y \
