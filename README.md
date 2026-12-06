@@ -57,8 +57,7 @@ I manage my Kubernetes cluster using Flux and Helm. For deployments that do not 
 
 ### Core components
 - [cert-manager](https://cert-manager.io/) - X.509 certificate management for Kubernetes.
-- [Ingress-Nginx](https://kubernetes.github.io/ingress-nginx/) - ingress controller using NGINX as a reverse proxy and load balancer.
-- [Envoy Gateway](https://gateway.envoyproxy.io) - Gateway API implementation on Envoy, replacing Ingress-Nginx.
+- [Envoy Gateway](https://gateway.envoyproxy.io) - Gateway API implementation on Envoy: public and internal entry points for all apps (replaced Ingress-Nginx in 2026-12).
 - [Cilium](https://cilium.io) - solution for providing, securing, and observing network connectivity between workloads.
 - [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs) - NFS CSI driver for Kubernetes supporting dynamic provisioning of Persistent Volumes.
 - [OpenEBS ZFS CSI Driver](https://github.com/openebs/zfs-localpv) - CSI driver for provisioning Local PVs backed by ZFS and more.

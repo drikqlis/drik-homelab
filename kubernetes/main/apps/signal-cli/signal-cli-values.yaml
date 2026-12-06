@@ -22,23 +22,6 @@ data:
       queue:
         enabled: true
 
-    ingress:
-      enabled: true
-      className: "nginx-internal"
-      annotations:
-        kubernetes.io/tls-acme: "true"
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
-        kubernetes.io/ingress.class: nginx-internal
-        nginx.ingress.kubernetes.io/proxy-body-size: "64m"  # base64 attachments; matches the auth proxy MAX_BODY
-      hosts:
-        - host: signal.drik.it
-          paths:
-            - path: /
-              pathType: ImplementationSpecific
-      tls:
-        - secretName: signal-cli-certs
-          hosts:
-            - signal.drik.it
 
     persistence:
       config:

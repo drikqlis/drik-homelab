@@ -1,6 +1,6 @@
 # Gateway API (Envoy Gateway)
 
-Replaces ingress-nginx (retired upstream 2026-03). Migration in progress: Ingresses still serve on .11/.12 until the cutover.
+Replaced ingress-nginx (retired upstream 2026-03) on 2026-12-06. No Ingress objects or IngressClass remain; chart `ingress` blocks were removed from the values (chart default: off).
 
 - `kubernetes/main/apps/envoy-gateway/`: HelmRelease `gateway-helm` (OCI `docker.io/envoyproxy`), ns `envoy-gateway`. The chart installs the Gateway API CRDs (experimental channel, as Envoy Gateway ships them) and its own; `crds: CreateReplace` updates them on upgrade. Backend API enabled (FQDN backends).
 - `kubernetes/main/apps/gateways/` (Kustomization `gateways`, dependsOn envoy-gateway + cert-manager): GatewayClass `envoy`, Gateways `public` and `internal`, each with an EnvoyProxy (own Envoy Deployment + LoadBalancer Service, IP via kube-vip annotation), HTTP listener with a 308 redirect to HTTPS, HTTPS listener `*.drik.it`.
@@ -9,5 +9,6 @@ Replaces ingress-nginx (retired upstream 2026-03). Migration in progress: Ingres
 - Per Gateway: ClientTrafficPolicy sets HSTS (`max-age=31536000; includeSubDomains`, as nginx did), BackendTrafficPolicy `requestTimeout: 0s` (no total request limit, like nginx) + `streamIdleTimeout: 3600s` (requestTimeout 0s alone also turns the idle timeout off; nginx had 60 s). Longer idle: a BackendTrafficPolicy on the route (bazarr 9000s, dagonite-empire-dev 1800s); a route policy replaces the Gateway one, so repeat `requestTimeout: 0s`.
 - No request body size limit (Envoy streams uploads).
 - Client IPs: apps see 10.0.x (LB Services use externalTrafficPolicy Cluster), same as with nginx.
-- Since the cutover the Gateways hold .11 (public) and .12 (internal); nginx kept on .16/.17 for comparison until its removal.
+- IPs: public Gateway 192.168.101.11 (WAN port forward 80/443, OPNsense alias `nginx_ingress`), internal 192.168.101.12 (shared with the authentik LDAP outpost, alias `nginx_ingress_internal`). Change an IP in the EnvoyProxy (`loadBalancerIP` + kube-vip annotation).
+- Certificates outside the wildcard: `authentik/authentik-certs` (auth + ldap.auth.drik.it, mounted into authentik for the LDAP outpost) is its own Certificate in `apps/authentik/`.
 - Gotcha: the cluster DNS domain is `cluster.drik.it`; charts that default to `cluster.local` (Envoy Gateway: `kubernetesClusterDomain`) break in-cluster names (Envoy could not reach the xDS server: "no healthy upstream", DNS not_found).

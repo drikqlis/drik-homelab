@@ -2,4 +2,3 @@
 
 onepassword_connect_token: example_token
 onepassword_connect_credentials: example_creds
-onepassword_ingress_url: onepassword.drik.it

@@ -84,18 +84,6 @@ data:
       notificationsSmtpSecretRef: "ocis-secret-values"
       jwtSecretRef: "ocis-secret-values"
 
-    ingress:
-      enabled: true
-      ingressClassName: nginx
-      annotations:
-        kubernetes.io/ingress.class: nginx
-        kubernetes.io/tls-acme: "true"
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
-        nginx.ingress.kubernetes.io/proxy-body-size: 5120m
-      tls:
-        - secretName: ocis-certs
-          hosts:
-            - ocis.drik.it
 
     namespaceOverride: ocis
     replicas: 1

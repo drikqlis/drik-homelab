@@ -31,21 +31,6 @@ data:
         limits:
           memory: 1Gi
       replicas: 1
-      ingress:
-        enabled: true
-        ingressClassName: nginx
-        annotations:
-          cert-manager.io/cluster-issuer: "letsencrypt-prod"
-        hosts:
-          - auth.drik.it
-        paths:
-          - /
-        pathType: Prefix
-        tls:
-          - hosts:
-            - auth.drik.it
-            - ldap.auth.drik.it
-            secretName: authentik-certs
       dnsConfig:
         options:
           - name: ndots
