@@ -1,6 +1,5 @@
 #!/bin/bash
 set -euo pipefail
-dir={{ etcd_backup_dir }}
 tmp=/var/lib/etcd/backup-tmp.db
 crictl() { /usr/bin/crictl --runtime-endpoint unix:///run/containerd/containerd.sock "$@" 2> >(grep -v 'level=warning' >&2); }
 
@@ -13,8 +12,5 @@ crictl exec "$cid" etcdctl --endpoints=https://127.0.0.1:2379 \
     --key=/etc/kubernetes/pki/etcd/healthcheck-client.key \
     snapshot save "$tmp" >/dev/null
 crictl exec "$cid" etcdutl snapshot status "$tmp" >/dev/null
-mv "$tmp" "$dir/etcd-$(date +%F-%H%M).db"
-find "$dir" -name 'etcd-*.db' -mtime +{{ etcd_backup_keep_days }} -delete
-
-rsync -a --delete -e "ssh -i /root/.ssh/etcd_backup -o StrictHostKeyChecking=accept-new" \
-    "$dir/" {{ etcd_backup_target_user }}@{{ etcd_backup_target_host }}:
+chmod 0600 "$tmp"
+mv "$tmp" {{ etcd_backup_dir }}/etcd.db

@@ -1,9 +1,5 @@
 ---
 
+etcd_backup_dataset: "{{ installation_drive.root_zpool }}/etcd-backup"
 etcd_backup_dir: /var/lib/etcd-backup
-etcd_backup_keep_days: 14
 etcd_backup_run_time: "01:30"
-etcd_backup_target: nas-1
-etcd_backup_target_host: "nas-1.{{ localdomain }}"
-etcd_backup_target_user: etcd-backup
-etcd_backup_target_dir: /mnt/backup/etcd
