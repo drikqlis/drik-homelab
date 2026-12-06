@@ -20,3 +20,11 @@ Skew rules: one minor at a time; control plane before kubelets; kubelet may be o
 3. kube-2, kube-3, then kube-4, kube-5: kubeadm package, then `kubeadm upgrade node`.
 4. Each node, control plane first, workers last: `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`, Ansible `-t kubernetes_packages` with `["kubelet","kubectl"]`, `systemctl daemon-reload && systemctl restart kubelet`, `kubectl uncordon <node>`. Pods with local PVCs (zfs-localpv on kube-4/5) stay down until their node is back.
 5. Check: `kubectl get nodes` (all on the new version), Flux HR/KS back to baseline, `cilium-dbg status`.
+
+## Notes
+- Running 1.36.4 (2026-12-06), etcd 3.6.8. 1.37 when Cilium and cert-manager list it.
+- The Arch archive has only the patches Arch built (1.35 stops at 1.35.4 while upstream has more): pick the newest archive version per minor and pass it to `kubeadm upgrade apply v<ver>`.
+- `kubeadm upgrade node` also rewrites the kubelet config: restart kubelet afterwards even when the kubelet version stays.
+- Drain times: control plane ~30 s, workers up to ~5 min (aurutils re-owns its NFS volume on start).
+- After drains, Kustomizations can stay red on health-check timeouts from the drain: `flux reconcile ks <name>`.
+- Images pinned only by minor (e.g. chart defaults derived from the cluster version) can vanish or not exist: a drain moves pods and forces a fresh pull (oauth2-proxy wait-for-redis, PR #55).
