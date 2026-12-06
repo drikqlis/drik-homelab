@@ -1,0 +1,26 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gateways
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: envoy-gateway
+    - name: cert-manager
+  interval: 15m
+  path: kubernetes/main/apps/gateways
+  prune: true
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  healthChecks:
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      name: public
+      namespace: envoy-gateway
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      name: internal
+      namespace: envoy-gateway
