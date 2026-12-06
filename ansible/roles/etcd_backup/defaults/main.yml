@@ -1,0 +1,5 @@
+---
+
+etcd_backup_dataset: "{{ installation_drive.root_zpool }}/etcd-backup"
+etcd_backup_dir: /var/lib/etcd-backup
+etcd_backup_run_time: "01:30"

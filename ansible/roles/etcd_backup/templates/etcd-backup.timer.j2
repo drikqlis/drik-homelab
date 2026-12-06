@@ -1,0 +1,9 @@
+[Unit]
+Description=Snapshot etcd into the backup dataset
+
+[Timer]
+OnCalendar=*-*-* {{ etcd_backup_run_time }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

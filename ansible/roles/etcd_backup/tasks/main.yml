@@ -1,0 +1,45 @@
+---
+
+- name: Make sure backup dataset is present
+  community.general.zfs:
+    name: "{{ etcd_backup_dataset }}"
+    state: present
+    extra_zfs_properties:
+      mountpoint: "{{ etcd_backup_dir }}"
+
+- name: Restrict backup dir to root
+  ansible.builtin.file:
+    path: "{{ etcd_backup_dir }}"
+    state: directory
+    mode: "0700"
+    owner: root
+    group: root
+
+- name: Add backup script
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: /usr/local/bin/etcd-backup
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Add backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - etcd-backup.service
+    - etcd-backup.timer
+  notify: "etcd_backup : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable backup timer
+  ansible.builtin.systemd:
+    name: etcd-backup.timer
+    enabled: true
+    state: started

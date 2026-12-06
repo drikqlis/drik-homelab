@@ -1,3 +1,20 @@
 ---
 
 kubernetes_control_plane_node: true
+
+installation_zfs_datasets:
+  - name: root
+    properties: -o mountpoint=/ -o canmount=noauto
+  - name: home
+    properties: -o mountpoint=/home
+  - name: etcd-backup
+    properties: -o mountpoint=/var/lib/etcd-backup
+
+etcd_backup_enabled: true
+
+sanoid_syncoid_enabled: true
+sanoid_syncoid_source: true
+sanoid_syncoid_run_hour: "2:15"
+sanoid_syncoid_source_dataset: "{{ installation_drive.root_zpool }}/etcd-backup"
+sanoid_syncoid_target_dataset: hdd1/backup
+sanoid_syncoid_target_host: nas-1.serv.drik.it

@@ -297,3 +297,9 @@
             name: onepassword
           when: kubernetes_control_plane_node | bool
           tags: [onepassword]
+
+        - name: Configure etcd backup
+          ansible.builtin.import_role:
+            name: etcd_backup
+          when: etcd_backup_enabled | bool
+          tags: [etcd_backup]

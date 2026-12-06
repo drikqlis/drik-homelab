@@ -46,3 +46,26 @@ restic mount /mnt/restic   # browse all snapshots
 - The file is plain `config.xml` with secrets: keep it root-only, never copy it unencrypted elsewhere.
 - Restore: System > Configuration > Backups > Restore, upload the XML (fresh install: console option 13 or the same page after the setup wizard).
 - Check: `systemctl start opnsense-backup; ls -l /mnt/backup/opnsense`.
+
+## etcd (`etcd_backup` role, control-plane nodes)
+- `etcd-backup.timer` (01:30) on kube-1, kube-2, kube-3 (group_vars `kube_control`): `etcdctl snapshot save` inside the etcd container (crictl), checked with `etcdutl snapshot status`, written as `/var/lib/etcd-backup/etcd.db` (dataset `arch/etcd-backup`, overwritten daily). Every member holds the full database: three equal copies, so one survives whichever node is lost.
+- History and copy come from the normal ZFS chain: sanoid snapshots the dataset (template default: 12 hourly, 14 daily), syncoid (02:15) sends it to nas-1 `hdd1/backup/<node>` (template backup: 90 daily), restic takes `/mnt/backup` off-site at 03:00.
+- A failed snapshot leaves yesterday's file in place.
+- Snapshots contain all cluster secrets: root-only on the nodes, encrypted pools on both sides.
+- Check: `systemctl start etcd-backup; ls -l /var/lib/etcd-backup` (node), `ls -l /mnt/backup/kube-{1,2,3}` (nas-1, after syncoid).
+- Older copies: `/var/lib/etcd-backup/.zfs/snapshot/<snap>/etcd.db` (node) or `/mnt/backup/<node>/.zfs/snapshot/<snap>/etcd.db` (nas-1).
+
+### Restore (cluster state lost, e.g. kube-2 + kube-3 gone with bm-2)
+Restore on one surviving control-plane node as a single member (example: kube-1), then rejoin the others.
+1. Newest snapshot on that node: `/var/lib/etcd-backup/etcd.db` (or the newest of nas-1 `/mnt/backup/kube-{1,2,3}/etcd.db`, or `restic restore latest --include /mnt/backup/kube-1`).
+2. Stop the control plane: `mkdir -p /root/manifests && mv /etc/kubernetes/manifests/*.yaml /root/manifests/`; wait until `crictl ps` lists no etcd/kube-apiserver.
+3. `mv /var/lib/etcd /var/lib/etcd.old`
+4. Restore with the cluster's own etcdutl (image tag: `grep image: /root/manifests/etcd.yaml`):
+   ```
+   ctr -n k8s.io run --rm --mount type=bind,src=/var/lib,dst=/var/lib,options=rbind:rw \
+     registry.k8s.io/etcd:<tag> etcd-restore etcdutl snapshot restore /var/lib/etcd-backup/etcd.db \
+     --data-dir /var/lib/etcd --name kube-1 \
+     --initial-cluster kube-1=https://192.168.100.81:2380 --initial-advertise-peer-urls https://192.168.100.81:2380
+   ```
+5. `mv /root/manifests/*.yaml /etc/kubernetes/manifests/`; wait for `kubectl get nodes`.
+6. The other control-plane nodes: `kubeadm reset -f`, then rejoin as control plane (`-t kubernetes` join, or `kubeadm token create --print-join-command` + `--control-plane --certificate-key <kubeadm init phase upload-certs --upload-certs>`).

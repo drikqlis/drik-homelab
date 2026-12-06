@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+tmp=/var/lib/etcd/backup-tmp.db
+crictl() { /usr/bin/crictl --runtime-endpoint unix:///run/containerd/containerd.sock "$@" 2> >(grep -v 'level=warning' >&2); }
+
+cid=$(crictl ps --name '^etcd$' -q)
+[ -n "$cid" ]
+rm -f "$tmp"
+crictl exec "$cid" etcdctl --endpoints=https://127.0.0.1:2379 \
+    --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+    --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt \
+    --key=/etc/kubernetes/pki/etcd/healthcheck-client.key \
+    snapshot save "$tmp" >/dev/null
+crictl exec "$cid" etcdutl snapshot status "$tmp" >/dev/null
+chmod 0600 "$tmp"
+mv "$tmp" {{ etcd_backup_dir }}/etcd.db

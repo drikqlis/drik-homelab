@@ -1,0 +1,8 @@
+[Unit]
+Description=Snapshot etcd into the backup dataset
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/etcd-backup
