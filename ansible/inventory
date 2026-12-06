@@ -38,6 +38,8 @@ nas-1
 
 [vps]
 vps-1
+bao-1
+mail-1
 
 [vps:vars]
 ansible_port=2137
