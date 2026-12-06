@@ -34,7 +34,6 @@
       - base-devel
       - "{{ installation_kernel_version }}"
       - "{{ installation_kernel_version }}-headers"
-      - linux-firmware
       - vim
       - vi
       - less
@@ -58,5 +57,12 @@
       - tpm2-tools
       - bash-completion
       - tmux
+    state: present
+
+- name: Ensure firmware packages are installed (physical hosts)
+  community.general.pacman:
+    name:
+      - linux-firmware
       - fwupd
     state: present
+  when: ansible_facts['virtualization_role'] != 'guest'

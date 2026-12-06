@@ -14,6 +14,7 @@
     owner: root
     group: root
     mode: "0600"
+  diff: false
 
 - name: Create or renew certificates
   ansible.builtin.command:

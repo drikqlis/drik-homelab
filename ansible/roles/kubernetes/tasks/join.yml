@@ -21,6 +21,7 @@
       kubernetes_certificate_key_result.stdout_lines | last)
       if 'kube_control' in group_names else '')) | string }}
   changed_when: true
+  no_log: true
 
 - name: Set node role for workers
   ansible.builtin.command: "kubectl label node {{ inventory_hostname }} node-role.kubernetes.io/worker=worker"
