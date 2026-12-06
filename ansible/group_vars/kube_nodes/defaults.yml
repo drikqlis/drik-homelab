@@ -1,7 +1,7 @@
 ---
 
 kubernetes_enabled: true
-kubernetes_version: 1.35.4-1
+kubernetes_version: 1.36.4-1
 ufw_enabled: false
 pacman_ignore_packages:
   - kubelet
