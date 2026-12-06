@@ -48,7 +48,7 @@ restic mount /mnt/restic   # browse all snapshots
 - Check: `systemctl start opnsense-backup; ls -l /mnt/backup/opnsense`.
 
 ## etcd (`etcd_backup` role, control-plane nodes)
-- `etcd-backup.timer` (01:30) on kube-1, kube-2, kube-3 (group_vars `kube_control`): `etcdctl snapshot save` inside the etcd container (crictl), checked with `etcdutl snapshot status`, written as `/var/lib/etcd-backup/etcd.db` (dataset `arch/etcd-backup`, overwritten daily). Every member holds the full database: three equal copies, so one survives whichever node is lost.
+- `etcd-backup.timer` (01:30) on kube-1, kube-2, kube-3 (group_vars `kube_control`): `etcdctl snapshot save` inside the etcd container (crictl), checked with `etcdutl snapshot status` (etcd 3.5 images have no etcdutl: falls back to `etcdctl snapshot status`, which 3.6 removed), written as `/var/lib/etcd-backup/etcd.db` (dataset `arch/etcd-backup`, overwritten daily). Every member holds the full database: three equal copies, so one survives whichever node is lost.
 - History and copy come from the normal ZFS chain: sanoid snapshots the dataset (template default: 12 hourly, 14 daily), syncoid (02:15) sends it to nas-1 `hdd1/backup/<node>` (template backup: 90 daily), restic takes `/mnt/backup` off-site at 03:00.
 - A failed snapshot leaves yesterday's file in place.
 - Snapshots contain all cluster secrets: root-only on the nodes, encrypted pools on both sides.
