@@ -1,0 +1,17 @@
+#!/usr/bin/ash
+
+case "$1" in
+    bound|renew)
+        ip addr flush dev "$interface"
+        ip addr add "$ip/${mask:-32}" dev "$interface"
+        for r in $router; do
+            ip route add "$r" dev "$interface"
+            ip route add default via "$r" dev "$interface"
+            echo "$r" > /tmp/ssh-net-gw
+            break
+        done
+        ;;
+    deconfig)
+        ip addr flush dev "$interface"
+        ;;
+esac
