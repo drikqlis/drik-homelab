@@ -1,9 +1,5 @@
 ---
 
-- name: Show values for deployment of dagonite-empire
-  ansible.builtin.debug:
-    msg: "{{ lookup('template', 'dagonite-empire-values.yaml') | from_yaml }}"
-
 - name: Deploy dagonite-empire chart
   kubernetes.core.helm:
     name: dagonite-empire
@@ -13,3 +9,4 @@
     update_repo_cache: true
     values: "{{ lookup('template', 'dagonite-empire-values.yaml') | from_yaml }}"
     force: true
+  diff: false

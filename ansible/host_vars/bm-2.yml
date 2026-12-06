@@ -45,12 +45,19 @@ zfs_zpools:
       compression: "off"
     datasets:
       - name: vm-nvme
+        snapshots_enabled: false
       - name: vm-nvme/nas-1
+        snapshots_enabled: false
       - name: vm-nvme/kube-1
+        snapshots_enabled: false
       - name: vm-nvme/kube-2
+        snapshots_enabled: false
       - name: vm-nvme/kube-3
+        snapshots_enabled: false
       - name: vm-nvme/kube-4
+        snapshots_enabled: false
       - name: vm
+        snapshots_enabled: false
         properties:
           encryption: aes-256-gcm
           keyformat: passphrase
@@ -58,8 +65,12 @@ zfs_zpools:
           recordsize: "16384"
           primarycache: metadata
       - name: vm/nas-1
+        snapshots_enabled: false
       - name: vm/kube-2
+        snapshots_enabled: false
       - name: vm/kube-3
+        snapshots_enabled: false
       - name: vm/kube-4
+        snapshots_enabled: false
     devices:
       - "{{ lookup('community.general.bitwarden', 'host_vars_bm-2', field='zfs_devices_nvme_2') | first }}"

@@ -5,10 +5,6 @@
     repo_name: openebs-zfslocalpv
     repo_url: https://openebs.github.io/zfs-localpv
 
-- name: Show values for deployment
-  ansible.builtin.debug:
-    msg: "{{ lookup('template', 'zfs-localpv-values.yaml') | from_yaml }}"
-
 - name: Deploy zfs-localpv chart
   kubernetes.core.helm:
     name: zfs-localpv

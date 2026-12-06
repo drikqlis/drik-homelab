@@ -124,7 +124,7 @@
       {{ installation_drive.root_zpool }} {{ installation_drive.name }}{{ installation_drive.root_partition_suffix }}
     responses:
       (?i)passphrase: "{{ crypt_passphrase }}"
-  no_log: false
+  no_log: true
   changed_when: true
 
 - name: Create datasets
@@ -150,6 +150,7 @@
     command: zfs load-key {{ installation_drive.root_zpool }}
     responses:
       (?i)passphrase: "{{ crypt_passphrase }}"
+  no_log: true
 
 - name: Mount datasets and configure properties and cache
   ansible.builtin.command: "{{ item }}"
