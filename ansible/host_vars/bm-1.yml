@@ -42,12 +42,6 @@ zfs_zpools:
     properties:
       compression: "off"
     datasets:
-      - name: vm-nvme
-        snapshots_enabled: false
-      - name: vm-nvme/kube-1
-        snapshots_enabled: false
-      - name: vm-nvme/kube-5
-        snapshots_enabled: false
       - name: vm
         snapshots_enabled: false
         properties:
