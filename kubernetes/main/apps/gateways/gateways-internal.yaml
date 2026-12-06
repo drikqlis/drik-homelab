@@ -114,3 +114,4 @@ spec:
   timeout:
     http:
       requestTimeout: 0s
+      streamIdleTimeout: 3600s
