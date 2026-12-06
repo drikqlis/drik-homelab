@@ -8,6 +8,12 @@ Cluster built with kubeadm by the Ansible `kubernetes` role: kube-1..3 control p
   ```
   uv run ansible-playbook configure.yml -l <node> -t kubernetes_packages -e '{"kubernetes_upgrade_packages":["kubeadm"]}'
   ```
+- Own packages: when Arch has moved to the next minor and stops building patches for ours, `packages/kubernetes/PKGBUILD` packages the upstream release binaries (sha512 pinned, same names, files and dependencies as Arch's split package; no man pages). Built on the cluster into `[aur]` (aur.drik.it); set `kubernetes_own_build: true` and Ansible downloads kubeadm/kubelet/kubectl from there to `/var/cache/pacman/pkg` and installs the local file (unsigned: pacman refuses unsigned remote URLs, accepts local files). containerd/runc and everything else still come from the signed Arch archive. Back to `false` once Arch's archive has the version we run.
+- New patch with own packages: bump `pkgver` and the three binary sums in the PKGBUILD (`curl -s https://dl.k8s.io/release/v<ver>/bin/linux/amd64/<bin>.sha512`), PR, merge, then build:
+  ```
+  kubectl -n aurutils create job --from=cronjob/aurutils-sync kube-pkg-<ver-with-dashes> --dry-run=client -o json | jq '.spec.backoffLimit=0 | .spec.template.spec.containers[0].command=["bash","-c","set -e; sudo pacman --noconfirm -Sy >/dev/null; cd /tmp && git clone -q --depth 1 https://github.com/drikqlis/drik-homelab && cd drik-homelab/packages/kubernetes && aur build --no-confirm --database=aur --syncdeps --margs --noconfirm"]' | kubectl create -f -
+  ```
+  Check the binary against upstream (`sha512sum` of `usr/bin/kubeadm` from the package vs the `.sha512`), then the normal upgrade runbook with the new `kubernetes_version` (`<ver>-1`). The nightly `aur sync -u` ignores these packages (not in the AUR).
 - Version support: Cilium, cert-manager and Flux each list the Kubernetes versions they support; check them before a minor upgrade (docs/cilium.md, docs/cert-manager.md, docs/flux.md).
 
 ## Container runtime
