@@ -36,6 +36,23 @@
     - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
   notify: "ssh_unlock : Rebuild initramfs"
 
+- name: DHCP instead of a static IP
+  ansible.builtin.copy:
+    src: ssh-net-udhcpc.script
+    dest: /etc/initcpio/ssh-net-udhcpc.script
+    owner: root
+    group: root
+    mode: "0755"
+  when: ssh_unlock_dhcp | bool
+  notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Own host key for unlock (the one of the running system stays off the boot partition)
+  ansible.builtin.command: tinysshd-makekey /etc/tinyssh/sshkeydir
+  args:
+    creates: /etc/tinyssh/sshkeydir
+  when: ssh_unlock_dhcp | bool
+  notify: "ssh_unlock : Rebuild initramfs"
+
 - name: Initramfs network and SSH hooks
   ansible.builtin.template:
     src: ssh-unlock.conf.j2
@@ -52,4 +69,5 @@
     owner: root
     group: root
     mode: "0600"
+  when: not ssh_unlock_dhcp | bool
   notify: "ssh_unlock : Rebuild initramfs"

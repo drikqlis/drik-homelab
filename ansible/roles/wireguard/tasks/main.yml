@@ -67,5 +67,23 @@
     - wg-quick@{{ wireguard_interface }}.service
     - wireguard-reresolve.timer
 
+- name: SSH on the tunnel only
+  when: wireguard_ssh_only | bool
+  block:
+    - name: Let sshd start before the tunnel is up
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_nonlocal_bind
+        value: "1"
+        sysctl_file: /etc/sysctl.d/90-wireguard-ssh.conf
+
+    - name: Bind sshd to the tunnel address
+      ansible.builtin.copy:
+        content: "ListenAddress {{ wireguard_address | split('/') | first }}\n"
+        dest: /etc/ssh/sshd_config.d/10-wireguard.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: "wireguard : Reload sshd"
+
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers

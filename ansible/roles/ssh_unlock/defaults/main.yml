@@ -1,3 +1,4 @@
 ---
 
 ssh_unlock_netmask: 255.255.255.0
+ssh_unlock_dhcp: false

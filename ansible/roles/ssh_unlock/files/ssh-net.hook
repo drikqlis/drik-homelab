@@ -7,6 +7,7 @@ run_hook() {
             ip=*) cfg="${arg#ip=}" ;;
         esac
     done
+    [ -f /etc/ssh-net-udhcpc.script ] && cfg=dhcp
     [ -n "$cfg" ] || return 0
     addr=$(echo "$cfg" | cut -d: -f1)
     gw=$(echo "$cfg" | cut -d: -f3)
@@ -24,8 +25,14 @@ run_hook() {
         echo "ssh-net: no port with link"
         return 0
     fi
-    ifconfig "$dev" "$addr" netmask "$mask" up
-    ip route add default via "$gw" dev "$dev" || echo "ssh-net: default route via $gw failed" > /dev/kmsg
+    if [ "$cfg" = dhcp ]; then
+        udhcpc -i "$dev" -n -q -t 10 -T 2 -s /etc/ssh-net-udhcpc.script >/dev/null 2>&1 || echo "ssh-net: no DHCP lease on $dev" > /dev/kmsg
+        addr=$(ip -4 addr show dev "$dev" | awk '/inet /{print $2; exit}')
+        gw=$(cat /tmp/ssh-net-gw 2>/dev/null)
+    else
+        ifconfig "$dev" "$addr" netmask "$mask" up
+        ip route add default via "$gw" dev "$dev" || echo "ssh-net: default route via $gw failed" > /dev/kmsg
+    fi
     echo "ssh-net: $addr on $dev, routes: $(ip route)" > /dev/kmsg
     echo "ssh-net: $addr on $dev"
     for n in /sys/class/net/e*; do

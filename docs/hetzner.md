@@ -9,8 +9,7 @@
 | bao-1 | cx23 | off-site OpenBao node |
 
 ## Firewalls
-- `unlock_firewall`: ping + tcp 22 from `ssh_source_ips` (initramfs SSH unlock, install ISO). Permanent.
-- `setup_firewall`: tcp `ssh_port` from `ssh_source_ips`, only until WireGuard to OPNsense is up; afterwards sshd listens on the tunnel only.
+- `unlock_firewall`: ping + tcp 22 from `ssh_source_ips` (initramfs SSH unlock, install ISO). Nothing listens on 22 once the server has booted.
 - `mail_firewall`: public mail/web ports.
 
 ## Gotchas
@@ -20,7 +19,7 @@
 
 ## Install Arch on a new server
 1. `iso` set on the server (Arch ISO from Hetzner's list), `tofu apply`; it boots the ISO while attached. The project SSH key works for root on the ISO.
-2. On the ISO: `hostnamectl hostname archiso` (cloud-init renames it, the role refuses other names) and a second sshd on the host's `ansible_port`: `/usr/bin/sshd -p <port>` (the role writes `ansible_port` into the installed sshd config, so do not override it). The live upgrade replaces sshd: before a rerun, kill and start it again.
+2. Temporarily allow the host's `ansible_port` from `ssh_source_ips` in the Hetzner firewall (install and first configure run). On the ISO: `hostnamectl hostname archiso` (cloud-init renames it, the role refuses other names) and a second sshd on the host's `ansible_port`: `/usr/bin/sshd -p <port>` (the role writes `ansible_port` into the installed sshd config, so do not override it). The live upgrade replaces sshd: before a rerun, kill and start it again.
 3. 4 GB RAM or less (the live system is in RAM): compressed swap, otherwise the ZFS module build is killed.
    ```
    modprobe zram && echo zstd > /sys/block/zram0/comp_algorithm && echo 6G > /sys/block/zram0/disksize
@@ -36,3 +35,8 @@
 
 ## WireGuard to home
 Role `wireguard` (`wireguard_enabled`, bao-1 + mail-1): the server connects out to OPNsense (interface HET), so Hetzner needs no inbound rule. The private key is generated on the host and stays there; the role prints the public key for the OPNsense peer. `wireguard-reresolve.timer` follows home IP changes. OPNsense blocks everything from the tunnel into the home network.
+
+SSH: `wireguard_ssh_only` binds sshd to the tunnel address (`ip_nonlocal_bind`, so it also starts without the tunnel); `ansible_host` is the tunnel IP. Tunnel down: log in on the Hetzner console. New server: first `configure.yml` run over the public IP with `-e ansible_host=<public IP> -e wireguard_ssh_only=false`, add the OPNsense peer, then run again normally.
+
+## Unlock at boot
+Role `ssh_unlock` with `ssh_unlock_dhcp` (docs/zfs-unlock.md): `ssh -t root@<public IP>` from home, or the Hetzner console. Port 22 and its host key are only the unlock prompt's.

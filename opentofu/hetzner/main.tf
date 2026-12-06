@@ -189,17 +189,6 @@ resource "hcloud_firewall" "unlock_firewall" {
   }
 }
 
-resource "hcloud_firewall" "setup_firewall" {
-  name = "setup_firewall"
-  rule {
-    direction   = "in"
-    protocol    = "tcp"
-    port        = var.ssh_port
-    source_ips  = var.ssh_source_ips
-    description = "ssh until wireguard is up"
-  }
-}
-
 resource "hcloud_firewall" "mail_firewall" {
   name = "mail_firewall"
   dynamic "rule" {
@@ -224,7 +213,7 @@ resource "hcloud_server" "bao_1" {
   image        = "debian-13"
   server_type  = "cx23"
   location     = "hel1"
-  firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id]
+  firewall_ids = [hcloud_firewall.unlock_firewall.id]
   backups      = false
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
@@ -246,7 +235,7 @@ resource "hcloud_server" "mail_1" {
   image        = "debian-13"
   server_type  = "cx33"
   location     = "hel1"
-  firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.setup_firewall.id, hcloud_firewall.mail_firewall.id]
+  firewall_ids = [hcloud_firewall.unlock_firewall.id, hcloud_firewall.mail_firewall.id]
   backups      = false
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
