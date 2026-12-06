@@ -4,16 +4,11 @@
   ansible.builtin.command: find /dev -wholename "{{ installation_drive.name }}*" -exec wipefs --force --all {} \;
   changed_when: true
 
-- name: Increase cowspace to half of RAM # noqa command-instead-of-module
-  ansible.builtin.command: mount -o remount,size=50% /run/archiso/cowspace
+- name: Increase cowspace to most of RAM # noqa command-instead-of-module
+  ansible.builtin.command: mount -o remount,size=75% /run/archiso/cowspace
   changed_when: true
 
-- name: Get archiso version # noqa command-instead-of-module
-  ansible.builtin.command: sed 's-\.-/-g' /version
-  register: installation_archiso_version
-  changed_when: false
-
-- name: Set archive as mirror
+- name: Set current mirror
   ansible.builtin.template:
     src: mirrorlist.j2
     dest: /etc/pacman.d/mirrorlist
@@ -30,28 +25,40 @@
       SigLevel = Optional TrustAll
       Server = https://aur.drik.it
 
-- name: Update cache packages
-  community.general.pacman:
-    update_cache: true
+- name: Update keyring (the archiso one may be too old for current packages)
+  ansible.builtin.command: pacman -Sy --needed --noconfirm archlinux-keyring
+  changed_when: true
 
-- name: Install zfs requirements on archiso
-  community.general.pacman:
-    name:
-      - base-devel
-      - linux-headers
-      - git
-    state: present
+- name: Upgrade archiso except the running kernel and firmware
+  ansible.builtin.command: pacman -Su --noconfirm --ignore linux --ignore 'linux-firmware*'
   changed_when: true
   when:
-    - installation_install_zfs_on_archiso | default(true) | bool
+    - installation_install_zfs_on_archiso | bool
+
+- name: Get running kernel
+  ansible.builtin.command: uname -r
+  register: installation_archiso_kernel
+  changed_when: false
+
+- name: Install zfs requirements on archiso
+  ansible.builtin.command: >
+    pacman -U --needed --noconfirm
+    https://archive.archlinux.org/packages/l/{{ _headers }}/{{ _headers }}-{{ _version }}-x86_64.pkg.tar.zst
+  vars:
+    _kernel: "{{ installation_archiso_kernel.stdout | trim }}"
+    _headers: "{{ 'linux-lts-headers' if _kernel.endswith('-lts') else 'linux-headers' }}"
+    _version: "{{ _kernel | regex_replace('-lts$', '') if _kernel.endswith('-lts') else _kernel | regex_replace('-', '.', count=1) }}"
+  changed_when: true
+  when:
+    - installation_install_zfs_on_archiso | bool
 
 - name: Install zfs on archiso
   community.general.pacman:
-    name: "{{ installation_zfs_packages | split }}"
+    name: "{{ ['base-devel'] + installation_zfs_packages | split }}"
     state: present
   changed_when: true
   when:
-    - installation_install_zfs_on_archiso | default(true) | bool
+    - installation_install_zfs_on_archiso | bool
 
 - name: Enable zfs on archiso
   ansible.builtin.command: modprobe zfs
