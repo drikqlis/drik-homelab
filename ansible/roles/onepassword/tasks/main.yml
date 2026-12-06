@@ -5,7 +5,14 @@
     repo_name: onepassword
     repo_url: https://1password.github.io/connect-helm-charts/
 
-- name: Deploy onepassword chart
+- name: Check for an existing onepassword release
+  kubernetes.core.helm_info:
+    name: onepassword
+    release_namespace: onepassword
+  register: onepassword_release
+
+- name: Deploy onepassword chart (bootstrap only, Flux manages it afterwards)
+  when: onepassword_release.status is not defined
   kubernetes.core.helm:
     name: onepassword
     chart_ref: onepassword/connect

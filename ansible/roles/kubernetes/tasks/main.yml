@@ -118,8 +118,3 @@
   delegate_to: "{{ item }}"
   loop: "{{ groups['kube_control'] }}"
   tags: [kube-oidc]
-
-- name: Remove kubernetes-dashboard chart repo (repo gone, chart archived)
-  kubernetes.core.helm_repository:
-    repo_name: kubernetes-dashboard
-    state: absent
