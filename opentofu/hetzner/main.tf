@@ -159,6 +159,35 @@ resource "hcloud_server" "vps_1" {
   }
 }
 
+resource "hcloud_firewall" "vps_install_firewall" {
+  name = "vps_install_firewall"
+  rule {
+    direction   = "in"
+    protocol    = "tcp"
+    port        = "22"
+    source_ips  = var.ssh_source_ips
+    description = "ssh to the install ISO"
+  }
+}
+
+resource "hcloud_server" "mail_1" {
+  name         = "mail-1"
+  image        = "debian-13"
+  iso          = "archlinux-2026.02.01-x86_64.iso"
+  server_type  = "cx33"
+  firewall_ids = [hcloud_firewall.vps_1_firewall.id, hcloud_firewall.vps_install_firewall.id]
+  location     = "hel1"
+  backups      = false
+  ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
+  public_net {
+    ipv4_enabled = true
+    ipv6_enabled = false
+  }
+  lifecycle {
+    ignore_changes = [image]
+  }
+}
+
 resource "hcloud_rdns" "vps_1_ptr" {
   server_id  = hcloud_server.vps_1.id
   ip_address = hcloud_server.vps_1.ipv4_address
