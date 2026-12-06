@@ -11,9 +11,17 @@ data:
         resources:
           requests:
             cpu: 50m
-            memory: 128Mi
+            memory: 256Mi
           limits:
-            memory: 1024Mi
+            memory: 256Mi
+    certgen:
+      job:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 64Mi
     config:
       envoyGateway:
         extensionApis:
