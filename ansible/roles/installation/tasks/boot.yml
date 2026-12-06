@@ -50,6 +50,18 @@
     mode: "0600"
   notify: "installation : Rebuild initramfs"
 
+- name: Install systemd-boot next to GRUB (UEFI fallback path, no EFI variables)
+  ansible.builtin.command: bootctl install --esp-path={{ installation_efi_partiton_mount_point }} --no-variables
+  args:
+    creates: "{{ installation_efi_partiton_mount_point }}/EFI/BOOT/BOOTX64.EFI"
+  when: installation_systemd_boot_enabled and installation_grub_enabled and installation_boot_root == ''
+
+- name: Enable systemd-boot update service next to GRUB
+  ansible.builtin.systemd_service:
+    name: systemd-boot-update.service
+    enabled: true
+  when: installation_systemd_boot_enabled and installation_grub_enabled and installation_boot_root == ''
+
 - name: Make sure EFI dir exists
   ansible.builtin.file:
     path: "{{ installation_boot_root }}{{ installation_efi_partiton_mount_point }}/EFI/Linux"
@@ -61,4 +73,6 @@
     path: "{{ installation_efi_partiton_mount_point }}/loader/loader.conf"
     regexp: ^default
     line: default arch-{{ installation_kernel_version }}.efi
+    create: true
+    mode: "0755"
   when: installation_uki_enabled and installation_boot_root == ''

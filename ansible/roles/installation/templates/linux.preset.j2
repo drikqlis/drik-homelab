@@ -6,9 +6,12 @@ PRESETS=('default' 'fallback')
 
 {% if installation_uki_enabled %}
 default_uki="{{ installation_efi_partiton_mount_point }}/EFI/Linux/arch-{{ installation_kernel_version }}.efi"
+{% if not installation_grub_enabled %}
 
 fallback_uki="{{ installation_efi_partiton_mount_point }}/EFI/Linux/arch-{{ installation_kernel_version }}-fallback.efi"
-{% else %}
+{% endif %}
+{% endif %}
+{% if not installation_uki_enabled or installation_grub_enabled %}
 default_image="/boot/initramfs-{{ installation_kernel_version }}.img"
 
 fallback_image="/boot/initramfs-{{ installation_kernel_version }}-fallback.img"

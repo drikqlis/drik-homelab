@@ -35,6 +35,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 ## Boot config on running hosts
 - `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf`, the kernel preset (UKI) and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.
 - Drop-ins only insert their hooks before `zfs` (they never replace the list), so they combine and follow install changes.
+- GRUB + UKI side by side (`installation_grub_enabled` and `installation_uki_enabled`, vps-1 until Hetzner switches it to UEFI): the preset builds the UKI (default only, the ESP is small) and the initramfs images GRUB boots; `bootctl install --no-variables` puts systemd-boot in the ESP fallback path `EFI/BOOT/BOOTX64.EFI`, which UEFI firmware boots without NVRAM entries. After the switch: drop GRUB (`installation_grub_enabled: false`, fallback UKI then comes back).
 - The preset must not set `ALL_config`: with a config given (`-c` or preset) mkinitcpio ignores `/etc/mkinitcpio.conf.d/`.
 
 ## Secure Boot on VMs
