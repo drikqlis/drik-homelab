@@ -178,7 +178,7 @@ resource "hcloud_firewall" "unlock_firewall" {
     direction   = "in"
     protocol    = "icmp"
     description = "ping"
-    source_ips  = ["0.0.0.0/0", "::/0"]
+    source_ips  = var.ssh_source_ips
   }
   rule {
     direction   = "in"
