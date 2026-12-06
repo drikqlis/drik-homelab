@@ -34,9 +34,9 @@ spec:
       envoyService:
         type: LoadBalancer
         externalTrafficPolicy: Cluster
-        loadBalancerIP: 192.168.101.15
+        loadBalancerIP: 192.168.101.12
         annotations:
-          kube-vip.io/loadbalancerIPs: 192.168.101.15
+          kube-vip.io/loadbalancerIPs: 192.168.101.12
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
