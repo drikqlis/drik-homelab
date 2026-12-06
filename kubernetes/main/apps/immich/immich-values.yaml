@@ -78,20 +78,6 @@ data:
           memory: 6Gi
         limits:
           memory: 6Gi
-      ingress:
-        main:
-          enabled: true
-          annotations:
-            nginx.ingress.kubernetes.io/proxy-body-size: "0"
-            cert-manager.io/cluster-issuer: "letsencrypt-prod"
-          hosts:
-            - host: immich.drik.it
-              paths:
-                - path: "/"
-          tls:
-            - hosts:
-              - immich.drik.it
-              secretName: immich-certs
 
     microservices:
       enabled: true

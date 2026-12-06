@@ -29,17 +29,6 @@ data:
     invitationOrgName: "Vault | Drik.IT"
     adminToken:
       value: ""
-    ingress:
-      enabled: true
-      class: "nginx"
-      nginxIngressAnnotations: true
-      additionalAnnotations:
-        kubernetes.io/ingress.class: nginx
-        kubernetes.io/tls-acme: "true"
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
-      tls: true
-      hostname: "vault.drik.it"
-      tlsSecret: "vaultwarden-tls"
     postgresql:
       clusterDomain: cluster.drik.it
       primary:
