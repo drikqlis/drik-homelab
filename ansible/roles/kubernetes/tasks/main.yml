@@ -14,19 +14,41 @@
   ansible.builtin.package_facts:
   tags: [kubernetes_packages]
 
-- name: Install Kubernetes packages in the cluster version
-  community.general.pacman:
-    name: "https://archive.archlinux.org/packages/{{ item.key[0] }}/{{ item.key }}/{{ item.key }}-{{ item.value }}-x86_64.pkg.tar.zst"
-    state: present
-  loop: "{{ kubernetes_package_versions | dict2items }}"
+- name: Select Kubernetes packages to install
+  ansible.builtin.set_fact:
+    kubernetes_package_installs: >-
+      {%- set out = [] -%}
+      {%- for name, version in kubernetes_package_versions.items() -%}
+      {%- if name not in ansible_facts.packages
+            or (name in kubernetes_upgrade_packages and ansible_facts.packages[name][0].version != version) -%}
+      {%- set _ = out.append({'name': name, 'version': version,
+                              'own': kubernetes_own_build | bool and name in ['kubeadm', 'kubelet', 'kubectl']}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ out }}
   vars:
     kubernetes_package_versions: >-
       {{ {'runc': kubernetes_runc_version, 'containerd': kubernetes_containerd_version,
           'kubeadm': kubernetes_version, 'kubelet': kubernetes_version}
          | combine({'kubectl': kubernetes_version} if kubernetes_control_plane_node | bool else {}) }}
-  when: >-
-    item.key not in ansible_facts.packages
-    or (item.key in kubernetes_upgrade_packages and ansible_facts.packages[item.key][0].version != item.value)
+  tags: [kubernetes_packages]
+
+- name: Download own-built Kubernetes packages
+  ansible.builtin.get_url:
+    url: "{{ kubernetes_own_build_url }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    dest: "/var/cache/pacman/pkg/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    mode: "0644"
+  loop: "{{ kubernetes_package_installs | selectattr('own') }}"
+  tags: [kubernetes_packages]
+
+- name: Install Kubernetes packages in the cluster version
+  community.general.pacman:
+    name: >-
+      {{ '/var/cache/pacman/pkg' if item.own
+         else 'https://archive.archlinux.org/packages/' ~ item.name[0] ~ '/' ~ item.name
+      }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst
+    state: present
+  loop: "{{ kubernetes_package_installs }}"
   tags: [kubernetes_packages]
 
 - name: Make sure modules are loaded
