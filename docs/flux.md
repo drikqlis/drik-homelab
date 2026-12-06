@@ -3,7 +3,7 @@
 Flux reconciles `kubernetes/main` (GitRepository `flux-system`, Kustomization `flux-system` → `kubernetes/main/bootstrap`). Installed from `kubernetes/main/bootstrap/flux-system/gotk-components.yaml` (generated, do not edit) + `gotk-sync.yaml` + a resource patch in `kustomization.yaml`.
 
 ## Upgrade the controllers
-- Running 2.9.6 (supports Kubernetes 1.34–1.36). 2.10 needs Kubernetes 1.35+: upgrade it with Kubernetes 1.37.
+- Running 2.10.1 (supports Kubernetes 1.35–1.37, each with a minimum patch: 1.36.1+, 1.37.0+). 2.10 notes: notification Alert/Provider APIs are v1, ImageRepository tags live in Flux storage (one rescan after the upgrade), RBAC no longer grants `serviceaccounts/token` (we use no workload identity).
 - One minor at a time (official guide: https://github.com/fluxcd/flux2/discussions/5572). Before a minor that removes API versions: `flux migrate -f kubernetes --version=<minor>` (repo) and `flux migrate` (cluster). Cluster migrate done when every Flux CRD's `status.storedVersions` lists only the newest version.
 - Generate with the CLI of the target version (newer CLIs refuse older targets; official binaries from the GitHub release, check `checksums.txt`):
   ```
