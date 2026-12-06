@@ -1,0 +1,13 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: drik-it-wildcard
+  namespace: envoy-gateway
+spec:
+  secretName: drik-it-wildcard
+  dnsNames:
+    - "*.drik.it"
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
