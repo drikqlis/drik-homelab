@@ -3,7 +3,6 @@
 - name: Ensure basic kubernetes software is installed
   community.general.pacman:
     name:
-      - containerd
       - cilium-cli
       - jq
       - python-kubernetes
@@ -17,12 +16,17 @@
 
 - name: Install Kubernetes packages in the cluster version
   community.general.pacman:
-    name: "https://archive.archlinux.org/packages/k/{{ item }}/{{ item }}-{{ kubernetes_version }}-x86_64.pkg.tar.zst"
+    name: "https://archive.archlinux.org/packages/{{ item.key[0] }}/{{ item.key }}/{{ item.key }}-{{ item.value }}-x86_64.pkg.tar.zst"
     state: present
-  loop: "{{ ['kubeadm', 'kubelet'] + (['kubectl'] if kubernetes_control_plane_node | bool else []) }}"
+  loop: "{{ kubernetes_package_versions | dict2items }}"
+  vars:
+    kubernetes_package_versions: >-
+      {{ {'runc': kubernetes_runc_version, 'containerd': kubernetes_containerd_version,
+          'kubeadm': kubernetes_version, 'kubelet': kubernetes_version}
+         | combine({'kubectl': kubernetes_version} if kubernetes_control_plane_node | bool else {}) }}
   when: >-
-    item not in ansible_facts.packages
-    or (item in kubernetes_upgrade_packages and ansible_facts.packages[item][0].version != kubernetes_version)
+    item.key not in ansible_facts.packages
+    or (item.key in kubernetes_upgrade_packages and ansible_facts.packages[item.key][0].version != item.value)
   tags: [kubernetes_packages]
 
 - name: Make sure modules are loaded
@@ -55,22 +59,14 @@
     owner: root
     group: root
 
-- name: Check if containerd config exists
-  ansible.builtin.stat:
-    path: /etc/containerd/config.toml
-  register: kubernetes_containerd_config_result
-
-- name: Generate containerd config
-  ansible.builtin.shell:
-    cmd: containerd config default > /etc/containerd/config.toml
-  changed_when: true
-  when: not kubernetes_containerd_config_result.stat.exists | bool
-
-- name: Set cgroup driver
-  ansible.builtin.lineinfile:
-    regexp: SystemdCgroup =
-    line: "             SystemdCgroup = true"
-    path: /etc/containerd/config.toml
+- name: Configure containerd
+  ansible.builtin.template:
+    src: containerd-config.toml.j2
+    dest: /etc/containerd/config.toml
+    mode: "0644"
+    owner: root
+    group: root
+  tags: [containerd]
 
 - name: Enable and start containerd service
   ansible.builtin.systemd:
