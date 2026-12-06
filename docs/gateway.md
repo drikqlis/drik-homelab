@@ -9,5 +9,5 @@ Replaces ingress-nginx (retired upstream 2026-03). Migration in progress: Ingres
 - Per Gateway: ClientTrafficPolicy sets HSTS (`max-age=31536000; includeSubDomains`, as nginx did), BackendTrafficPolicy `requestTimeout: 0s` (no total request limit, like nginx) + `streamIdleTimeout: 3600s` (requestTimeout 0s alone also turns the idle timeout off; nginx had 60 s). Longer idle: a BackendTrafficPolicy on the route (bazarr 9000s, dagonite-empire-dev 1800s); a route policy replaces the Gateway one, so repeat `requestTimeout: 0s`.
 - No request body size limit (Envoy streams uploads).
 - Client IPs: apps see 10.0.x (LB Services use externalTrafficPolicy Cluster), same as with nginx.
-- Test IPs during the migration: public .14; internal Gateway on .12 since the cutover (nginx-internal moved to .17 for comparison until its removal). Test without DNS: `curl --resolve host.drik.it:443:192.168.101.14 https://host.drik.it/`.
+- Since the cutover the Gateways hold .11 (public) and .12 (internal); nginx kept on .16/.17 for comparison until its removal.
 - Gotcha: the cluster DNS domain is `cluster.drik.it`; charts that default to `cluster.local` (Envoy Gateway: `kubernetesClusterDomain`) break in-cluster names (Envoy could not reach the xDS server: "no healthy upstream", DNS not_found).
