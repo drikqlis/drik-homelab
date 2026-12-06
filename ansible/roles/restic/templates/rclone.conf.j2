@@ -3,6 +3,6 @@ type = drive
 scope = drive.file
 client_id = {{ restic_rclone_client_id }}
 client_secret = {{ restic_rclone_client_secret }}
-token = {{ restic_rclone_token | to_json }}
+token = {{ restic_rclone_token if restic_rclone_token is string else restic_rclone_token | to_json }}
 use_trash = false
 chunk_size = 64M
