@@ -42,12 +42,6 @@
     mode: "0644"
   notify: Update cache
 
-- name: Import key for archzfs repo
-  community.general.pacman_key:
-    id: DDF7DB817396A49B2A2723F7403BD972F75D9D76
-    url: https://archzfs.com/archzfs.gpg
-    state: present
-
 - name: Ensure reflector config is correct
   ansible.builtin.lineinfile:
     dest: /etc/xdg/reflector/reflector.conf
