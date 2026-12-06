@@ -3,8 +3,6 @@
 - name: Ensure basic kubernetes software is installed
   community.general.pacman:
     name:
-      - kubeadm
-      - kubelet
       - containerd
       - cilium-cli
       - jq
@@ -13,12 +11,19 @@
     state: present
     extra_args: --ask 4
 
-- name: Ensure control-plane kubernetes software is installed
+- name: Gather installed packages
+  ansible.builtin.package_facts:
+  tags: [kubernetes_packages]
+
+- name: Install Kubernetes packages in the cluster version
   community.general.pacman:
-    name:
-      - kubectl
+    name: "https://archive.archlinux.org/packages/k/{{ item }}/{{ item }}-{{ kubernetes_version }}-x86_64.pkg.tar.zst"
     state: present
-  when: kubernetes_control_plane_node | bool
+  loop: "{{ ['kubeadm', 'kubelet'] + (['kubectl'] if kubernetes_control_plane_node | bool else []) }}"
+  when: >-
+    item not in ansible_facts.packages
+    or (item in kubernetes_upgrade_packages and ansible_facts.packages[item][0].version != kubernetes_version)
+  tags: [kubernetes_packages]
 
 - name: Make sure modules are loaded
   community.general.modprobe:
@@ -109,12 +114,22 @@
   when:
     - kubernetes_control_plane_node | bool
 
+- name: Check OIDC flags in the API server manifest
+  ansible.builtin.command: grep -q -- --oidc-issuer-url= /etc/kubernetes/manifests/kube-apiserver.yaml
+  register: kubernetes_oidc_check
+  changed_when: false
+  failed_when: kubernetes_oidc_check.rc > 1
+  check_mode: false
+  when: kubernetes_control_plane_node | bool
+  tags: [kube-oidc]
+
 - name: Enable OIDC for cluster
   ansible.builtin.blockinfile:
     path: /etc/kubernetes/manifests/kube-apiserver.yaml
     insertafter: "    - --advertise-address="
     marker: "# {mark} ANSIBLE MANAGED BLOCK - OIDC"
     block: "{{ lookup('template', 'oidc-settings.j2') }}"
-  delegate_to: "{{ item }}"
-  loop: "{{ groups['kube_control'] }}"
+  when:
+    - kubernetes_control_plane_node | bool
+    - kubernetes_oidc_check.rc != 0
   tags: [kube-oidc]
