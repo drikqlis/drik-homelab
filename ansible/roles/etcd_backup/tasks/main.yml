@@ -1,0 +1,71 @@
+---
+
+- name: Make sure backup dir is present
+  ansible.builtin.file:
+    path: "{{ etcd_backup_dir }}"
+    state: directory
+    mode: "0700"
+    owner: root
+    group: root
+
+- name: Generate SSH key for the copy to the backup host
+  community.crypto.openssh_keypair:
+    path: /root/.ssh/etcd_backup
+    type: ed25519
+    comment: "etcd-backup@{{ ansible_facts['hostname'] }}"
+  register: etcd_backup_key
+
+- name: Backup host side
+  delegate_to: "{{ etcd_backup_target }}"
+  block:
+    - name: Create backup user
+      ansible.builtin.user:
+        name: "{{ etcd_backup_target_user }}"
+        system: true
+        shell: /bin/sh
+        home: /var/lib/{{ etcd_backup_target_user }}
+        create_home: true
+
+    - name: Make sure target dir is present
+      ansible.builtin.file:
+        path: "{{ etcd_backup_target_dir }}"
+        state: directory
+        mode: "0700"
+        owner: "{{ etcd_backup_target_user }}"
+        group: "{{ etcd_backup_target_user }}"
+
+    - name: Allow the key to write only into the target dir
+      ansible.posix.authorized_key:
+        user: "{{ etcd_backup_target_user }}"
+        key: "{{ etcd_backup_key.public_key }}"
+        key_options: 'restrict,command="/usr/bin/rrsync {{ etcd_backup_target_dir }}"'
+        exclusive: true
+
+- name: Add backup script
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: /usr/local/bin/etcd-backup
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Add backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - etcd-backup.service
+    - etcd-backup.timer
+  notify: "etcd_backup : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable backup timer
+  ansible.builtin.systemd:
+    name: etcd-backup.timer
+    enabled: true
+    state: started

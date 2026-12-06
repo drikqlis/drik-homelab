@@ -46,3 +46,24 @@ restic mount /mnt/restic   # browse all snapshots
 - The file is plain `config.xml` with secrets: keep it root-only, never copy it unencrypted elsewhere.
 - Restore: System > Configuration > Backups > Restore, upload the XML (fresh install: console option 13 or the same page after the setup wizard).
 - Check: `systemctl start opnsense-backup; ls -l /mnt/backup/opnsense`.
+
+## etcd (`etcd_backup` role, kube-1)
+- `etcd-backup.timer` (01:30) on kube-1: `etcdctl snapshot save` inside the etcd container (crictl), checked with `etcdutl snapshot status`, kept in `/var/lib/etcd-backup` for 14 days, then mirrored with `rsync --delete` to nas-1 `/mnt/backup/etcd` (user `etcd-backup`, key `/root/.ssh/etcd_backup` limited by `rrsync` to that dir) → restic (14 daily, 4 weekly, 6 monthly off-site).
+- A failed snapshot stops the script before pruning and copying, so old copies stay.
+- Snapshots contain all cluster secrets: root-only on kube-1, encrypted dataset on nas-1.
+- Check: `systemctl start etcd-backup; ls -l /var/lib/etcd-backup` (kube-1), `ls -l /mnt/backup/etcd` (nas-1).
+
+### Restore (cluster state lost, e.g. kube-2 + kube-3 gone with bm-2)
+Restore on kube-1 as a single member, then rejoin the other control-plane nodes.
+1. Snapshot to kube-1 `/var/lib/etcd-backup/` (from nas-1 `/mnt/backup/etcd/`, or `restic restore latest --include /mnt/backup/etcd`).
+2. Stop the control plane: `mkdir -p /root/manifests && mv /etc/kubernetes/manifests/*.yaml /root/manifests/`; wait until `crictl ps` lists no etcd/kube-apiserver.
+3. `mv /var/lib/etcd /var/lib/etcd.old`
+4. Restore with the cluster's own etcdutl (image tag: `grep image: /root/manifests/etcd.yaml`):
+   ```
+   ctr -n k8s.io run --rm --mount type=bind,src=/var/lib,dst=/var/lib,options=rbind:rw \
+     registry.k8s.io/etcd:<tag> etcd-restore etcdutl snapshot restore /var/lib/etcd-backup/etcd-<date>.db \
+     --data-dir /var/lib/etcd --name kube-1 \
+     --initial-cluster kube-1=https://192.168.100.81:2380 --initial-advertise-peer-urls https://192.168.100.81:2380
+   ```
+5. `mv /root/manifests/*.yaml /etc/kubernetes/manifests/`; wait for `kubectl get nodes`.
+6. kube-2/kube-3: `kubeadm reset -f`, then rejoin as control plane (`-t kubernetes` join, or `kubeadm token create --print-join-command` + `--control-plane --certificate-key <kubeadm init phase upload-certs --upload-certs>`).

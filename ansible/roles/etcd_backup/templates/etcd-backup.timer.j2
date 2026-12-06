@@ -1,0 +1,9 @@
+[Unit]
+Description=Snapshot etcd and copy it to the backup host
+
+[Timer]
+OnCalendar=*-*-* {{ etcd_backup_run_time }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
