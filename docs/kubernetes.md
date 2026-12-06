@@ -34,6 +34,6 @@ Skew rules: one minor at a time; control plane before kubelets; kubelet may be o
 - Running 1.36.4 (2026-12-06), etcd 3.6.8, containerd 2.4.3, runc 1.6.0. 1.37 when Cilium and cert-manager list it.
 - The Arch archive has only the patches Arch built (1.35 stops at 1.35.4 while upstream has more): pick the newest archive version per minor and pass it to `kubeadm upgrade apply v<ver>`.
 - `kubeadm upgrade node` also rewrites the kubelet config: restart kubelet afterwards even when the kubelet version stays.
-- Drain times: control plane ~30 s, workers up to ~5 min (aurutils re-owns its NFS volume on start).
+- Drain times: control plane ~30 s, workers up to ~5 min (aurutils re-owns its NFS volume on start). Apps with local PVCs on the drained worker are down ~5-7 min; kube-4 has no spare CPU, so most pods evicted from kube-5 stay Pending until kube-5 is back. Wait for all pods cluster-wide, not just the node's, before the next node.
 - After drains, Kustomizations can stay red on health-check timeouts from the drain: `flux reconcile ks <name>`.
 - Images pinned only by minor (e.g. chart defaults derived from the cluster version) can vanish or not exist: a drain moves pods and forces a fresh pull (oauth2-proxy wait-for-redis, PR #55).
