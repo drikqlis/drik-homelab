@@ -2,7 +2,7 @@
 
 - name: Download kube-vip Cloud Provider manifest
   ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
+    url: https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/{{ kubernetes_kube_vip_cloud_provider_version }}/manifest/kube-vip-cloud-controller.yaml
     dest: ~/kube-vip-cloud-provider.yaml
     mode: "0664"
     owner: root
