@@ -13,6 +13,12 @@ Cluster built with kubeadm by the Ansible `kubernetes` role: kube-1..3 control p
 ## OIDC
 API server OIDC flags (`--oidc-issuer-url`, `--oidc-client-id`, `--oidc-username-claim`, `--oidc-groups-claim`) live in the cluster's kubeadm config (`kubeadm-config` ConfigMap, `ClusterConfiguration.apiServer.extraArgs`), so `kubeadm upgrade` and control-plane joins keep them. Values: Bitwarden (`kubernetes_oidc_*`). The role's `kube-oidc` task only adds them to the manifest where they are missing (fresh cluster: also add them to the kubeadm config). Before 2026-12 they were only in the manifest and every upgrade dropped them.
 
+## Container runtime
+- containerd config `/etc/containerd/config.toml` comes from the role template (`-t containerd`): version 3, only `SystemdCgroup = true`, everything else containerd defaults. A run writes it but never restarts containerd; it applies at the next containerd restart (drain first).
+- Upgrade containerd/runc per node, workers last: `kubectl drain`, Ansible `-t kubernetes_packages,containerd` with `["runc","containerd"]`, `systemctl restart containerd && systemctl restart kubelet`, wait for the node's DaemonSet pods, `kubectl uncordon`. Running containers survive a containerd restart.
+- Check: `crictl info | jq .config.containerd.runtimes.runc.options.SystemdCgroup` = true, pods under `/sys/fs/cgroup/kubepods.slice`, `ctr deprecations list` empty. kubelet takes the cgroup driver from containerd (not from its own config).
+- Changing the cgroup driver of a node: drain, `systemctl stop kubelet`, `crictl rmp -fa`, restart containerd, start kubelet. Until 2026-12 the role patched the default config with `lineinfile`, which missed on kube-5 (version 3 default): it ran with cgroupfs.
+
 ## Upgrade one minor (official kubeadm order)
 Skew rules: one minor at a time; control plane before kubelets; kubelet may be older, never newer than the API server.
 1. PR: bump `kubernetes_version`. Fresh etcd snapshot: `systemctl start etcd-backup.service` on kube-1 (docs/backups.md).
