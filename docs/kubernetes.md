@@ -31,7 +31,7 @@ Skew rules: one minor at a time; control plane before kubelets; kubelet may be o
 5. Check: `kubectl get nodes` (all on the new version), Flux HR/KS back to baseline, `cilium-dbg status`.
 
 ## Notes
-- Running 1.36.4 (2026-12-06), etcd 3.6.8, containerd 2.4.3, runc 1.6.0. 1.37 when Cilium and cert-manager list it.
+- Running 1.36.7 (own packages, 2026-12-06), etcd 3.6.8, containerd 2.4.3, runc 1.6.0. 1.37 when Cilium and cert-manager list it.
 - The Arch archive has only the patches Arch built (1.35 stops at 1.35.4 while upstream has more): pick the newest archive version per minor and pass it to `kubeadm upgrade apply v<ver>`.
 - `kubeadm upgrade node` also rewrites the kubelet config: restart kubelet afterwards even when the kubelet version stays.
 - Drain times: control plane ~30 s, workers up to ~5 min (aurutils re-owns its NFS volume on start). Apps with local PVCs on the drained worker are down ~5-7 min; kube-4 has no spare CPU, so most pods evicted from kube-5 stay Pending until kube-5 is back. Wait for all pods cluster-wide, not just the node's, before the next node.
