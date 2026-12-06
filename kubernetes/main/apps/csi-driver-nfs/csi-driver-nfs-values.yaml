@@ -6,6 +6,8 @@ metadata:
   namespace: kube-system
 data:
   values.yaml: |-
+    feature:
+      enableFSGroupPolicy: false
     controller:
       replicas: 1
       resources:
