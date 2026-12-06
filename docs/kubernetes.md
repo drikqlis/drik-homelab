@@ -6,14 +6,17 @@ Cluster built with kubeadm by the Ansible `kubernetes` role: kube-1..3 control p
 - `kubernetes_version` in `ansible/group_vars/kube_nodes/defaults.yml` (`<ver>-<pkgrel>`, e.g. `1.34.3-1`) is the cluster version. kubeadm/kubelet (+ kubectl on control plane) come from the Arch archive (`https://archive.archlinux.org/packages/k/...`, signed), pacman `IgnorePkg` keeps them there.
 - Ansible installs that version only where a package is missing (new nodes). An installed version changes only when named in `kubernetes_upgrade_packages`, so a normal run never upgrades kubelet behind a drain:
   ```
-  uv run ansible-playbook configure.yml -l <node> -t kubernetes -e '{"kubernetes_upgrade_packages":["kubeadm"]}'
+  uv run ansible-playbook configure.yml -l <node> -t kubernetes_packages -e '{"kubernetes_upgrade_packages":["kubeadm"]}'
   ```
 - Version support: Cilium, cert-manager and Flux each list the Kubernetes versions they support; check them before a minor upgrade (docs/cilium.md, docs/cert-manager.md, docs/flux.md).
+
+## OIDC
+API server OIDC flags (`--oidc-issuer-url`, `--oidc-client-id`, `--oidc-username-claim`, `--oidc-groups-claim`) live in the cluster's kubeadm config (`kubeadm-config` ConfigMap, `ClusterConfiguration.apiServer.extraArgs`), so `kubeadm upgrade` and control-plane joins keep them. Values: Bitwarden (`kubernetes_oidc_*`). The role's `kube-oidc` task only adds them to the manifest where they are missing (fresh cluster: also add them to the kubeadm config). Before 2026-12 they were only in the manifest and every upgrade dropped them.
 
 ## Upgrade one minor (official kubeadm order)
 Skew rules: one minor at a time; control plane before kubelets; kubelet may be older, never newer than the API server.
 1. PR: bump `kubernetes_version`. Fresh etcd snapshot: `systemctl start etcd-backup.service` on kube-1 (docs/backups.md).
-2. kube-1: kubeadm package (Ansible, `["kubeadm"]`), then `kubeadm upgrade plan` and `kubeadm upgrade apply v<ver>`.
+2. kube-1: kubeadm package (Ansible `-t kubernetes_packages`, `["kubeadm"]`), then `kubeadm upgrade plan` and `kubeadm upgrade apply v<ver>`.
 3. kube-2, kube-3, then kube-4, kube-5: kubeadm package, then `kubeadm upgrade node`.
-4. Each node, control plane first, workers last: `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`, Ansible `["kubelet","kubectl"]`, `systemctl daemon-reload && systemctl restart kubelet`, `kubectl uncordon <node>`. Pods with local PVCs (zfs-localpv on kube-4/5) stay down until their node is back.
+4. Each node, control plane first, workers last: `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`, Ansible `-t kubernetes_packages` with `["kubelet","kubectl"]`, `systemctl daemon-reload && systemctl restart kubelet`, `kubectl uncordon <node>`. Pods with local PVCs (zfs-localpv on kube-4/5) stay down until their node is back.
 5. Check: `kubectl get nodes` (all on the new version), Flux HR/KS back to baseline, `cilium-dbg status`.
