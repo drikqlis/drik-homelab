@@ -17,9 +17,10 @@ system_language: en_PL
 docker_enabled: true
 
 installation_secure_boot_enabled: false
-installation_uki_enabled: false
-installation_systemd_boot_enabled: false
+installation_uki_enabled: true
+installation_systemd_boot_enabled: true
 installation_grub_enabled: true
+boot_configure_enabled: true
 installation_no_hostname_check: true
 
 network_interface: enp1s0
