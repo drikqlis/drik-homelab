@@ -27,3 +27,4 @@ HelmRelease `kube-system/cilium` (`kubernetes/main/apps/cilium/`). Values: only 
 
 ## Version notes
 - 1.18: `upgradeCompatibility` renders the same as unset for our values (not set). Identity labels gain the service account (brief identity churn on upgrade). Session affinity on by default. L2 neighbor discovery off by default (unused). CiliumExternalWorkload CRD removed upstream: `kubectl delete crd ciliumexternalworkloads.cilium.io` once on 1.18 (no objects).
+- 1.19: mutual auth (`mesh-auth-enabled`) off by default (unused: only Kubernetes NetworkPolicies). New defaults: PLPMTUD `blackhole`, `enable-no-service-endpoints-routable`. `toServices`+`toPorts` egress denies when the Service has no backends (no Cilium policies here). Upgrade resets L7 proxy (Envoy) connections.
