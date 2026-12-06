@@ -21,3 +21,6 @@ Apply the flux-system kustomization by hand, the way Flux does:
 ```
 kubectl apply --server-side --field-manager=kustomize-controller --force-conflicts -k kubernetes/main/bootstrap/flux-system
 ```
+
+## Gotchas
+- A changed values ConfigMap (`valuesFrom`) is applied only at the HelmRelease interval (15-30 min), not when the Kustomization applies it. Apply now: `flux reconcile hr <name> -n <ns> --force`.

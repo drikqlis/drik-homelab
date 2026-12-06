@@ -1,0 +1,17 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: solar-creeper
+  namespace: solar-creeper
+spec:
+  parentRefs:
+    - name: public
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - solar-creeper.drik.it
+  rules:
+    - backendRefs:
+        - name: solar-creeper
+          port: 5000
