@@ -64,20 +64,13 @@
   register: sanoid_ssh_key_gen_result
   when: sanoid_syncoid_source
 
-- name: Transfer pubkey to target host # noqa no-handler
-  delegate_to: localhost
-  become: false
-  when: sanoid_ssh_key_gen_result.changed
-  block:
-    - name: Save public key
-      ansible.builtin.template:
-        src: pub_key.j2
-        dest: /tmp/pub_key.pub
-        mode: "0644"
-
-    - name: Copy public key to target host
-      ansible.builtin.command: ssh-copy-id -fs -i /tmp/pub_key.pub -p {{ sanoid_syncoid_target_port }} {{ sanoid_syncoid_user }}@{{ sanoid_syncoid_target_host }}
-      changed_when: true
+- name: Authorize the source key on the target host
+  ansible.posix.authorized_key:
+    user: "{{ sanoid_syncoid_user }}"
+    key: "{{ sanoid_ssh_key_gen_result.public_key }} {{ sanoid_ssh_key_gen_result.comment }}"
+  delegate_to: "{{ sanoid_syncoid_target_inventory_host }}"
+  throttle: 1
+  when: sanoid_syncoid_source
 
 - name: Prepare scripts on source
   when: sanoid_syncoid_source

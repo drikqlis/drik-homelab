@@ -11,3 +11,4 @@ sanoid_syncoid_source_dataset: sourcedatapool/dataset1
 sanoid_syncoid_target_dataset: targetdatapool/dataset1
 sanoid_syncoid_target_host: example.com
 sanoid_syncoid_target_port: 22
+sanoid_syncoid_target_inventory_host: "{{ sanoid_syncoid_target_host.split('.') | first }}"
