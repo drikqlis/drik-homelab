@@ -33,7 +33,17 @@
          | combine({'kubectl': kubernetes_version} if kubernetes_control_plane_node | bool else {}) }}
   tags: [kubernetes_packages]
 
-- name: Build own Kubernetes packages on the controller
+- name: Download own Kubernetes packages from aur.drik.it
+  ansible.builtin.get_url:
+    url: "{{ kubernetes_own_build_url }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    dest: "/var/cache/pacman/pkg/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    mode: "0644"
+  loop: "{{ kubernetes_package_installs | selectattr('own') }}"
+  register: kubernetes_own_download
+  ignore_errors: true
+  tags: [kubernetes_packages]
+
+- name: Build own Kubernetes packages on the controller (aur.drik.it unavailable)
   ansible.builtin.shell:
     cmd: >-
       set -o pipefail &&
@@ -44,16 +54,18 @@
     creates: "{{ kubernetes_own_build_dir }}/kubelet-{{ kubernetes_version }}-x86_64.pkg.tar.zst"
   delegate_to: localhost
   become: false
-  run_once: true
-  when: kubernetes_package_installs | selectattr('own') | list | length > 0
+  throttle: 1
+  when: kubernetes_own_download.results | default([]) | selectattr('failed') | list | length > 0
   tags: [kubernetes_packages]
 
-- name: Copy own Kubernetes packages to the node
+- name: Copy own Kubernetes packages built on the controller
   ansible.builtin.copy:
-    src: "{{ kubernetes_own_build_dir }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
-    dest: "/var/cache/pacman/pkg/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+    src: "{{ kubernetes_own_build_dir }}/{{ item.item.name }}-{{ item.item.version }}-x86_64.pkg.tar.zst"
+    dest: "/var/cache/pacman/pkg/{{ item.item.name }}-{{ item.item.version }}-x86_64.pkg.tar.zst"
     mode: "0644"
-  loop: "{{ kubernetes_package_installs | selectattr('own') }}"
+  loop: "{{ kubernetes_own_download.results | default([]) | selectattr('failed') }}"
+  loop_control:
+    label: "{{ item.item.name }}"
   tags: [kubernetes_packages]
 
 - name: Install Kubernetes packages in the cluster version
