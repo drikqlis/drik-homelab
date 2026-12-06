@@ -33,9 +33,24 @@
          | combine({'kubectl': kubernetes_version} if kubernetes_control_plane_node | bool else {}) }}
   tags: [kubernetes_packages]
 
-- name: Download own-built Kubernetes packages
-  ansible.builtin.get_url:
-    url: "{{ kubernetes_own_build_url }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
+- name: Build own Kubernetes packages on the controller
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail &&
+      test "$(makepkg --printsrcinfo | awk '/pkgver =/{v=$3} /pkgrel =/{r=$3} END{print v"-"r}')" = "{{ kubernetes_version }}" &&
+      PKGDEST={{ kubernetes_own_build_dir }} BUILDDIR={{ kubernetes_own_build_dir }}/build SRCDEST={{ kubernetes_own_build_dir }}/src
+      makepkg --nodeps --cleanbuild --force --noconfirm
+    chdir: "{{ playbook_dir }}/../packages/kubernetes"
+    creates: "{{ kubernetes_own_build_dir }}/kubelet-{{ kubernetes_version }}-x86_64.pkg.tar.zst"
+  delegate_to: localhost
+  become: false
+  run_once: true
+  when: kubernetes_package_installs | selectattr('own') | list | length > 0
+  tags: [kubernetes_packages]
+
+- name: Copy own Kubernetes packages to the node
+  ansible.builtin.copy:
+    src: "{{ kubernetes_own_build_dir }}/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
     dest: "/var/cache/pacman/pkg/{{ item.name }}-{{ item.version }}-x86_64.pkg.tar.zst"
     mode: "0644"
   loop: "{{ kubernetes_package_installs | selectattr('own') }}"
