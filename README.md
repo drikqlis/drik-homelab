@@ -68,7 +68,6 @@ Flux is installed into `kubernetes/main/bootstrap` directory. There I have creat
 
 ### Deployments
 - [Authentik](https://goauthentik.io/) - used for SSO and identity management for all my services.
-- [Kubernetes Dashboard](https://github.com/kubernetes/dashboard) - general purpose, web-based UI for Kubernetes cluster.
 - [Jellyfin](https://jellyfin.org) - opensource Software Media System for all things media.
 - [Vaultwarden](https://github.com/dani-garcia/vaultwarden) - unofficial Bitwarden compatible server written in Rust used for password management.
 - [Dagonite Empire](https://github.com/KrystianKempski/DagoniteEmpire) - comprehensive tool for starting an online, text-based RPG campaign.
