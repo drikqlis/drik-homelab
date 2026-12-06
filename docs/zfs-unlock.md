@@ -31,6 +31,9 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - `zfsencryptssh` (from zfs-utils) writes `/etc/passwd` with root's shell `/bin/zfsdecrypt_shell`: logging in asks for the passphrase (`zfs_decrypt_fs` from the zfs hook) and kills the waiting console prompt so boot continues. Without a passwd tinysshd logs "account root: not exist".
 - Unlock: `unlock` / `unlock bm-1` (bash function on mk-x870) = `ssh -t root@<bm>`, about 25 s after the prompt shows (link + ARP). The console prompt keeps working in parallel.
 - LAN only; nothing is sent out (no Mullvad in the initramfs).
+- Port: `ssh_unlock_port` (default 22). The stock tinyssh hook has 22 hard-coded, so the role installs its own copy as `/etc/initcpio/hooks/tinyssh` (takes precedence over `/usr/lib/initcpio/hooks/`).
+- DHCP: `ssh_unlock_dhcp: true` writes `ip=dhcp`; `ssh-net` then runs busybox `udhcpc` with `/etc/ssh-net-udhcpc.script`, which also adds an on-link route to the gateway (Hetzner Cloud: /32 address, gateway 172.31.1.1). Meant for a cloud server: IP from the provider, unlock on its normal SSH port behind the provider firewall.
+- `/etc/cmdline.d/` is read only by UKI builds: the role needs a UKI host (not GRUB).
 
 ## Boot config on running hosts
 - `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf`, the kernel preset (UKI) and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.

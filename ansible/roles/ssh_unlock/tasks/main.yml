@@ -34,6 +34,16 @@
   loop:
     - { src: ssh-net.install, dest: /etc/initcpio/install/ssh-net }
     - { src: ssh-net.hook, dest: /etc/initcpio/hooks/ssh-net }
+    - { src: ssh-net-udhcpc.script, dest: /etc/initcpio/ssh-net-udhcpc.script }
+  notify: "ssh_unlock : Rebuild initramfs"
+
+- name: Tinyssh hook with the unlock port
+  ansible.builtin.template:
+    src: tinyssh.hook.j2
+    dest: /etc/initcpio/hooks/tinyssh
+    owner: root
+    group: root
+    mode: "0644"
   notify: "ssh_unlock : Rebuild initramfs"
 
 - name: Initramfs network and SSH hooks

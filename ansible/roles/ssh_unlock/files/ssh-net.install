@@ -2,8 +2,9 @@
 
 build() {
     add_runscript
+    add_file /etc/initcpio/ssh-net-udhcpc.script /etc/ssh-net-udhcpc.script 755
 }
 
 help() {
-    echo "Static IP from ip= on the first port with a link, then pings the gateway so the router learns the port's MAC."
+    echo "Static IP from ip= (or ip=dhcp) on the first port with a link, then pings the gateway so the router learns the port's MAC."
 }

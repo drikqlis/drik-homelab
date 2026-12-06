@@ -1,1 +1,5 @@
+{% if ssh_unlock_dhcp | bool %}
+ip=dhcp
+{% else %}
 ip={{ network_config.ipv4.split('/')[0] }}::{{ network_config.gw4 }}:{{ ssh_unlock_netmask }}:{{ inventory_hostname }}::none
+{% endif %}
