@@ -22,6 +22,7 @@ ssh_unlock_enabled: false
 wireguard_enabled: false
 opnsense_backup_enabled: false
 etcd_backup_enabled: false
+openbao_enabled: false
 boot_configure_enabled: false
 pacman_ignore_packages: []
 nfs_enabled: false

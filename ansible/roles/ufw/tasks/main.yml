@@ -48,6 +48,16 @@
     - "ufw : Restart ufw"
   when: smb_enabled | bool
 
+- name: Configure additional ufw rules
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.0.port }}"
+    proto: "{{ item.0.proto | default('tcp') }}"
+    src: "{{ item.1 }}"
+  loop: "{{ ufw_rules | subelements('src') }}"
+  notify:
+    - "ufw : Restart ufw"
+
 - name: Enable ufw logging
   community.general.ufw:
     logging: true

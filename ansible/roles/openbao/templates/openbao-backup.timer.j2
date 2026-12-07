@@ -1,0 +1,9 @@
+[Unit]
+Description=Snapshot OpenBao into the backup dataset
+
+[Timer]
+OnCalendar=*-*-* {{ openbao_backup_run_time }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

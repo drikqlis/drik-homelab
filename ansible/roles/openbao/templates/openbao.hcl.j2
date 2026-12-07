@@ -1,0 +1,31 @@
+api_addr     = "https://{{ openbao_address }}:8200"
+cluster_addr = "https://{{ openbao_address }}:8201"
+
+storage "raft" {
+  path    = "/var/lib/openbao"
+  node_id = "{{ inventory_hostname }}"
+{% for ip in openbao_peer_ips %}
+
+  retry_join {
+    leader_api_addr         = "https://{{ ip }}:8200"
+    leader_ca_cert_file     = "/etc/openbao/ca.crt"
+    leader_client_cert_file = "/etc/openbao/tls.crt"
+    leader_client_key_file  = "/etc/openbao/tls.key"
+  }
+{% endfor %}
+}
+
+listener "tcp" {
+  address       = "{{ openbao_address }}:8200"
+  tls_cert_file = "/etc/openbao/tls.crt"
+  tls_key_file  = "/etc/openbao/tls.key"
+
+  # post-quantum key exchange only
+  tls_min_version              = "tls13"
+  tls_key_exchange_preferences = ["X25519MLKEM768", "SecP384r1MLKEM1024"]
+}
+
+seal "static" {
+  current_key_id = "1"
+  current_key    = "file:///etc/openbao/seal.key"
+}

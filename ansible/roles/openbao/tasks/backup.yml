@@ -1,0 +1,42 @@
+---
+
+- name: Make sure backup dataset is present
+  community.general.zfs:
+    name: "{{ openbao_backup_dataset }}"
+    state: present
+    extra_zfs_properties:
+      mountpoint: "{{ openbao_backup_dir }}"
+
+- name: Restrict backup dir to root
+  ansible.builtin.file:
+    path: "{{ openbao_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Add backup script
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: /usr/local/bin/openbao-backup
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Add backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - openbao-backup.service
+    - openbao-backup.timer
+
+- name: Enable backup timer
+  ansible.builtin.systemd_service:
+    name: openbao-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -1,0 +1,7 @@
+---
+
+- name: Restart openbao
+  ansible.builtin.systemd_service:
+    name: openbao.service
+    state: restarted
+  throttle: 1

@@ -63,3 +63,8 @@ kube-5
 [baremetal]
 bm-1
 bm-2
+
+[openbao]
+bm-1
+bm-2
+bao-1
