@@ -2,4 +2,3 @@
 
 wireguard_interface: wg0
 wireguard_keepalive: 25
-wireguard_ssh_only: false

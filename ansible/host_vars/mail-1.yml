@@ -35,5 +35,6 @@ ssh_unlock_enabled: true
 ssh_unlock_dhcp: true
 
 wireguard_enabled: true
-wireguard_ssh_only: true
 wireguard_address: "{{ lookup('community.general.bitwarden', 'host_vars_mail-1', field='wireguard_address') | join }}"
+
+ssh_listen_address: "{{ wireguard_address | split('/') | first }}"

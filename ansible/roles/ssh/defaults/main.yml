@@ -1,3 +1,4 @@
 ---
 
 ssh_key_name: id_ed25519
+ssh_listen_address: ""
