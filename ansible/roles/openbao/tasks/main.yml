@@ -1,0 +1,92 @@
+---
+
+- name: Ensure openbao is installed
+  community.general.pacman:
+    name:
+      - openbao
+      - jq
+    state: present
+
+- name: Make sure data dataset is present
+  community.general.zfs:
+    name: "{{ openbao_dataset }}"
+    state: present
+    extra_zfs_properties:
+      mountpoint: /var/lib/openbao
+
+- name: Restrict data dir to openbao
+  ansible.builtin.file:
+    path: /var/lib/openbao
+    state: directory
+    owner: openbao
+    group: openbao
+    mode: "0750"
+
+- name: Check for the node certificate
+  ansible.builtin.stat:
+    path: /etc/openbao/tls.crt
+  register: openbao_tls_crt
+
+- name: Add seal key, CA and node certificate
+  ansible.builtin.copy:
+    src: "{{ openbao_bootstrap_dir }}/{{ item.src }}"
+    dest: /etc/openbao/{{ item.dest }}
+    owner: root
+    group: openbao
+    mode: "{{ '0644' if item.dest == 'ca.crt' else '0640' }}"
+    force: "{{ item.dest != 'seal.key' }}"
+  diff: false
+  loop:
+    - { src: seal.key, dest: seal.key }
+    - { src: ca.crt, dest: ca.crt }
+    - { src: "{{ inventory_hostname }}.key", dest: tls.key }
+    - { src: "{{ inventory_hostname }}.crt", dest: tls.crt }
+  when: not openbao_tls_crt.stat.exists
+  notify: "openbao : Restart openbao"
+
+- name: Configure openbao
+  ansible.builtin.template:
+    src: openbao.hcl.j2
+    dest: /etc/openbao/openbao.hcl
+    owner: root
+    group: openbao
+    mode: "0640"
+  notify: "openbao : Restart openbao"
+
+- name: Address and CA for the bao command
+  ansible.builtin.copy:
+    content: |
+      export BAO_ADDR=https://{{ openbao_address }}:8200
+      export BAO_CACERT=/etc/openbao/ca.crt
+    dest: /etc/profile.d/openbao.sh
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Allow clients in ufw
+  community.general.ufw:
+    rule: allow
+    port: "8200"
+    proto: tcp
+    src: "{{ item }}"
+  loop: "{{ openbao_client_ips | split(',') | map('trim') + openbao_peer_ips }}"
+  when: ufw_enabled | bool
+
+- name: Allow the other nodes in ufw
+  community.general.ufw:
+    rule: allow
+    port: "8201"
+    proto: tcp
+    src: "{{ item }}"
+  loop: "{{ openbao_peer_ips }}"
+  when: ufw_enabled | bool
+
+- name: Enable openbao
+  ansible.builtin.systemd_service:
+    name: openbao.service
+    enabled: true
+    state: started
+
+- name: Nightly snapshot
+  ansible.builtin.import_tasks: backup.yml
+  when: openbao_backup_enabled | bool

@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+tmp={{ openbao_backup_dir }}/openbao.snap.tmp
+
+export BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt
+export BAO_CLIENT_CERT=/etc/openbao/tls.crt BAO_CLIENT_KEY=/etc/openbao/tls.key
+
+# snapshots only work on the leader
+BAO_ADDR=$(bao status -format=json | jq -er .leader_address)
+BAO_TOKEN=$(bao login -method=cert -token-only name=snapshot)
+export BAO_TOKEN
+
+rm -f "$tmp"
+bao operator raft snapshot save "$tmp"
+[ -s "$tmp" ]
+mv "$tmp" {{ openbao_backup_dir }}/openbao.snap
+bao token revoke -self >/dev/null

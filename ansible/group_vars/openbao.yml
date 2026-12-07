@@ -1,0 +1,6 @@
+---
+
+openbao_enabled: true
+openbao_address: "{{ (wireguard_address if wireguard_enabled else network_config.ipv4) | split('/') | first }}"
+openbao_peer_ips: "{{ groups['openbao'] | difference([inventory_hostname]) | map('extract', hostvars, 'openbao_address') | list }}"
+openbao_client_ips: "{{ lookup('community.general.bitwarden', 'group_vars_openbao', field='openbao_client_ips') | join }}"

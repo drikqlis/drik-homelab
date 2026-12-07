@@ -6,7 +6,7 @@
 |---|---|---|
 | vps-1 | cx32 | mailcow (until mail-1 takes over, then its primary IP moves) |
 | mail-1 | cx33 | mailcow replacement |
-| bao-1 | cx23 | off-site OpenBao node |
+| bao-1 | cx23 | off-site OpenBao node ([openbao.md](openbao.md)) |
 
 ## Firewalls
 - `unlock_firewall`: ping + tcp 22 from `ssh_source_ips` (initramfs SSH unlock, install ISO). Nothing listens on 22 once the server has booted.

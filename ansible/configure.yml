@@ -115,6 +115,12 @@
           when: smb_enabled | bool
           tags: [smb]
 
+        - name: OpenBao
+          ansible.builtin.import_role:
+            name: openbao
+          when: openbao_enabled | bool
+          tags: [openbao]
+
         - name: Sanoid configuration
           ansible.builtin.import_role:
             name: sanoid
