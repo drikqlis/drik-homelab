@@ -2,10 +2,10 @@
 
 Secrets store for Ansible, OpenTofu and Kubernetes. Three Raft nodes (inventory group `openbao`): bm-1, bm-2, bao-1 (off-site, over WireGuard). Two of three must be up.
 
-- Role `openbao` (tag `openbao`): package, dataset `arch/openbao` (own dataset, so a root rollback never rolls Raft back), config, ufw, nightly snapshot on bm-1/bm-2.
-- Ports: 8200 API + UI, 8201 between the nodes. Clients use `https://bao.drik.it:8200` (bm-1 + bm-2); standbys forward to the leader.
+- Role `openbao` (tag `openbao`): package, dataset `arch/openbao` (own dataset, so a root rollback never rolls Raft back), config, nightly snapshot on bm-1/bm-2.
+- Ports: 8200 API, 8201 between the nodes; opened by `ufw_rules` in group_vars `openbao` (role `ufw`). Clients use `https://bao.drik.it:8200` (bm-1 + bm-2); standbys forward to the leader.
 - Seal: `static`, key file `/etc/openbao/seal.key` on the encrypted root. OpenBao opens by itself once the disk is unlocked.
-- TLS: own CA. Clients need `ca.crt`.
+- TLS: own CA, post-quantum (ML-DSA certificates, ML-KEM key exchange only). Clients need `ca.crt` and Go 1.27+ or OpenSSL 3.5+. Browsers have no ML-DSA yet, so the web UI is off.
 - Logins, policies and the KV store: `opentofu/openbao`.
 
 ## Keep offline (USB or paper)
@@ -13,7 +13,7 @@ Secrets store for Ansible, OpenTofu and Kubernetes. Three Raft nodes (inventory 
 
 ## Set up
 1. `ansible/roles/openbao/files/bootstrap.sh ~/.config/openbao <host>=<ip>...` on the PC: seal key, CA, node certificates (existing files are kept). The role copies them only to a node without `/etc/openbao/tls.crt`.
-2. `uv run ansible-playbook configure.yml -i inventory -l openbao -t openbao,sanoid`
+2. `uv run ansible-playbook configure.yml -i inventory -l openbao -t wireguard,ufw,openbao,sanoid`
 3. On bm-1: `bao operator init -recovery-shares=1 -recovery-threshold=1`. Store the recovery key offline. The other nodes join by themselves: `bao login`, `bao operator raft list-peers`.
 4. On the PC, with the root token:
    ```
