@@ -1,0 +1,25 @@
+#!/bin/bash
+# Make this node the only OpenBao node, after the main one died (docs/openbao.md)
+set -euo pipefail
+export BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt
+
+for ip in {{ openbao_peer_ips | join(' ') }}; do
+    if curl -s -m 5 -o /dev/null --cacert /etc/openbao/ca.crt "https://$ip:8200/v1/sys/health"; then
+        echo "OpenBao still runs on $ip, stop it there first: systemctl disable --now openbao" >&2
+        exit 1
+    fi
+done
+
+systemctl stop openbao
+install -o openbao -g openbao -m 0600 /dev/stdin /var/lib/openbao/raft/peers.json <<< '[{"id": "{{ inventory_hostname }}", "address": "{{ openbao_address }}:8201", "non_voter": false}]'
+systemctl start openbao
+
+for _ in {1..60}; do
+    if [ "$(bao status -format=json 2>/dev/null | jq -r .is_self)" = true ]; then
+        echo "{{ inventory_hostname }} is the main OpenBao node now"
+        exit 0
+    fi
+    sleep 1
+done
+echo "Not active after 60 s, see: journalctl -u openbao" >&2
+exit 1

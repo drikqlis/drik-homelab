@@ -4,6 +4,10 @@ cluster_addr = "https://{{ openbao_address }}:8201"
 storage "raft" {
   path    = "/var/lib/openbao"
   node_id = "{{ inventory_hostname }}"
+{% if inventory_hostname != openbao_main_node %}
+
+  retry_join_as_non_voter = true
+{% endif %}
 {% for ip in openbao_peer_ips %}
 
   retry_join {
@@ -26,6 +30,11 @@ listener "tcp" {
 }
 
 seal "static" {
-  current_key_id = "1"
-  current_key    = "file:///etc/openbao/seal.key"
+  current_key_id = "{{ openbao_seal_key_id }}"
+  current_key    = "file:///etc/openbao/seal-{{ openbao_seal_key_id }}.key"
+{% if openbao_previous_seal_key_id %}
+
+  previous_key_id = "{{ openbao_previous_seal_key_id }}"
+  previous_key    = "file:///etc/openbao/seal-{{ openbao_previous_seal_key_id }}.key"
+{% endif %}
 }
