@@ -22,11 +22,6 @@
     group: openbao
     mode: "0750"
 
-- name: Check for the node certificate
-  ansible.builtin.stat:
-    path: /etc/openbao/tls.crt
-  register: openbao_tls_crt
-
 - name: Add seal key, CA and node certificate
   ansible.builtin.copy:
     src: "{{ openbao_bootstrap_dir }}/{{ item.src }}"
@@ -34,14 +29,14 @@
     owner: root
     group: openbao
     mode: "{{ '0644' if item.dest == 'ca.crt' else '0640' }}"
-    force: "{{ item.dest != 'seal.key' }}"
+    force: false
   diff: false
   loop:
-    - { src: seal.key, dest: seal.key }
+    - { src: "seal-{{ openbao_seal_key_id }}.key", dest: "seal-{{ openbao_seal_key_id }}.key" }
     - { src: ca.crt, dest: ca.crt }
     - { src: "{{ inventory_hostname }}.key", dest: tls.key }
     - { src: "{{ inventory_hostname }}.crt", dest: tls.crt }
-  when: not openbao_tls_crt.stat.exists
+  when: (openbao_bootstrap_dir ~ '/' ~ item.src) is exists
   notify: "openbao : Restart openbao"
 
 - name: Configure openbao
@@ -62,6 +57,14 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: Add takeover script
+  ansible.builtin.template:
+    src: takeover.sh.j2
+    dest: /usr/local/bin/openbao-takeover
+    owner: root
+    group: root
+    mode: "0700"
 
 - name: Enable openbao
   ansible.builtin.systemd_service:

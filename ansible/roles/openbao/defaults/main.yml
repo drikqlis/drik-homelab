@@ -1,6 +1,8 @@
 ---
 
 openbao_bootstrap_dir: "{{ lookup('env', 'HOME') }}/.config/openbao"
+openbao_seal_key_id: "1"
+openbao_previous_seal_key_id: ""
 openbao_dataset: "{{ installation_drive.root_zpool }}/openbao"
 
 openbao_backup_enabled: false

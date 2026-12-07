@@ -8,7 +8,7 @@ shift
 # Go only reads ML-DSA keys stored as the seed
 genkey() { openssl genpkey -algorithm ML-DSA-65 -provparam ml-dsa.output_formats=seed-only -out "$1"; }
 
-[ -e seal.key ] || openssl rand -out seal.key 32
+compgen -G 'seal-*.key' >/dev/null || openssl rand -out seal-1.key 32
 if [ ! -e ca.key ]; then
     genkey ca.key
     openssl req -x509 -key ca.key -days 7300 -subj "/CN=OpenBao CA" -addext "keyUsage=critical,keyCertSign,cRLSign" -out ca.crt
