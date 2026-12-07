@@ -5,6 +5,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 | Host | Pools | Unlock |
 |---|---|---|
 | bm-1, bm-2 | `arch` | passphrase at boot: console or SSH (role `ssh_unlock`) |
+| bao-1, mail-1 | `arch` | passphrase at boot: Hetzner console or SSH (role `ssh_unlock`, DHCP) |
 | bm-1, bm-2 | `nvme2/vm` (VM images) | key file `/etc/zfs/keys/zfs.key` on the bm root pool (docs/zfs-vm-images.md) |
 | kube-1..5, nas-1 | `arch` | passphrase sealed in the vTPM (PCR 7), role `zfs_unlock` |
 | kube-4/5, nas-1 | `nvme1`, `hdd1` | key file on the guest's encrypted root |
@@ -31,6 +32,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 - `zfsencryptssh` (from zfs-utils) writes `/etc/passwd` with root's shell `/bin/zfsdecrypt_shell`: logging in asks for the passphrase (`zfs_decrypt_fs` from the zfs hook) and kills the waiting console prompt so boot continues. Without a passwd tinysshd logs "account root: not exist".
 - Unlock: `unlock` / `unlock bm-1` (bash function on mk-x870) = `ssh -t root@<bm>`, about 25 s after the prompt shows (link + ARP). The console prompt keeps working in parallel.
 - LAN only; nothing is sent out (no Mullvad in the initramfs).
+- Cloud servers (`ssh_unlock_dhcp: true`, docs/hetzner.md): `ssh-net` gets the address by DHCP (busybox `udhcpc`, on-link route to the gateway for Hetzner's /32), no kernel parameter, so it works with GRUB too. Own tinyssh host key: the boot partition is not encrypted.
 
 ## Boot config on running hosts
 - `HOOKS`, `MODULES` in `/etc/mkinitcpio.conf`, the kernel preset (UKI) and `/etc/cmdline.d/arch.conf` come from the installation role vars (`installation_mkinitcpio_hooks`, `installation_mkinicpio_modules` + detected TPM driver, `installation_kernel_cmdline`). Same tasks at install (`/mnt`) and on running hosts: `-t boot` (`boot_configure_enabled`: bm + VMs), initramfs rebuilt on change.

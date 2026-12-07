@@ -9,6 +9,24 @@
     group: root
   notify: Reload sshd
 
+- name: Listen on one address only
+  when: ssh_listen_address | length > 0
+  block:
+    - name: Let sshd start before the address is up
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_nonlocal_bind
+        value: "1"
+        sysctl_file: /etc/sysctl.d/90-sshd.conf
+
+    - name: Set listen address
+      ansible.builtin.copy:
+        content: "ListenAddress {{ ssh_listen_address }}\n"
+        dest: /etc/ssh/sshd_config.d/10-listen.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload sshd
+
 - name: Authorized keys
   ansible.posix.authorized_key:
     user: "{{ user_name }}"

@@ -31,5 +31,10 @@ network_config:
   dns4: "1.1.1.1"
   dns4_search: ""
 
+ssh_unlock_enabled: true
+ssh_unlock_dhcp: true
+
 wireguard_enabled: true
 wireguard_address: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='wireguard_address') | join }}"
+
+ssh_listen_address: "{{ wireguard_address | split('/') | first }}"
