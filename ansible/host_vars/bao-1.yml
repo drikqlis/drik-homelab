@@ -35,6 +35,7 @@ ssh_unlock_enabled: true
 ssh_unlock_dhcp: true
 
 wireguard_enabled: true
+wireguard_preshared_key: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='wireguard_preshared_key') | join }}"
 wireguard_address: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='wireguard_address') | join }}"
 
 ssh_listen_address: "{{ wireguard_address | split('/') | first }}"

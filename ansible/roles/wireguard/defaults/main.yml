@@ -2,3 +2,4 @@
 
 wireguard_interface: wg0
 wireguard_keepalive: 25
+wireguard_preshared_key: ""

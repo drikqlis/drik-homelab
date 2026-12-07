@@ -27,6 +27,7 @@
     owner: root
     group: root
     mode: "0600"
+  diff: false
   notify: "wireguard : Restart wg-quick"
 
 - name: Make sure wg-quick drop-in dir is present

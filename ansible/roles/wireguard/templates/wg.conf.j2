@@ -4,6 +4,9 @@ PostUp = wg set %i private-key /etc/wireguard/%i.key
 
 [Peer]
 PublicKey = {{ wireguard_peer_public_key }}
+{% if wireguard_preshared_key %}
+PresharedKey = {{ wireguard_preshared_key }}
+{% endif %}
 Endpoint = {{ wireguard_endpoint }}
 AllowedIPs = {{ wireguard_allowed_ips }}
 PersistentKeepalive = {{ wireguard_keepalive }}
