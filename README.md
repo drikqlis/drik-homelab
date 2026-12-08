@@ -67,7 +67,7 @@ I manage my Kubernetes cluster using Flux and Helm. For deployments that do not 
 - [1Password Connect Kubernetes Operator](https://developer.1password.com/docs/k8s/k8s-operator) - integrates Kubernetes Secrets with 1Password Connect server.
 
 ### Flux
-Flux is installed into `kubernetes/main/bootstrap` directory. There I have created dirs for helm repositories, namespaces and kustomizations for specific apps that point to files located in `kubernetes/main/apps/$appname` which contains helm release, configmap with values and OnePasswordItem kind which creates a secret with values that are secret. I have also created image automation to auto update image tag of specific helm releases when new version is built and published.
+Flux is installed into `kubernetes/main/bootstrap` directory. There I have created dirs for helm repositories, namespaces and kustomizations for specific apps that point to files located in `kubernetes/main/apps/$appname` which contains helm release, configmap with values and ExternalSecret which creates a Secret from OpenBao. I have also created image automation to auto update image tag of specific helm releases when new version is built and published.
 
 ### Deployments
 - [Authentik](https://goauthentik.io/) - used for SSO and identity management for all my services.

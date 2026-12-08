@@ -23,6 +23,3 @@ spec:
   - kind: ConfigMap
     name: wish-journal-values
     valuesKey: values.yaml
-  - kind: Secret
-    name: wish-journal-secret-values
-    valuesKey: notesPlain

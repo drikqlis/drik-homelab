@@ -20,6 +20,3 @@ spec:
   - kind: ConfigMap
     name: ocis-values
     valuesKey: values.yaml
-  - kind: Secret
-    name: ocis-secret-values
-    valuesKey: notesPlain

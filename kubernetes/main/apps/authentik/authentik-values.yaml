@@ -9,6 +9,32 @@ data:
     global:
       security:
         allowInsecureImages: true
+      env:
+        - name: AUTHENTIK_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: authentik-secrets
+              key: secret_key
+        - name: AUTHENTIK_POSTGRESQL__PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: authentik-secrets
+              key: db_password
+        - name: AUTHENTIK_REDIS__PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: authentik-secrets
+              key: redis_password
+        - name: AUTHENTIK_EMAIL__USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: authentik-secrets
+              key: smtp_username
+        - name: AUTHENTIK_EMAIL__PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: authentik-secrets
+              key: smtp_password
       volumeMounts:
         - name: authentik-cert-vol
           mountPath: /certs/auth.drik.it/
@@ -52,12 +78,22 @@ data:
       error_reporting:
           enabled: false
       disable_startup_analytics: true
+      email:
+        host: mail.drik.it
+        port: 465
+        use_tls: true
+        from: noreply@drik.it
 
     postgresql:
       enabled: true
       image:
         repository: bitnamilegacy/postgresql
         tag: 15.4.0-debian-11-r45
+      auth:
+        existingSecret: authentik-secrets
+        secretKeys:
+          adminPasswordKey: db_password_admin
+          userPasswordKey: db_password
       clusterDomain: cluster.drik.it
       primary:
         resources:
@@ -83,6 +119,8 @@ data:
       enabled: true
       auth:
         enabled: true
+        existingSecret: authentik-secrets
+        existingSecretPasswordKey: redis_password
       clusterDomain: cluster.drik.it
       master:
         resources:

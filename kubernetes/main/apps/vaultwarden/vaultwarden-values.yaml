@@ -19,7 +19,21 @@ data:
     database:
       type: "postgresql"
       host: "vaultwarden-postgresql"
+      existingSecret: vaultwarden-secrets
+      existingSecretKey: database_url
+    smtp:
+      host: mail.drik.it
+      security: force_tls
+      port: 465
+      from: noreply@drik.it
+      fromName: "Vault | Drik.IT"
+      existingSecret: vaultwarden-secrets
+      username:
+        existingSecretKey: smtp_username
+      password:
+        existingSecretKey: smtp_password
     pushNotifications:
+      existingSecret: vaultwarden-secrets
       relayUri: "https://api.bitwarden.eu"
       identityUri: "https://identity.bitwarden.eu"
     domain: "https://vault.drik.it"
@@ -29,6 +43,15 @@ data:
     invitationOrgName: "Vault | Drik.IT"
     adminToken:
       value: ""
+    global:
+      postgresql:
+        auth:
+          username: vaultwarden
+          database: vaultwardendb
+          existingSecret: vaultwarden-secrets
+          secretKeys:
+            adminPasswordKey: db_password_admin
+            userPasswordKey: db_password
     postgresql:
       clusterDomain: cluster.drik.it
       primary:

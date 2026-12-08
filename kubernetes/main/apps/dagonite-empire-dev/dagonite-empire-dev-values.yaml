@@ -7,12 +7,29 @@ metadata:
 data:
   values.yaml: |-
     replicaCount: 1
+    existingSecret: dagonite-empire-dev-secrets
+    email:
+      host: mail.drik.it
+      port: "465"
+      from: noreply@drik.it
+      name: "Dagonite Empire | Drik.IT"
+      enable_ssl: "True"
     resources:
       requests:
         cpu: 250m
         memory: 512Mi
       limits:
         memory: 512Mi
+
+    global:
+      postgresql:
+        auth:
+          username: dagonite
+          database: dagonitedb
+          existingSecret: dagonite-empire-dev-db-secrets
+          secretKeys:
+            adminPasswordKey: db_password_admin
+            userPasswordKey: db_password
 
     postgresql:
       image:
@@ -50,12 +67,6 @@ data:
       upload:
         enabled: true
         size: 10Gi
-      scribeResources:
-        enabled: true
-        size: 256Mi
-        accessMode: ReadWriteMany
-        mountPath: /app/Resources
-        storageClass: nfs-hdd
 
     enableTestAccounts: true
     aspnetcoreEnvironment: Development

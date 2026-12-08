@@ -20,6 +20,3 @@ spec:
   - kind: ConfigMap
     name: authentik-values
     valuesKey: values.yaml
-  - kind: Secret
-    name: authentik-secret-values
-    valuesKey: notesPlain
