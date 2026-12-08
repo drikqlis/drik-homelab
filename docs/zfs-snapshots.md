@@ -8,6 +8,7 @@
 - The syncoid unit fails when syncoid fails (`systemctl status syncoid`, `journalctl -u syncoid`).
 
 ## Space
+- Volumes outlive their PVC (`reclaimPolicy: Retain`, all storage classes): the PV stays as Released. To delete the data too: `kubectl patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'`.
 - StorageClass `quotatype: refquota`: a PVC's size limits its live data only; snapshots don't count against it.
   - Volumes created before the change got `refquota=<size> quota=none` set by hand. zfs-localpv sets `quota` again when a PVC is **resized**: after a resize run `zfs set refquota=<new size> quota=none nvme1/kube-nvme/<pv>`.
 - Where the space goes: `zfs list -o name,used,usedbysnapshots,referenced -r nvme1/kube-nvme`.

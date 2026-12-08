@@ -2,6 +2,9 @@
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
+  annotations:
+    # parameters are immutable, let Flux recreate it
+    kustomize.toolkit.fluxcd.io/force: enabled
   name: nfs-hdd
 mountOptions:
   - vers=4
@@ -9,7 +12,7 @@ parameters:
   server: nas-1.drik.it
   share: /kube-hdd
 provisioner: nfs.csi.k8s.io
-reclaimPolicy: Delete
+reclaimPolicy: Retain
 volumeBindingMode: Immediate
 
 ---

@@ -13,5 +13,5 @@ parameters:
   poolname: nvme1/kube-nvme
   quotatype: refquota
 provisioner: zfs.csi.openebs.io
-reclaimPolicy: Delete
+reclaimPolicy: Retain
 volumeBindingMode: Immediate
