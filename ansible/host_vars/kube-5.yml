@@ -26,6 +26,7 @@ zfs_zpools:
     devices:
       - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/kube-5').secret.zfs_devices_nvme_1 }}"
 
+sanoid_root_datasets_snapshot_template: kube-root
 sanoid_syncoid_enabled: true
 sanoid_syncoid_source: true
 sanoid_syncoid_run_hour: "23:30"

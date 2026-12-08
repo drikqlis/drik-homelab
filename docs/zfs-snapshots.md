@@ -8,6 +8,7 @@
 - The syncoid unit fails when syncoid fails (`systemctl status syncoid`, `journalctl -u syncoid`).
 
 ## Space
+- The system disks of kube-4 and kube-5 (`arch`) hold the container images, so every updated image stays on disk until its last snapshot is gone. Template `kube-root` keeps only 6 hourly, 3 daily. Below 15 % free the kubelet deletes unused images, then evicts pods.
 - Volumes outlive their PVC (`reclaimPolicy: Retain`, all storage classes): the PV stays as Released. To delete the data too: `kubectl patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'`.
 - StorageClass `quotatype: refquota`: a PVC's size limits its live data only; snapshots don't count against it.
   - Volumes created before the change got `refquota=<size> quota=none` set by hand. zfs-localpv sets `quota` again when a PVC is **resized**: after a resize run `zfs set refquota=<new size> quota=none nvme1/kube-nvme/<pv>`.
