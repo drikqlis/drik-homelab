@@ -53,18 +53,3 @@ spec:
       encoding: UTF8
       localeCollate: en_US.UTF-8
       localeCType: en_US.UTF-8
-      import:
-        type: microservice
-        databases:
-          - authentik
-        source:
-          externalCluster: old
-  externalClusters:
-    - name: old
-      connectionParameters:
-        host: authentik-postgresql
-        user: postgres
-        dbname: authentik
-      password:
-        name: authentik-secrets
-        key: db_password_admin
