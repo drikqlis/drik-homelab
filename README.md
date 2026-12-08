@@ -63,6 +63,7 @@ I manage my Kubernetes cluster using Flux and Helm. For deployments that do not 
 - [Cilium](https://cilium.io) - solution for providing, securing, and observing network connectivity between workloads.
 - [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs) - NFS CSI driver for Kubernetes supporting dynamic provisioning of Persistent Volumes.
 - [OpenEBS ZFS CSI Driver](https://github.com/openebs/zfs-localpv) - CSI driver for provisioning Local PVs backed by ZFS and more.
+- [External Secrets Operator](https://external-secrets.io) - creates Kubernetes Secrets from [OpenBao](docs/openbao.md#kubernetes).
 - [1Password Connect Kubernetes Operator](https://developer.1password.com/docs/k8s/k8s-operator) - integrates Kubernetes Secrets with 1Password Connect server.
 
 ### Flux
