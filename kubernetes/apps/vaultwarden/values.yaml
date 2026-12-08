@@ -8,9 +8,9 @@ data:
   name: "vaultwarden-data"
   size: "50Gi"
   path: "/data"
+  keepPvc: true
 database:
   type: "postgresql"
-  host: "vaultwarden-db-rw"
   existingSecret: vaultwarden-secrets
   existingSecretKey: database_url
 smtp:
@@ -33,7 +33,3 @@ sendsAllowed: "true"
 signupsAllowed: false
 invitationsAllowed: true
 invitationOrgName: "Vault | Drik.IT"
-adminToken:
-  value: ""
-postgresql:
-  enabled: false
