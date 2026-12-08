@@ -7,49 +7,49 @@ controller:
       limits:
         memory: 128Mi
       requests:
-        cpu: 50m
+        cpu: 10m
         memory: 128Mi
     csiResizer:
       limits:
         memory: 128Mi
       requests:
-        cpu: 50m
+        cpu: 10m
         memory: 128Mi
     csiSnapshotter:
       limits:
         memory: 128Mi
       requests:
-        cpu: 50m
+        cpu: 10m
         memory: 128Mi
     livenessProbe:
       limits:
         memory: 64Mi
       requests:
-        cpu: 50m
+        cpu: 10m
         memory: 64Mi
     nfs:
       limits:
-        memory: 256Mi
+        memory: 128Mi
       requests:
-        cpu: 100m
-        memory: 256Mi
+        cpu: 10m
+        memory: 128Mi
 node:
   resources:
     livenessProbe:
       limits:
-        memory: 128Mi
+        memory: 64Mi
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 64Mi
     nodeDriverRegistrar:
       limits:
-        memory: 128Mi
+        memory: 64Mi
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 64Mi
     nfs:
       limits:
-        memory: 256Mi
+        memory: 128Mi
       requests:
-        cpu: 100m
-        memory: 256Mi
+        cpu: 10m
+        memory: 128Mi
