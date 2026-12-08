@@ -5,6 +5,7 @@ requires-python = ">=3.15"
 dependencies = [
     "ansible-core==2.22.1",
     "ansible-lint==26.11.1",
+    "hvac==2.4.0",
     "libvirt-python",
     "lxml",
     "passlib",

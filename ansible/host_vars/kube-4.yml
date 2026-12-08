@@ -24,7 +24,7 @@ zfs_zpools:
       - name: kube-nvme
         snapshot_template: kube
     devices:
-      - "{{ lookup('community.general.bitwarden', 'host_vars_kube-4', field='zfs_devices_nvme_1') | first }}"
+      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/kube-4').secret.zfs_devices_nvme_1 }}"
 
 sanoid_syncoid_enabled: true
 sanoid_syncoid_source: true

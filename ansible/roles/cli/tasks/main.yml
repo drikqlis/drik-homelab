@@ -7,8 +7,9 @@
       - kubelogin
     state: present
 
-- name: Ensure bitwarden-cli is installed
+- name: Ensure bitwarden-cli and openbao are installed
   community.general.pacman:
     name:
       - bitwarden-cli
+      - openbao
     state: present

@@ -1,9 +1,9 @@
 ---
 
-ansible_host: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='ansible_host') | join }}"
+ansible_host: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bao-1').secret.ansible_host }}"
 
 installation_drive:
-  name: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='installation_drive.name') | join }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bao-1').secret['installation_drive.name'] }}"
   mbr_partition_suffix: -part1
   efi_partition_suffix: -part2
   efi_partition_label: efi
@@ -26,7 +26,7 @@ installation_no_hostname_check: true
 network_interface: enp1s0
 network_config:
   connection_name: "Wired connection 1"
-  ipv4: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='network_config.ipv4') | join }}"
+  ipv4: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bao-1').secret['network_config.ipv4'] }}"
   gw4: "172.31.1.1"
   dns4: "1.1.1.1"
   dns4_search: ""
@@ -35,7 +35,7 @@ ssh_unlock_enabled: true
 ssh_unlock_dhcp: true
 
 wireguard_enabled: true
-wireguard_preshared_key: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='wireguard_preshared_key') | join }}"
-wireguard_address: "{{ lookup('community.general.bitwarden', 'host_vars_bao-1', field='wireguard_address') | join }}"
+wireguard_preshared_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bao-1').secret.wireguard_preshared_key }}"
+wireguard_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bao-1').secret.wireguard_address }}"
 
 ssh_listen_address: "{{ wireguard_address | split('/') | first }}"

@@ -1,3 +1,0 @@
----
-
-localdomain: "{{ lookup('community.general.bitwarden', 'group_vars_server', field='localdomain') | join }}"

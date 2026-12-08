@@ -1,0 +1,30 @@
+---
+
+kubernetes_enabled: true
+kubernetes_version: 1.36.7-1
+kubernetes_own_build: true
+kubernetes_containerd_version: 2.4.3-1
+kubernetes_runc_version: 1.6.0-1
+ufw_enabled: false
+pacman_ignore_packages:
+  - kubelet
+  - kubeadm
+  - kubectl
+  - containerd
+  - runc
+
+kubernetes_pod_network: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_pod_network }}"
+kubernetes_control_plane_endpoint: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_control_plane_endpoint }}" # noqa yaml[line-length]
+kubernetes_kube_vip_control_plane_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_control_plane_address }}" # noqa yaml[line-length]
+kubernetes_dns_domain: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_dns_domain }}"
+kubernetes_kube_vip_global_range: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_global_range }}"
+kubernetes_kube_vip_local_as: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_local_as }}"
+kubernetes_kube_vip_router_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_router_id }}"
+kubernetes_kube_vip_peer_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_address }}"
+kubernetes_kube_vip_peer_as: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_as }}"
+
+onepassword_connect_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_token }}"
+onepassword_connect_credentials: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_credentials }}"
+
+kubernetes_oidc_issuer_url: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_issuer_url }}"
+kubernetes_oidc_client_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_client_id }}"

@@ -5,7 +5,7 @@ openbao_main_node: bm-1
 openbao_seal_key_id: "2"
 openbao_address: "{{ network_config.ipv4 | split('/') | first }}"
 openbao_peer_ips: "{{ groups['openbao'] | difference([inventory_hostname]) | map('extract', hostvars, 'openbao_address') | list }}"
-openbao_client_ips: "{{ lookup('community.general.bitwarden', 'group_vars_openbao', field='openbao_client_ips') | join }}"
+openbao_client_ips: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/openbao').secret.openbao_client_ips }}"
 
 ufw_rules:
   - port: "8200"

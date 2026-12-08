@@ -34,7 +34,7 @@
 5. Remove `iso`, `tofu apply` (the provider detaches it and resets the server; attaching resets too); unlock the root pool on the Hetzner console.
 
 ## WireGuard to home
-Role `wireguard` (`wireguard_enabled`, bao-1 + mail-1): the server connects out to OPNsense (interface HET), so Hetzner needs no inbound rule. The private key is generated on the host and stays there; the role prints the public key for the OPNsense peer. `wireguard-reresolve.timer` follows home IP changes. `wireguard_preshared_key` (Bitwarden; the same key on the OPNsense peer) makes the tunnel post-quantum safe: set it on both ends in one go, a mismatch cuts the tunnel and with it SSH. OPNsense blocks everything from the tunnel into the home network.
+Role `wireguard` (`wireguard_enabled`, bao-1 + mail-1): the server connects out to OPNsense (interface HET), so Hetzner needs no inbound rule. The private key is generated on the host and stays there; the role prints the public key for the OPNsense peer. `wireguard-reresolve.timer` follows home IP changes. `wireguard_preshared_key` (OpenBao; the same key on the OPNsense peer) makes the tunnel post-quantum safe: set it on both ends in one go, a mismatch cuts the tunnel and with it SSH. OPNsense blocks everything from the tunnel into the home network.
 
 SSH: `ssh_listen_address` (role `ssh`) binds sshd to the tunnel address (`ip_nonlocal_bind`, so it also starts without the tunnel); `ansible_host` is the tunnel IP. Tunnel down: log in on the Hetzner console. New server: first `configure.yml` run over the public IP with `-e ansible_host=<public IP> -e ssh_listen_address=`, add the OPNsense peer, then run again normally.
 

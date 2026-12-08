@@ -1,0 +1,3 @@
+---
+
+localdomain: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/server').secret.localdomain }}"

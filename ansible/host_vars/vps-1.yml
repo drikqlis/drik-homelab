@@ -1,7 +1,7 @@
 ---
 
 installation_drive:
-  name: "{{ lookup('community.general.bitwarden', 'host_vars_vps-1', field='installation_drive.name') | join }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/vps-1').secret['installation_drive.name'] }}"
   mbr_partition_suffix: -part1
   efi_partition_suffix: -part2
   efi_partition_label: efi
