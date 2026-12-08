@@ -28,8 +28,8 @@ resource "authentik_provider_oauth2" "argocd" {
   property_mappings  = data.authentik_property_mapping_provider_scope.default.ids
   allowed_redirect_uris = [
     for url in [
-      "https://argocd.drik.it/auth/callback",
-      "https://argocd.drik.it/pkce/verify",
+      "https://argo.drik.it/auth/callback",
+      "https://argo.drik.it/pkce/verify",
       "http://localhost:8085/auth/callback",
     ] : { matching_mode = "strict", url = url }
   ]

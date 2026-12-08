@@ -10,7 +10,7 @@ spec:
       namespace: envoy-gateway
       sectionName: https
   hostnames:
-    - argocd.drik.it
+    - argo.drik.it
   rules:
     - backendRefs:
         - name: argocd-server

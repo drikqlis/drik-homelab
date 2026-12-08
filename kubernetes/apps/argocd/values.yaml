@@ -1,5 +1,5 @@
 global:
-  domain: argocd.drik.it
+  domain: argo.drik.it
 
 configs:
   cm:
