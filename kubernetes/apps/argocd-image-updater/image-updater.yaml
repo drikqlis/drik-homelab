@@ -1,0 +1,64 @@
+---
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:argocd/argocd-image-updater-secrets
+    gitConfig:
+      repository: git@github.com:drikqlis/drik-homelab.git
+      branch: main
+  applicationRefs:
+    - namePattern: jagodanki
+      writeBackConfig:
+        gitConfig:
+          writeBackTarget: helmvalues:/kubernetes/apps/jagodanki/values.yaml
+      images:
+        - alias: app
+          imageName: ghcr.io/drikqlis/jagodanki
+          commonUpdateSettings:
+            updateStrategy: alphabetical
+            allowTags: regexp:^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-main$
+          manifestTargets:
+            helm:
+              tag: image.tag
+    - namePattern: wish-journal
+      writeBackConfig:
+        gitConfig:
+          writeBackTarget: helmvalues:/kubernetes/apps/wish-journal/values.yaml
+      images:
+        - alias: app
+          imageName: ghcr.io/drikqlis/wish-journal
+          commonUpdateSettings:
+            updateStrategy: alphabetical
+            allowTags: regexp:^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-main$
+          manifestTargets:
+            helm:
+              tag: image.tag
+    - namePattern: dagonite-empire
+      writeBackConfig:
+        gitConfig:
+          writeBackTarget: helmvalues:/kubernetes/apps/dagonite-empire/values.yaml
+      images:
+        - alias: app
+          imageName: ghcr.io/krystiankempski/dagoniteempire
+          commonUpdateSettings:
+            updateStrategy: semver
+          manifestTargets:
+            helm:
+              tag: image.tag
+    - namePattern: dagonite-empire-dev
+      writeBackConfig:
+        gitConfig:
+          writeBackTarget: helmvalues:/kubernetes/apps/dagonite-empire-dev/values.yaml
+      images:
+        - alias: app
+          imageName: ghcr.io/krystiankempski/dagoniteempire
+          commonUpdateSettings:
+            updateStrategy: alphabetical
+            allowTags: regexp:^dev\.
+          manifestTargets:
+            helm:
+              tag: image.tag
