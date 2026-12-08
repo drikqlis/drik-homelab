@@ -62,6 +62,7 @@ I manage my Kubernetes cluster using Argo CD and Helm. For deployments that do n
 - [Cilium](https://cilium.io) - solution for providing, securing, and observing network connectivity between workloads.
 - [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs) - NFS CSI driver for Kubernetes supporting dynamic provisioning of Persistent Volumes.
 - [OpenEBS ZFS CSI Driver](https://github.com/openebs/zfs-localpv) - CSI driver for provisioning Local PVs backed by ZFS and more.
+- [CloudNativePG](https://cloudnative-pg.io) - runs the PostgreSQL databases.
 - [External Secrets Operator](https://external-secrets.io) - creates Kubernetes Secrets from [OpenBao](docs/openbao.md#kubernetes).
 
 ### Argo CD
