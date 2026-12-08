@@ -1,0 +1,70 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: authentik-db
+  namespace: authentik
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: authentik
+        password: "{{ .db_password }}"
+  data:
+    - secretKey: db_password
+      remoteRef:
+        key: k8s/authentik
+        property: db_password
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: authentik-db
+  namespace: authentik
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie
+  storage:
+    size: 8Gi
+    storageClass: localpv-nvme
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
+  affinity:
+    podAntiAffinityType: required
+  bootstrap:
+    initdb:
+      database: authentik
+      owner: authentik
+      secret:
+        name: authentik-db
+      encoding: UTF8
+      localeCollate: en_US.UTF-8
+      localeCType: en_US.UTF-8
+      import:
+        type: microservice
+        databases:
+          - authentik
+        source:
+          externalCluster: old
+  externalClusters:
+    - name: old
+      connectionParameters:
+        host: authentik-postgresql
+        user: postgres
+        dbname: authentik
+      password:
+        name: authentik-secrets
+        key: db_password_admin
