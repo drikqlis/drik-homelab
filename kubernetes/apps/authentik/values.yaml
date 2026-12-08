@@ -68,7 +68,7 @@ authentik:
   email:
     host: mail.drik.it
     port: 465
-    use_tls: true
+    use_ssl: true
     from: noreply@drik.it
   postgresql:
     host: authentik-db-rw
