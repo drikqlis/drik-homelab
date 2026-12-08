@@ -1,4 +1,4 @@
 namespace: dagonite-empire-dev
 repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
 chart: dagonite-empire
-version: 0.6.0
+version: 0.7.0
