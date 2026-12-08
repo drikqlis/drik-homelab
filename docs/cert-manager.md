@@ -1,6 +1,6 @@
 # cert-manager
 
-HelmRelease `cert-manager/cert-manager` (`kubernetes/main/apps/cert-manager/`), CRDs from the chart (`crds.enabled`). ClusterIssuers `letsencrypt-prod`/`letsencrypt-staging`: ACME DNS01 via Cloudflare (API token from 1Password, `cert-manager-api-token.yaml`), lookups over DoH (1.1.1.1, 8.8.8.8). Certificates: the wildcard `drik-it-wildcard` for the Gateways (docs/gateway.md) plus explicit Certificate resources where an app needs its own (authentik). No Ingress/ingress-shim since 2026-12-06.
+HelmRelease `cert-manager/cert-manager` (`kubernetes/main/apps/cert-manager/`), CRDs from the chart (`crds.enabled`). ClusterIssuers `letsencrypt-prod`/`letsencrypt-staging`: ACME DNS01 via Cloudflare (API token from OpenBao, Secret `cert-manager-secrets`), lookups over DoH (1.1.1.1, 8.8.8.8). Certificates: the wildcard `drik-it-wildcard` for the Gateways (docs/gateway.md) plus explicit Certificate resources where an app needs its own (authentik). No Ingress/ingress-shim since 2026-12-06.
 
 ## Gotchas
 - `--enable-certificate-owner-ref=true`: deleting a Certificate deletes its Secret too. A Certificate owned by another object (ingress-shim: the Ingress) goes with that owner.
