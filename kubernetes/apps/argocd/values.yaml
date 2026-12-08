@@ -4,6 +4,8 @@ global:
 configs:
   cm:
     admin.enabled: false
+    timeout.reconciliation: 60s
+    timeout.reconciliation.jitter: 10s
     oidc.config: |
       name: authentik
       issuer: https://auth.drik.it/application/o/argocd/

@@ -1,0 +1,8 @@
+config:
+  interval: 1m
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 256Mi

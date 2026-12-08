@@ -1,0 +1,4 @@
+namespace: argocd
+repoURL: https://argoproj.github.io/argo-helm
+chart: argocd-image-updater
+version: 1.5.1
