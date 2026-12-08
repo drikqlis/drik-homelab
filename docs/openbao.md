@@ -50,24 +50,24 @@ OpenBao down: every run needs the user name and sudo password from it. Put `user
 `hetzner` and `authentik` use the same login. `kv/opentofu/<folder>/provider`: API tokens, read while OpenTofu runs, never saved in the state. `kv/opentofu/<folder>/variables`: private values (end up in the state).
 
 ## Kubernetes
-External Secrets Operator (`apps/external-secrets`) copies values from `kv/k8s/<namespace>/<app>` into Kubernetes Secrets. `ClusterSecretStore` `openbao` (`apps/external-secrets-store`) holds the address, the CA and the login: the operator's own service account token, accepted by `auth/kubernetes`, read-only and only below `kv/k8s/`.
+External Secrets Operator (`apps/external-secrets`) copies values from `kv/k8s/<app>` (named like the folder in `apps/`) into Kubernetes Secrets. `ClusterSecretStore` `openbao` (`apps/external-secrets-store`) holds the address, the CA and the login: the operator's own service account token, accepted by `auth/kubernetes`, read-only and only below `kv/k8s/`.
 
 A Secret with all fields of one path:
 ```yaml
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: <app>
-  namespace: <namespace>
+  name: <app>-secrets
+  namespace: <app>
 spec:
   secretStoreRef:
     kind: ClusterSecretStore
     name: openbao
-  refreshInterval: 1h
   dataFrom:
     - extract:
-        key: k8s/<namespace>/<app>
+        key: k8s/<app>
 ```
+- A changed value reaches the Secret within an hour. Most apps read it only when they start: restart them (`signal-cli` re-reads its `tokens` by itself).
 - Check: `kubectl get clustersecretstore,externalsecret -A`.
 - Every ExternalSecret can read all of `kv/k8s/`, so only cluster admins may create them (`rbac.aggregateTo*` off).
 - No validation webhook: a mistake shows up in the ExternalSecret's status, not when it is applied.
