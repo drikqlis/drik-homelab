@@ -1,0 +1,4 @@
+namespace: radarr
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: radarr
+version: 0.1.6

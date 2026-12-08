@@ -1,0 +1,22 @@
+replicaCount: 1
+resources:
+  requests:
+    cpu: 2
+    memory: 4Gi
+  limits:
+    memory: 4Gi
+
+persistence:
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 50Gi
+  cache:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 40Gi
+  media:
+    enabled: true
+    storageClass: nfs-media
+    accessMode: ReadWriteMany
+    size: 41Ti

@@ -1,0 +1,4 @@
+namespace: zfs-localpv
+repoURL: https://openebs.github.io/zfs-localpv
+chart: zfs-localpv
+version: 2.7.1

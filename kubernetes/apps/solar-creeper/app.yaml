@@ -1,0 +1,4 @@
+namespace: solar-creeper
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: solar-creeper
+version: 0.1.0

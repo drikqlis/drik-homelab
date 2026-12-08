@@ -1,0 +1,24 @@
+image:
+  repository: ghcr.io/drikqlis/wish-journal
+  tag: "2026-10-23T01-57-01-main"
+replicaCount: 1
+flask:
+  existingSecret: wish-journal-secrets
+  existingSecretKey: secret_key
+resources:
+  requests:
+    cpu: 100m
+    memory: 1Gi
+  limits:
+    memory: 1Gi
+
+persistence:
+  data:
+    enabled: true
+    size: 2Gi
+    accessMode: ReadWriteOnce
+  content:
+    enabled: true
+    size: 30Gi
+    storageClass: nfs-hdd
+    accessMode: ReadWriteMany

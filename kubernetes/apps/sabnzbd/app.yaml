@@ -1,0 +1,4 @@
+namespace: sabnzbd
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: sabnzbd
+version: 0.1.2

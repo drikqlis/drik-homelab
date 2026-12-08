@@ -1,0 +1,4 @@
+namespace: jellyseerr
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: jellyseerr
+version: 0.1.2

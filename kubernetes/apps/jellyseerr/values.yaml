@@ -1,0 +1,13 @@
+replicaCount: 1
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    memory: 1Gi
+
+persistence:
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 30Gi

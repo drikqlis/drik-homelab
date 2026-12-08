@@ -1,0 +1,16 @@
+crds:
+  annotations:
+    helm.sh/resource-policy: keep
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+  limits:
+    memory: 256Mi
+webhook:
+  create: false
+certController:
+  create: false
+rbac:
+  aggregateToEdit: false
+  aggregateToAdmin: false

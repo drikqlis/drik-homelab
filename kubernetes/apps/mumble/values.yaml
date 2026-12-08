@@ -1,0 +1,26 @@
+mumble:
+  server_name: "Mumble | Drik.IT"
+  welcome_text: "Welcome to Mumble | Drik.IT!"
+  max_users: "100"
+  existingSecret: mumble-secrets
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 256Mi
+
+service:
+  type: LoadBalancer
+
+tls:
+  enabled: true
+  commonName: mumble.drik.it
+  dnsNames:
+    - 'mumble.drik.it'
+
+persistence:
+  data:
+    enabled: true
+    size: 10Gi

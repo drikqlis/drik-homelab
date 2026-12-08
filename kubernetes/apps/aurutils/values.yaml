@@ -1,0 +1,18 @@
+image:
+  repository: ghcr.io/drikqlis/aurutils-docker
+  tag: "latest"
+replicaCount: 1
+
+persistence:
+  repo:
+    enabled: true
+    storageClass: nfs-hdd
+    accessMode: ReadWriteMany
+    size: 100Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 2Gi
+  limits:
+    memory: 2Gi

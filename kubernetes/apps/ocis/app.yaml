@@ -1,0 +1,4 @@
+namespace: ocis
+repoURL: https://github.com/owncloud/ocis-charts
+chartPath: charts/ocis
+version: 161472690d7577b6b4342dbf2b87fa04e3dd6181 # 0.7.0

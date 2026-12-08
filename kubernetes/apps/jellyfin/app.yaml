@@ -1,0 +1,4 @@
+namespace: jellyfin
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: jellyfin
+version: 0.1.21

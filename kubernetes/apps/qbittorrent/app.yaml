@@ -1,0 +1,4 @@
+namespace: qbittorrent
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: qbittorrent
+version: 0.1.13
