@@ -6,6 +6,11 @@ resource "authentik_user" "user" {
   name = each.value.name
 }
 
+import {
+  to = authentik_user.user["user15"]
+  id = "22"
+}
+
 resource "authentik_group" "authentik_admins" {
   name = "authentik-admins"
   is_superuser = true
@@ -31,7 +36,9 @@ resource "authentik_group" "immich_users" {
           authentik_user.user["user3"].id,
           authentik_user.user["user5"].id,
           authentik_user.user["user7"].id,
-          authentik_user.user["user8"].id]
+          authentik_user.user["user8"].id,
+          authentik_user.user["user9"].id,
+          authentik_user.user["user14"].id]
 }
 
 resource "authentik_group" "kube_apiserver_admins" {
