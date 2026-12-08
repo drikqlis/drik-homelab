@@ -1,6 +1,4 @@
 global:
-  image:
-    tag: "2024.12.5"
   security:
     allowInsecureImages: true
   env:
