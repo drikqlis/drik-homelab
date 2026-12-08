@@ -63,6 +63,8 @@ authentik:
   error_reporting:
       enabled: false
   disable_startup_analytics: true
+  web:
+    base_url: https://auth.drik.it
   email:
     host: mail.drik.it
     port: 465
