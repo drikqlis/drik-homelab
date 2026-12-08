@@ -1,6 +1,6 @@
 # Hetzner Cloud
 
-`opentofu/hetzner`: servers, primary IP, firewalls, rDNS. Token: `TF_VAR_hcloud_token` (not in tfvars).
+`opentofu/hetzner`: servers, primary IP, firewalls, rDNS. Token and private values: OpenBao ([openbao.md](openbao.md)).
 
 | Server | Type | Role |
 |---|---|---|

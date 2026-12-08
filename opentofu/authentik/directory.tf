@@ -1,5 +1,5 @@
 resource "authentik_user" "user" {
-  for_each = var.authentik_users
+  for_each = local.variables.users
 
   username = each.value.username
   email = each.value.email
