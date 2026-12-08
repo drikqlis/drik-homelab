@@ -3,15 +3,13 @@
 # secrets: docs/openbao.md
 ansible_hashi_vault_engine_mount_point: kv
 
-user_name: mateusz
+user_name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.user_name }}"
 user_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.user_password }}"
 mm_user_name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_user_name }}"
 mm_user_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_user_password }}"
 
 crypt_passphrase: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.crypt_passphrase }}"
-ssh_pub_keys:
-  - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.ssh_pub_key_1 }}"
-  - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.ssh_pub_key_2 }}"
+ssh_pub_keys: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.ssh_pub_keys }}"
 pacman_local_mirror_url: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.pacman_local_mirror_url }}"
 
 certbot_cloudflare_api_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.certbot_cloudflare_api_token }}"
@@ -23,3 +21,51 @@ restic_rclone_client_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', '
 restic_rclone_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.restic_rclone_token }}"
 opnsense_backup_api_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.opnsense_backup_api_key }}"
 opnsense_backup_api_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.opnsense_backup_api_secret }}"
+
+# kdewallet
+kdewallet_salt: "files/users/{{ user_name }}/kdewallet.salt"
+kdewallet_kwl: "files/users/{{ user_name }}/kdewallet.kwl"
+
+installation_zfs_datasets:
+  - name: root
+    properties: -o mountpoint=/ -o canmount=noauto
+  - name: home
+    properties: -o mountpoint=/home
+
+installation_kernel_version: linux-lts
+
+gui_enabled: false
+kvm_enabled: false
+docker_enabled: false
+restic_enabled: false
+smart_enabled: false
+zfs_unlock_enabled: false
+zfs_maintenance_enabled: false
+ssh_unlock_enabled: false
+wireguard_enabled: false
+opnsense_backup_enabled: false
+etcd_backup_enabled: false
+openbao_enabled: false
+boot_configure_enabled: false
+pacman_ignore_packages: []
+nfs_enabled: false
+smb_enabled: false
+kubernetes_enabled: false
+cli_enabled: false
+ssh_client_enabled: false
+ufw_enabled: true
+sanoid_enabled: true
+zfs_additional_drives_enabled: false
+pacman_local_mirror_enabled: false
+steam_enabled: "{{ host_type == 'personal' }}"
+rgb_enabled: false
+
+nginx_enabled: false
+mailcow_enabled: false
+certbot_enabled: false
+
+network_interface: eno1
+network_bond_enabled: false
+network_bond_slaves:
+  - eno1
+  - eno2

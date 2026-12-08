@@ -3,7 +3,7 @@
 Cluster built with kubeadm by the Ansible `kubernetes` role: kube-1..3 control plane (stacked etcd, kube-vip), kube-4/5 workers. kube-proxy runs next to Cilium.
 
 ## Package versions
-- `kubernetes_version`, `kubernetes_containerd_version`, `kubernetes_runc_version` in `ansible/group_vars/kube_nodes/defaults.yml` (`<ver>-<pkgrel>`, e.g. `1.36.4-1`). kubeadm/kubelet (+ kubectl on control plane), containerd and runc come from the Arch archive (`https://archive.archlinux.org/packages/<letter>/<pkg>/...`, signed), pacman `IgnorePkg` keeps them there.
+- `kubernetes_version`, `kubernetes_containerd_version`, `kubernetes_runc_version` in `ansible/group_vars/kube_nodes.yml` (`<ver>-<pkgrel>`, e.g. `1.36.4-1`). kubeadm/kubelet (+ kubectl on control plane), containerd and runc come from the Arch archive (`https://archive.archlinux.org/packages/<letter>/<pkg>/...`, signed), pacman `IgnorePkg` keeps them there.
 - Ansible installs that version only where a package is missing (new nodes). An installed version changes only when named in `kubernetes_upgrade_packages`, so a normal run never upgrades kubelet behind a drain:
   ```
   uv run ansible-playbook configure.yml -l <node> -t kubernetes_packages -e '{"kubernetes_upgrade_packages":["kubeadm"]}'

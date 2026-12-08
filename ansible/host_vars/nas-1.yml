@@ -37,17 +37,7 @@ zfs_zpools:
         snapshot_template: backup
         properties:
           compression: zstd-9
-    devices:
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_1 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_2 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_3 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_4 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_5 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_6 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_7 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_8 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_9 }}"
-      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices_10 }}"
+    devices: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.zfs_devices }}"
 
 nfs_enabled: true
 smb_enabled: true
@@ -59,17 +49,7 @@ smb_shares:
     guest_ok: false
     valid_users: "{{ smb_user_name }}"
     force_user: nas
-nfs_server_root_access:
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client1'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client2'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client3'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client4'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client5'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client6'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client7'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client8'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client9'] }}"
-  - client: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret['nfs_server_root_access.client10'] }}"
+nfs_server_root_access: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/nas-1').secret.nfs_server_root_access }}"
 nfs_server_shares:
   - mount_point: /srv/nfs/kube-hdd
     source: /mnt/kube-hdd
