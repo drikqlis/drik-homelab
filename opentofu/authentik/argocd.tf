@@ -32,7 +32,7 @@ resource "authentik_provider_oauth2" "argocd" {
       "https://argo.drik.it/auth/callback",
       "https://argo.drik.it/pkce/verify",
       "http://localhost:8085/auth/callback",
-    ] : { matching_mode = "strict", url = url }
+    ] : { matching_mode = "strict", redirect_uri_type = "authorization", url = url }
   ]
 }
 
