@@ -15,7 +15,7 @@ Cluster built with kubeadm by the Ansible `kubernetes` role: kube-1..3 control p
   ```
   Then the normal upgrade runbook. The nightly `aur sync -u` ignores these packages (not in the AUR).
 - Disaster recovery fallback: the Arch archive keeps the signed packages of the last patch Arch built (1.36.4); an etcd snapshot restores onto a lower patch of the same minor, upgrade afterwards.
-- Version support: Cilium, cert-manager and Flux each list the Kubernetes versions they support; check them before a minor upgrade (docs/cilium.md, docs/cert-manager.md, docs/flux.md).
+- Version support: Cilium, cert-manager and Argo CD each list the Kubernetes versions they support; check them before a minor upgrade (docs/cilium.md, docs/cert-manager.md, docs/argocd.md).
 
 ## Container runtime
 - containerd config `/etc/containerd/config.toml` comes from the role template (`-t containerd`): version 4 (containerd 2.4 format; it migrates older versions in memory and warns at every start), only `SystemdCgroup = true`, everything else containerd defaults. A run writes it but never restarts containerd; it applies at the next containerd restart (drain first).
@@ -35,13 +35,12 @@ Skew rules: one minor at a time; control plane before kubelets; kubelet may be o
 2. kube-1: kubeadm package (Ansible `-t kubernetes_packages`, `["kubeadm"]`), then `kubeadm upgrade plan` and `kubeadm upgrade apply v<ver>`.
 3. kube-2, kube-3, then kube-4, kube-5: kubeadm package, then `kubeadm upgrade node`.
 4. Each node, control plane first, workers last: `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`, Ansible `-t kubernetes_packages` with `["kubelet","kubectl"]`, `systemctl daemon-reload && systemctl restart kubelet`, `kubectl uncordon <node>`. Pods with local PVCs (zfs-localpv on kube-4/5) stay down until their node is back.
-5. Check: `kubectl get nodes` (all on the new version), Flux HR/KS back to baseline, `cilium-dbg status`.
+5. Check: `kubectl get nodes` (all on the new version), all Argo CD apps Synced and Healthy, `cilium-dbg status`.
 
 ## Notes
 - Running 1.36.7 (own packages, 2026-12-06), etcd 3.6.8, containerd 2.4.3, runc 1.6.0. 1.37 when Cilium and cert-manager list it.
 - The Arch archive has only the patches Arch built (1.35 stops at 1.35.4 while upstream has more): pick the newest archive version per minor and pass it to `kubeadm upgrade apply v<ver>`.
 - `kubeadm upgrade node` also rewrites the kubelet config: restart kubelet afterwards even when the kubelet version stays.
 - Drain times: control plane ~30 s, workers up to ~5 min (aurutils re-owns its NFS volume on start). Apps with local PVCs on the drained worker are down ~5-7 min; kube-4 has no spare CPU, so most pods evicted from kube-5 stay Pending until kube-5 is back. Wait for all pods cluster-wide, not just the node's, before the next node.
-- After drains, Kustomizations can stay red on health-check timeouts from the drain: `flux reconcile ks <name>`.
 - Images pinned only by minor (e.g. chart defaults derived from the cluster version) can vanish or not exist: a drain moves pods and forces a fresh pull (oauth2-proxy wait-for-redis, PR #55).
 - NFS volumes (csi-driver-nfs, nas-1): every export is `all_squash` (anonuid 1099, `cloud` 1000), so all files belong to the squashed user and pod uid/gid do not matter. The CSIDriver has no `fsGroupPolicy: File` (`feature.enableFSGroupPolicy: false`): kubelet never chowns NFS volumes. With `File` it re-chowned every file on each pod start and failed on all of them (aurutils repo: 31k files, minutes per start).
