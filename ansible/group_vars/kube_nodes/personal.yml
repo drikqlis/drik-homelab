@@ -1,17 +1,19 @@
 ---
 
-kubernetes_pod_network: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_pod_network') | first }}"
-kubernetes_control_plane_endpoint: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_control_plane_endpoint') | first }}"
-kubernetes_kube_vip_control_plane_address: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_control_plane_address') | first }}" # noqa yaml[line-length]
-kubernetes_dns_domain: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_dns_domain') | first }}"
-kubernetes_kube_vip_global_range: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_global_range') | first }}"
-kubernetes_kube_vip_local_as: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_local_as') | first }}"
-kubernetes_kube_vip_router_id: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_router_id') | first }}"
-kubernetes_kube_vip_peer_address: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_peer_address') | first }}"
-kubernetes_kube_vip_peer_as: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_kube_vip_peer_as') | first }}"
+bao_kube_nodes: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret }}"
 
-onepassword_connect_token: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='onepassword_connect_token') | first }}"
-onepassword_connect_credentials: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='onepassword_connect_credentials') | first }}"
+kubernetes_pod_network: "{{ bao_kube_nodes.kubernetes_pod_network }}"
+kubernetes_control_plane_endpoint: "{{ bao_kube_nodes.kubernetes_control_plane_endpoint }}"
+kubernetes_kube_vip_control_plane_address: "{{ bao_kube_nodes.kubernetes_kube_vip_control_plane_address }}"
+kubernetes_dns_domain: "{{ bao_kube_nodes.kubernetes_dns_domain }}"
+kubernetes_kube_vip_global_range: "{{ bao_kube_nodes.kubernetes_kube_vip_global_range }}"
+kubernetes_kube_vip_local_as: "{{ bao_kube_nodes.kubernetes_kube_vip_local_as }}"
+kubernetes_kube_vip_router_id: "{{ bao_kube_nodes.kubernetes_kube_vip_router_id }}"
+kubernetes_kube_vip_peer_address: "{{ bao_kube_nodes.kubernetes_kube_vip_peer_address }}"
+kubernetes_kube_vip_peer_as: "{{ bao_kube_nodes.kubernetes_kube_vip_peer_as }}"
 
-kubernetes_oidc_issuer_url: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_dashboard_oidc_issuer_url') | first }}" # noqa yaml[line-length]
-kubernetes_oidc_client_id: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='kubernetes_dashboard_oidc_client_id') | first }}"
+onepassword_connect_token: "{{ bao_kube_nodes.onepassword_connect_token }}"
+onepassword_connect_credentials: "{{ bao_kube_nodes.onepassword_connect_credentials }}"
+
+kubernetes_oidc_issuer_url: "{{ bao_kube_nodes.kubernetes_oidc_issuer_url }}"
+kubernetes_oidc_client_id: "{{ bao_kube_nodes.kubernetes_oidc_client_id }}"

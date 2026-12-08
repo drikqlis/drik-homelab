@@ -1,3 +1,5 @@
 ---
 
-localdomain: "{{ lookup('community.general.bitwarden', 'group_vars_server', field='localdomain') | join }}"
+bao_server: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/server').secret }}"
+
+localdomain: "{{ bao_server.localdomain }}"

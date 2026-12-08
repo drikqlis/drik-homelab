@@ -38,16 +38,16 @@ zfs_zpools:
         properties:
           compression: zstd-9
     devices:
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_1') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_2') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_3') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_4') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_5') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_6') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_7') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_8') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_9') | first }}"
-      - "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='zfs_devices_10') | first }}"
+      - "{{ bao_host.zfs_devices_1 }}"
+      - "{{ bao_host.zfs_devices_2 }}"
+      - "{{ bao_host.zfs_devices_3 }}"
+      - "{{ bao_host.zfs_devices_4 }}"
+      - "{{ bao_host.zfs_devices_5 }}"
+      - "{{ bao_host.zfs_devices_6 }}"
+      - "{{ bao_host.zfs_devices_7 }}"
+      - "{{ bao_host.zfs_devices_8 }}"
+      - "{{ bao_host.zfs_devices_9 }}"
+      - "{{ bao_host.zfs_devices_10 }}"
 
 nfs_enabled: true
 smb_enabled: true
@@ -60,16 +60,16 @@ smb_shares:
     valid_users: "{{ smb_user_name }}"
     force_user: nas
 nfs_server_root_access:
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client1') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client2') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client3') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client4') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client5') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client6') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client7') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client8') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client9') | first }}"
-  - client: "{{ lookup('community.general.bitwarden', 'host_vars_nas-1', field='nfs_server_root_access.client10') | first }}"
+  - client: "{{ bao_host['nfs_server_root_access.client1'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client2'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client3'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client4'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client5'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client6'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client7'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client8'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client9'] }}"
+  - client: "{{ bao_host['nfs_server_root_access.client10'] }}"
 nfs_server_shares:
   - mount_point: /srv/nfs/kube-hdd
     source: /mnt/kube-hdd

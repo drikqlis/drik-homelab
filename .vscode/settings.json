@@ -1,5 +1,4 @@
 {
-    "ansibleVault.keyfile": "./ansible/vault_pass",
     "ansible.validation.enabled": true,
     "ansible.validation.lint.enabled": true,
     "ansible.validation.lint.arguments": "-c ansible/.ansible-lint",

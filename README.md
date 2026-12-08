@@ -34,6 +34,8 @@ uv sync
 uv run ansible-galaxy collection install -r requirements.yml --upgrade
 uv run ansible-playbook configure.yml -l <host> -C -D
 ```
+Secrets come from OpenBao: log in first ([docs/openbao.md](docs/openbao.md#ansible)).
+
 Update: bump versions in `pyproject.toml`, `uv lock --upgrade`, `uv sync`, then `uv run ansible-lint` and a dry run.
 
 ### Installation

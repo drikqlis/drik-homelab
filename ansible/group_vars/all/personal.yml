@@ -1,15 +1,27 @@
 ---
 
-crypt_passphrase: "{{ lookup('community.general.bitwarden', 'mk_secrets', field='crypt_passphrase') | join }}"
-ssh_pub_keys: "{{ query('community.general.bitwarden', 'group_vars_all', field='ssh_pub_key_1') | flatten + query('community.general.bitwarden', 'group_vars_all', field='ssh_pub_key_2') | flatten }}"
-pacman_local_mirror_url: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='pacman_local_mirror_url') | join }}"
+# secrets: docs/openbao.md
+ansible_hashi_vault_engine_mount_point: kv
+bao_all: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret }}"
+bao_host: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/' ~ inventory_hostname).secret }}"
 
-certbot_cloudflare_api_token: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='cert_manager_cloudflare_api_token') | first }}"
-certbot_email: "{{ lookup('community.general.bitwarden', 'group_vars_kube_nodes', field='cert_manager_email') | first }}"
+user_name: mateusz
+user_password: "{{ bao_all.user_password }}"
+mm_user_name: "{{ bao_all.mm_user_name }}"
+mm_user_password: "{{ bao_all.mm_user_password }}"
 
-restic_password: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_password') | first }}"
-restic_rclone_client_id: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_client_id') | first }}"
-restic_rclone_client_secret: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_client_secret') | first }}"
-restic_rclone_token: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='restic_rclone_token') | first }}"
-opnsense_backup_api_key: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='opnsense_backup_api_key') | first }}"
-opnsense_backup_api_secret: "{{ lookup('community.general.bitwarden', 'group_vars_all', field='opnsense_backup_api_secret') | first }}"
+crypt_passphrase: "{{ bao_all.crypt_passphrase }}"
+ssh_pub_keys:
+  - "{{ bao_all.ssh_pub_key_1 }}"
+  - "{{ bao_all.ssh_pub_key_2 }}"
+pacman_local_mirror_url: "{{ bao_all.pacman_local_mirror_url }}"
+
+certbot_cloudflare_api_token: "{{ bao_all.certbot_cloudflare_api_token }}"
+certbot_email: "{{ bao_all.certbot_email }}"
+
+restic_password: "{{ bao_all.restic_password }}"
+restic_rclone_client_id: "{{ bao_all.restic_rclone_client_id }}"
+restic_rclone_client_secret: "{{ bao_all.restic_rclone_client_secret }}"
+restic_rclone_token: "{{ bao_all.restic_rclone_token }}"
+opnsense_backup_api_key: "{{ bao_all.opnsense_backup_api_key }}"
+opnsense_backup_api_secret: "{{ bao_all.opnsense_backup_api_secret }}"
