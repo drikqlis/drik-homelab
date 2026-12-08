@@ -1,9 +1,0 @@
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
-  name: dagonite-empire
-  namespace: flux-system
-spec:
-  image: ghcr.io/krystiankempski/dagoniteempire
-  interval: 5m

@@ -7,7 +7,7 @@
 ![GitHub last commit](https://img.shields.io/github/last-commit/drikqlis/drik-homelab?logo=github&style=for-the-badge&color=8060ff)
 
 ![Ansible](https://img.shields.io/badge/ansible-8060ff?style=for-the-badge&logo=ansible&logoColor=white&link=https%3A%2F%2Fwww.ansible.com%2F)
-![Flux](https://img.shields.io/badge/flux-8060ff?style=for-the-badge&logo=flux&logoColor=white&link=https%3A%2F%2Ffluxcd.io%2F)
+![Argo CD](https://img.shields.io/badge/argo_cd-8060ff?style=for-the-badge&logo=argo&logoColor=white&link=https%3A%2F%2Fargoproj.github.io%2Fcd%2F)
 ![OpenTofu](https://img.shields.io/badge/opentofu-8060ff?style=for-the-badge&logo=opentofu&logoColor=white&link=https%3A%2F%2Fopentofu.org%2F)
 ![Github Actions](https://img.shields.io/badge/github_actions-8060ff?style=for-the-badge&logo=github-actions&logoColor=white&link=https%3A%2F%2Fdocs.github.com%2Fen%2Factions)
 
@@ -22,7 +22,7 @@
 ---
 
 ## 📔 Overview
-This is a mono repository containing all the automations I use for my homelab spanning from kubernetes clusters, through baremetal KVM hosts, to personal computers and everything in between. I keep my infrastructure as code (IaC) and try to put GitOps into practice. I use tools like [Ansible](https://www.ansible.com), [Flux](https://fluxcd.io), [OpenTofu](https://opentofu.org) (Terraform fork), [Github Actions](https://docs.github.com/en/actions), [Kubernetes](https://kubernetes.io), [Helm](https://helm.sh) and more. All my machines use [Arch Linux](https://archlinux.org) as an operating system and [OpenZFS](https://openzfs.org) for storage.
+This is a mono repository containing all the automations I use for my homelab spanning from kubernetes clusters, through baremetal KVM hosts, to personal computers and everything in between. I keep my infrastructure as code (IaC) and try to put GitOps into practice. I use tools like [Ansible](https://www.ansible.com), [Argo CD](https://argoproj.github.io/cd/), [OpenTofu](https://opentofu.org) (Terraform fork), [Github Actions](https://docs.github.com/en/actions), [Kubernetes](https://kubernetes.io), [Helm](https://helm.sh) and more. All my machines use [Arch Linux](https://archlinux.org) as an operating system and [OpenZFS](https://openzfs.org) for storage.
 
 ## 🐧 Ansible
 Ansible code resides in ansible directory (duh!) and is responsible for installing, configuring and keeping up to date all of my baremetal servers, virtual machines and personal computers.
@@ -49,13 +49,12 @@ Next is `configure.yml` that is responsible for, guess what, configuration of al
 - **Kubernetes installation** - for bootstraping my Kubernetes cluster and adding new nodes. I use kubeadm, cilium and kube-vip with BGP configured on my opnSense router for load-balancing. I know I could use kubespray but I wanted to learn, besides I use Arch and it is not supported.
 
 ## 🌍 OpenTofu (Terraform)
-Currently I use OpenTofu for bootstraping Flux deployment into my Kubernetes cluster. I plan to add code for my Authentik instance. I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
-- [x] Flux bootstraping
+Currently I use OpenTofu for OpenBao, my Hetzner servers and parts of my Authentik instance. I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
 - [ ] Libvirt VM creation
 - [ ] Authentik management
 
 ## ⛵ Kubernetes
-I manage my Kubernetes cluster using Flux and Helm. For deployments that do not have charts created by the developer i create my own. They can be found in [drikqlis/drik-homelab-helm-charts](https://github.com/drikqlis/drik-homelab-helm-charts) repository. I generate my helm repository automatically using Github Actions.
+I manage my Kubernetes cluster using Argo CD and Helm. For deployments that do not have charts created by the developer i create my own. They can be found in [drikqlis/drik-homelab-helm-charts](https://github.com/drikqlis/drik-homelab-helm-charts) repository. I generate my helm repository automatically using Github Actions.
 
 ### Core components
 - [cert-manager](https://cert-manager.io/) - X.509 certificate management for Kubernetes.
@@ -65,8 +64,8 @@ I manage my Kubernetes cluster using Flux and Helm. For deployments that do not 
 - [OpenEBS ZFS CSI Driver](https://github.com/openebs/zfs-localpv) - CSI driver for provisioning Local PVs backed by ZFS and more.
 - [External Secrets Operator](https://external-secrets.io) - creates Kubernetes Secrets from [OpenBao](docs/openbao.md#kubernetes).
 
-### Flux
-Flux is installed into `kubernetes/main/bootstrap` directory. There I have created dirs for helm repositories, namespaces and kustomizations for specific apps that point to files located in `kubernetes/main/apps/$appname` which contains helm release, configmap with values and ExternalSecret which creates a Secret from OpenBao. I have also created image automation to auto update image tag of specific helm releases when new version is built and published.
+### Argo CD
+[Argo CD](docs/argocd.md) deploys every folder in `kubernetes/apps`: the Helm chart and version, its values and everything else the app needs, such as routes and ExternalSecrets. Argo CD Image Updater commits new image tags of my own apps when a new version is built and published.
 
 ### Deployments
 - [Authentik](https://goauthentik.io/) - used for SSO and identity management for all my services.
