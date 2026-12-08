@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/drikqlis/jagodanki
-  tag: "2026-02-09T18-39-53-main"
+  tag: "2026-02-09T20-00-19-main"
 replicaCount: 1
 resources:
   requests:
