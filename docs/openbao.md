@@ -46,6 +46,9 @@ A list is easier in an editor: `bao kv get -format=json -field=zfs_devices kv/an
 
 OpenBao down: every run needs the user name and sudo password from it. Put `user_name`, `user_password` and what the role needs (`openbao_client_ips` for the `openbao` group) into a temporary file outside the repo and add `-e @<file>`.
 
+## OpenTofu
+`hetzner` and `authentik` use the same login. `kv/opentofu/<folder>/provider`: API tokens, read while OpenTofu runs, never saved in the state. `kv/opentofu/<folder>/variables`: private values (end up in the state).
+
 ## Renewals
 New node certificate: delete `<host>.crt` in the bootstrap dir, rerun `bootstrap.sh`, delete `/etc/openbao/tls.*` on the node, rerun the role.
 

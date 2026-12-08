@@ -4,16 +4,38 @@ terraform {
       source  = "hetznercloud/hcloud"
       version = "~> 1.71"
     }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "~> 5.14"
+    }
   }
 }
 
+# login: docs/openbao.md
+provider "vault" {
+  skip_child_token = true
+}
+
+ephemeral "vault_kv_secret_v2" "provider" {
+  mount = "kv"
+  name  = "opentofu/hetzner/provider"
+}
+
+data "vault_generic_secret" "variables" {
+  path = "kv/opentofu/hetzner/variables"
+}
+
+locals {
+  variables = nonsensitive(jsondecode(data.vault_generic_secret.variables.data_json))
+}
+
 provider "hcloud" {
-  token = var.hcloud_token
+  token = ephemeral.vault_kv_secret_v2.provider.data.hcloud_token
 }
 
 resource "hcloud_ssh_key" "mk_ssh_key" {
   name       = "mk_ssh_key"
-  public_key = var.mk_ssh_key
+  public_key = local.variables.mk_ssh_key
 }
 
 resource "hcloud_firewall" "vps_1_firewall" {
@@ -30,8 +52,8 @@ resource "hcloud_firewall" "vps_1_firewall" {
   rule {
     direction   = "in"
     protocol    = "tcp"
-    port        = var.ssh_port
-    source_ips  = var.ssh_source_ips
+    port        = local.variables.ssh_port
+    source_ips  = local.variables.ssh_source_ips
     description = "ssh"
   }
   rule {
@@ -162,7 +184,7 @@ resource "hcloud_server" "vps_1" {
 resource "hcloud_rdns" "vps_1_ptr" {
   server_id  = hcloud_server.vps_1.id
   ip_address = hcloud_server.vps_1.ipv4_address
-  dns_ptr    = var.vps_1_ptr_record
+  dns_ptr    = local.variables.vps_1_ptr_record
 }
 
 locals {
@@ -178,13 +200,13 @@ resource "hcloud_firewall" "unlock_firewall" {
     direction   = "in"
     protocol    = "icmp"
     description = "ping"
-    source_ips  = var.ssh_source_ips
+    source_ips  = local.variables.ssh_source_ips
   }
   rule {
     direction   = "in"
     protocol    = "tcp"
     port        = "22"
-    source_ips  = var.ssh_source_ips
+    source_ips  = local.variables.ssh_source_ips
     description = "initramfs ssh unlock, install ISO"
   }
 }
