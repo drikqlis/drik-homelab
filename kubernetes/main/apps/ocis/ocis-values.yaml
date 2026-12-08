@@ -85,6 +85,10 @@ data:
             baseDN: ou=groups,dc=ldap,dc=auth,dc=drik,dc=it
             objectClass: group
 
+    configRefs:
+      authServiceConfigRef: ocis-ids
+      graphConfigRef: ocis-ids
+      storageusersConfigRef: ocis-ids
     secretRefs:
       ldapSecretRef: "ocis-secrets"
       notificationsSmtpSecretRef: "ocis-secrets"
