@@ -1,0 +1,169 @@
+image:
+  repository: owncloud/ocis
+  tag: 7.1.2
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+logging:
+  level: "info"
+http:
+  cors:
+    allow_origins:
+      - "https://auth.drik.it"
+  csp:
+    directives:
+      connectSrc:
+        - "'self'"
+        - "https://auth.drik.it"
+externalDomain: ocis.drik.it
+features:
+  emailNotifications:
+    enabled: true
+    smtp:
+      host: mail.drik.it
+      port: 465
+      sender: noreply@drik.it
+      authentication: auto
+      encryption: tls
+  sharing:
+    users:
+      search:
+        minLengthLimit: 1
+        showUserEmail: true
+    publiclink:
+      shareMustHavePassword: false
+      writeableShareMustHavePassword: true
+    autoAcceptShares: true
+    passwordPolicies:
+      minCharacters: 12
+  externalUserManagement:
+    enabled: true
+    oidc:
+      issuerURI: "https://auth.drik.it/application/o/ocis/"
+      sessionManagementLink: "https://auth.drik.it/if/user/#/settings"
+      editAccountLink: "https://auth.drik.it/if/user/#/settings"
+      userIDClaim: email
+      userIDClaimAttributeMapping: mail
+      accessTokenVerifyMethod: "none"
+
+      roleAssignment:
+        enabled: true
+        claim: groups
+        mapping:
+          - role_name: admin
+            claim_value: ocis-admins
+          - role_name: user
+            claim_value: ocis-users
+    ldap:
+      writeable: false
+      uri: ldaps://ldap.auth.drik.it
+      bindDN: cn=ldap,ou=users,dc=ldap,dc=auth,dc=drik,dc=it
+      user:
+        schema:
+          id: uid
+          mail: mail
+          displayName: displayName
+          userName: cn
+          userType: ""
+        baseDN: ou=users,dc=ldap,dc=auth,dc=drik,dc=it
+        filter: (|(memberOf=cn=ocis-users,ou=groups,dc=ldap,dc=auth,dc=drik,dc=it)(memberOf=cn=ocis-admins,ou=groups,dc=ldap,dc=auth,dc=drik,dc=it))
+        objectClass: user
+      group:
+        schema:
+          id: uid
+          mail: ""
+          displayName: cn
+          groupName: cn
+          member: member
+        baseDN: ou=groups,dc=ldap,dc=auth,dc=drik,dc=it
+        objectClass: group
+
+configRefs:
+  authServiceConfigRef: ocis-ids
+  graphConfigRef: ocis-ids
+  storageusersConfigRef: ocis-ids
+secretRefs:
+  ldapSecretRef: "ocis-secrets"
+  notificationsSmtpSecretRef: "ocis-secrets"
+  jwtSecretRef: "ocis-secrets"
+  collaborationWopiSecret: "ocis-secrets"
+  machineAuthApiKeySecretRef: "ocis-secrets"
+  serviceAccountSecretRef: "ocis-secrets"
+  storagesystemJwtSecretRef: "ocis-secrets"
+  storagesystemSecretRef: "ocis-secrets"
+  thumbnailsSecretRef: "ocis-secrets"
+  transferSecretSecretRef: "ocis-secrets"
+
+namespaceOverride: ocis
+replicas: 1
+
+services:
+  nats:
+    persistence:
+      enabled: true
+      accessModes:
+        - ReadWriteOnce
+      size: 10Gi
+  search:
+    persistence:
+      enabled: true
+      accessModes:
+        - ReadWriteOnce
+      size: 10Gi
+  storagesystem:
+    persistence:
+      enabled: true
+      storageClassName: nfs-cloud
+      accessModes:
+        - ReadWriteMany
+      size: 5Ti
+  storageusers:
+    events:
+      consumer:
+        concurrency: 10
+    storageBackend:
+      driver: ocis
+      driverConfig:
+        ocis:
+          maxConcurrency: 100
+    maintenance:
+      cleanUpExpiredUploads:
+        enabled: true
+        schedule: "2 * * * *"
+      purgeExpiredTrashBinItems:
+        enabled: true
+        schedule: "17 * * * *"
+        personalDeleteBefore: 720h
+        projectDeleteBefore: 720h
+      restartPostprocessing:
+        enabled: true
+        schedule: "32 * * * *"
+    persistence:
+      enabled: true
+      storageClassName: nfs-cloud
+      accessModes:
+        - ReadWriteMany
+      size: 5Ti
+  thumbnails:
+    quota:
+      maxFileSize: 50MB
+      maxInputWidth: 7680
+      maxInputHeight: 7680
+    persistence:
+      enabled: true
+      storageClassName: nfs-cloud
+      accessModes:
+        - ReadWriteMany
+      size: 50Gi
+    maintenance:
+      cleanUpOldThumbnails:
+        enabled: true
+        schedule: "47 * * * *"
+  web:
+    config:
+      oidc:
+        # offline_access: authentik issues a refresh token, so web stays signed in
+        # without relying on the authentik browser session (silent renew).
+        webClientID: bGYty309c30lL2zkQeSp5x9AHiHHNUWZbjP6NYV2
+        webClientScope: openid profile email offline_access
+      feedbackLink:
+        enabled: false

@@ -1,0 +1,4 @@
+namespace: sonarr
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: sonarr
+version: 0.1.5

@@ -1,0 +1,4 @@
+namespace: envoy-gateway
+repoURL: docker.io/envoyproxy
+chart: gateway-helm
+version: 1.10.0

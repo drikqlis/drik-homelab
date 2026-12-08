@@ -1,0 +1,4 @@
+namespace: signal-cli
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: signal-cli
+version: 0.1.15

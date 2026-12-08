@@ -1,0 +1,64 @@
+image:
+  repository: ghcr.io/krystiankempski/dagoniteempire
+  tag: "1.4.15"
+replicaCount: 1
+existingSecret: dagonite-empire-secrets
+email:
+  host: mail.drik.it
+  port: "465"
+  from: noreply@drik.it
+  name: "Dagonite Empire | Drik.IT"
+  enable_ssl: "True"
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 512Mi
+
+global:
+  postgresql:
+    auth:
+      username: dagonite
+      database: dagonitedb
+      existingSecret: dagonite-empire-db-secrets
+      secretKeys:
+        adminPasswordKey: db_password_admin
+        userPasswordKey: db_password
+
+postgresql:
+  image:
+    registry: ghcr.io
+    repository: drikqlis/postgresql-pgvector
+    tag: "16"
+    pullPolicy: Always
+  global:
+    security:
+      allowInsecureImages: true
+  clusterDomain: cluster.drik.it
+  primary:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 256Mi
+    persistence:
+      enabled: true
+      size: 10Gi
+    initdb:
+      scripts:
+        01-enable-pgvector.sql: |
+          CREATE EXTENSION IF NOT EXISTS vector;
+  readReplicas:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 256Mi
+
+persistence:
+  upload:
+    enabled: true
+    size: 10Gi

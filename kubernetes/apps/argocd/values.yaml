@@ -1,0 +1,68 @@
+global:
+  domain: argocd.drik.it
+
+configs:
+  cm:
+    admin.enabled: false
+    oidc.config: |
+      name: authentik
+      issuer: https://auth.drik.it/application/o/argocd/
+      clientID: argocd
+      enablePKCEAuthentication: true
+      requestedScopes: [openid, profile, email]
+  params:
+    server.insecure: true # TLS ends at the Gateway
+    controller.diff.server.side: true
+  rbac:
+    policy.csv: g, kube-apiserver-admins, role:admin
+  repositories:
+    envoyproxy:
+      name: envoyproxy
+      url: docker.io/envoyproxy
+      type: helm
+      enableOCI: "true"
+
+dex:
+  enabled: false
+notifications:
+  enabled: false
+
+controller:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 1Gi
+repoServer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
+  copyutil:
+    resources: &small
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 128Mi
+server:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 256Mi
+applicationSet:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 256Mi
+redis:
+  resources: *small
+redisSecretInit:
+  resources: *small

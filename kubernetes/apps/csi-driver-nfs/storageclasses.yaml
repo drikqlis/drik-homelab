@@ -1,0 +1,42 @@
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-hdd
+mountOptions:
+  - vers=4
+parameters:
+  server: nas-1.drik.it
+  share: /kube-hdd
+provisioner: nfs.csi.k8s.io
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-media
+mountOptions:
+  - vers=4
+parameters:
+  server: nas-1.drik.it
+  share: /media
+  subDir: pv
+provisioner: nfs.csi.k8s.io
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-cloud
+mountOptions:
+  - vers=4
+parameters:
+  server: nas-1.drik.it
+  share: /cloud
+provisioner: nfs.csi.k8s.io
+reclaimPolicy: Retain
+volumeBindingMode: Immediate

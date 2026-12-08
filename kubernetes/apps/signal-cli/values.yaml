@@ -1,0 +1,29 @@
+replicaCount: 1
+
+image:
+  tag: "0.102"
+
+# resident signal-cli daemon; incoming messages via websocket (Claude Code reply listener)
+mode: json-rpc
+extraEnv:
+  - name: JSON_RPC_RECEIVE_MODE
+    value: manual
+
+proxy:
+  enabled: true
+  tokensSecret: signal-cli-secrets
+  queue:
+    enabled: true
+
+persistence:
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 30Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

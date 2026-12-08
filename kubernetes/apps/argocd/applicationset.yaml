@@ -1,0 +1,56 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - git:
+        repoURL: https://github.com/drikqlis/drik-homelab.git
+        revision: main
+        files:
+          - path: kubernetes/apps/*/app.yaml
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: '{{ .path.basename }}'
+    spec:
+      project: default
+      destination:
+        name: in-cluster
+        namespace: '{{ .namespace }}'
+      sources:
+        - repoURL: '{{ .repoURL }}'
+          chart: '{{ dig "chart" "" . }}'
+          path: '{{ dig "chartPath" "" . }}'
+          targetRevision: '{{ .version }}'
+          helm:
+            releaseName: '{{ .path.basename }}'
+            valueFiles:
+              - $homelab/{{ .path.path }}/values.yaml
+        - repoURL: https://github.com/drikqlis/drik-homelab.git
+          targetRevision: main
+          ref: homelab
+          path: '{{ .path.path }}'
+          directory:
+            exclude: '{app,values}.yaml'
+      ignoreDifferences:
+        # generated again on every render
+        - kind: Secret
+          name: cilium-ca
+          jsonPointers:
+            - /data
+        - kind: Secret
+          name: hubble-server-certs
+          jsonPointers:
+            - /data
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true

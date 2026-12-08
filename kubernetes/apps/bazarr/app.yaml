@@ -1,0 +1,4 @@
+namespace: bazarr
+repoURL: https://drikqlis.github.io/drik-homelab-helm-charts
+chart: bazarr
+version: 0.1.3
