@@ -55,18 +55,3 @@ spec:
       encoding: UTF8
       localeCollate: en_US.UTF-8
       localeCType: en_US.UTF-8
-      import:
-        type: microservice
-        databases:
-          - vaultwardendb
-        source:
-          externalCluster: old
-  externalClusters:
-    - name: old
-      connectionParameters:
-        host: vaultwarden-postgresql
-        user: postgres
-        dbname: vaultwardendb
-      password:
-        name: vaultwarden-secrets
-        key: db_password_admin
