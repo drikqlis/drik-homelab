@@ -4,13 +4,18 @@ resources:
     memory: 256Mi
   limits:
     memory: 256Mi
-data:
-  name: "vaultwarden-data"
-  size: "50Gi"
-  path: "/data"
+strategy:
+  type: Recreate
+storage:
+  data:
+    name: "vaultwarden-data"
+    size: "50Gi"
+    class: localpv-nvme
+    path: "/data"
+    accessMode: ReadWriteOnce
+    keepPvc: true
 database:
   type: "postgresql"
-  host: "vaultwarden-db-rw"
   existingSecret: vaultwarden-secrets
   existingSecretKey: database_url
 smtp:
@@ -25,15 +30,15 @@ smtp:
   password:
     existingSecretKey: smtp_password
 pushNotifications:
+  enabled: true
   existingSecret: vaultwarden-secrets
+  installationId:
+    existingSecretKey: push_installation_id
+  installationKey:
+    existingSecretKey: push_installation_key
   relayUri: "https://api.bitwarden.eu"
   identityUri: "https://identity.bitwarden.eu"
 domain: "https://vault.drik.it"
-sendsAllowed: "true"
 signupsAllowed: false
-invitationsAllowed: true
 invitationOrgName: "Vault | Drik.IT"
-adminToken:
-  value: ""
-postgresql:
-  enabled: false
+trashAutoDeleteDays: "0" # never; empty stops vaultwarden from starting
