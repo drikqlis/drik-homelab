@@ -304,12 +304,6 @@
             name: kubernetes
           tags: [kubernetes_kubeadm]
 
-        - name: Install and configure onepassword
-          ansible.builtin.import_role:
-            name: onepassword
-          when: kubernetes_control_plane_node | bool
-          tags: [onepassword]
-
         - name: Configure etcd backup
           ansible.builtin.import_role:
             name: etcd_backup

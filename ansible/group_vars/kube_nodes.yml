@@ -23,8 +23,5 @@ kubernetes_kube_vip_router_id: "{{ lookup('community.hashi_vault.vault_kv2_get',
 kubernetes_kube_vip_peer_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_address }}"
 kubernetes_kube_vip_peer_as: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_as }}"
 
-onepassword_connect_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_token }}"
-onepassword_connect_credentials: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_credentials }}"
-
 kubernetes_oidc_issuer_url: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_issuer_url }}"
 kubernetes_oidc_client_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_client_id }}"
