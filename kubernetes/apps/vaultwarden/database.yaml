@@ -1,0 +1,72 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: vaultwarden-db
+  namespace: vaultwarden
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: vaultwarden
+        password: "{{ .db_password }}"
+  data:
+    - secretKey: db_password
+      remoteRef:
+        key: k8s/vaultwarden
+        property: db_password
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: vaultwarden-db
+  namespace: vaultwarden
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  instances: 1
+  enablePDB: false
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  storage:
+    size: 8Gi
+    storageClass: localpv-nvme
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 256Mi
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: kube-4
+  bootstrap:
+    initdb:
+      database: vaultwardendb
+      owner: vaultwarden
+      secret:
+        name: vaultwarden-db
+      encoding: UTF8
+      localeCollate: en_US.UTF-8
+      localeCType: en_US.UTF-8
+      import:
+        type: microservice
+        databases:
+          - vaultwardendb
+        source:
+          externalCluster: old
+  externalClusters:
+    - name: old
+      connectionParameters:
+        host: vaultwarden-postgresql
+        user: postgres
+        dbname: vaultwardendb
+      password:
+        name: vaultwarden-secrets
+        key: db_password_admin
