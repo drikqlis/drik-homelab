@@ -30,7 +30,7 @@ pushNotifications:
   identityUri: "https://identity.bitwarden.eu"
 domain: "https://vault.drik.it"
 sendsAllowed: "true"
-signupsAllowed: false"
+signupsAllowed: false
 invitationsAllowed: true
 invitationOrgName: "Vault | Drik.IT"
 adminToken:
