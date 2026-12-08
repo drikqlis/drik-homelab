@@ -75,32 +75,8 @@ authentik:
     port: 465
     use_tls: true
     from: noreply@drik.it
-
-postgresql:
-  enabled: true
-  image:
-    repository: bitnamilegacy/postgresql
-    tag: 15.4.0-debian-11-r45
-  auth:
-    existingSecret: authentik-secrets
-    secretKeys:
-      adminPasswordKey: db_password_admin
-      userPasswordKey: db_password
-  clusterDomain: cluster.drik.it
-  primary:
-    resources:
-      requests:
-        cpu: 250m
-        memory: 256Mi
-      limits:
-        memory: 256Mi
-  readReplicas:
-    resources:
-      requests:
-        cpu: 250m
-        memory: 256Mi
-      limits:
-        memory: 256Mi
+  postgresql:
+    host: authentik-db-rw
 
 redis:
   global:
