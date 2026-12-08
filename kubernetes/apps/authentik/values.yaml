@@ -1,6 +1,4 @@
 global:
-  image:
-    tag: "2026.5.9"
   env:
     - name: AUTHENTIK_SECRET_KEY
       valueFrom:
