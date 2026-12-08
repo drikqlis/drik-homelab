@@ -4,7 +4,7 @@
 
 {% for dataset in installation_zfs_datasets %}
 [{{ installation_drive.root_zpool }}/{{ dataset.name }}]
-	use_template = default
+	use_template = {{ sanoid_root_datasets_snapshot_template }}
 	recursive = yes
 
 {% endfor %}
@@ -40,6 +40,15 @@
     frequently = 0
     hourly = 6
     daily = 7
+    monthly = 0
+    yearly = 0
+    autosnap = yes
+    autoprune = yes
+
+[template_kube-root]
+    frequently = 0
+    hourly = 6
+    daily = 3
     monthly = 0
     yearly = 0
     autosnap = yes

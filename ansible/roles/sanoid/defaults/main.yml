@@ -1,6 +1,7 @@
 ---
 
 sanoid_root_datasets_snapshot_enabled: true
+sanoid_root_datasets_snapshot_template: default
 
 sanoid_syncoid_enabled: false
 sanoid_syncoid_source: false
