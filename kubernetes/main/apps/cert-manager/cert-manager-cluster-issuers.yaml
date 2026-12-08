@@ -13,8 +13,8 @@ spec:
       - dns01:
           cloudflare:
             apiTokenSecretRef:
-              name: cloudflare-api-token-secret
-              key: api-token
+              name: cert-manager-secrets
+              key: cloudflare_api_token
         selector:
           dnsZones:
             - "drik.it"
@@ -34,8 +34,8 @@ spec:
       - dns01:
           cloudflare:
             apiTokenSecretRef:
-              name: cloudflare-api-token-secret
-              key: api-token
+              name: cert-manager-secrets
+              key: cloudflare_api_token
         selector:
           dnsZones:
             - "drik.it"

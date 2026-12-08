@@ -26,6 +26,12 @@ data:
     features:
       emailNotifications:
         enabled: true
+        smtp:
+          host: mail.drik.it
+          port: 465
+          sender: noreply@drik.it
+          authentication: auto
+          encryption: tls
       sharing:
         users:
           search:
@@ -80,9 +86,16 @@ data:
             objectClass: group
 
     secretRefs:
-      ldapSecretRef: "ocis-secret-values"
-      notificationsSmtpSecretRef: "ocis-secret-values"
-      jwtSecretRef: "ocis-secret-values"
+      ldapSecretRef: "ocis-secrets"
+      notificationsSmtpSecretRef: "ocis-secrets"
+      jwtSecretRef: "ocis-secrets"
+      collaborationWopiSecret: "ocis-secrets"
+      machineAuthApiKeySecretRef: "ocis-secrets"
+      serviceAccountSecretRef: "ocis-secrets"
+      storagesystemJwtSecretRef: "ocis-secrets"
+      storagesystemSecretRef: "ocis-secrets"
+      thumbnailsSecretRef: "ocis-secrets"
+      transferSecretSecretRef: "ocis-secrets"
 
 
     namespaceOverride: ocis
@@ -155,6 +168,7 @@ data:
           oidc:
             # offline_access: authentik issues a refresh token, so web stays signed in
             # without relying on the authentik browser session (silent renew).
+            webClientID: bGYty309c30lL2zkQeSp5x9AHiHHNUWZbjP6NYV2
             webClientScope: openid profile email offline_access
           feedbackLink:
             enabled: false

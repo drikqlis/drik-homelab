@@ -7,6 +7,9 @@ metadata:
 data:
   values.yaml: |-
     replicaCount: 1
+    flask:
+      existingSecret: wish-journal-secrets
+      existingSecretKey: secret_key
     resources:
       requests:
         cpu: 100m

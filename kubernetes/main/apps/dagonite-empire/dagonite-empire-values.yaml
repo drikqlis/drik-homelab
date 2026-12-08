@@ -7,12 +7,29 @@ metadata:
 data:
   values.yaml: |-
     replicaCount: 1
+    existingSecret: dagonite-empire-secrets
+    email:
+      host: mail.drik.it
+      port: "465"
+      from: noreply@drik.it
+      name: "Dagonite Empire | Drik.IT"
+      enable_ssl: "True"
     resources:
       requests:
         cpu: 250m
         memory: 512Mi
       limits:
         memory: 512Mi
+
+    global:
+      postgresql:
+        auth:
+          username: dagonite
+          database: dagonitedb
+          existingSecret: dagonite-empire-db-secrets
+          secretKeys:
+            adminPasswordKey: db_password_admin
+            userPasswordKey: db_password
 
     postgresql:
       image:

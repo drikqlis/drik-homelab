@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: dagonite-empire
-      version: 0.4.*
+      version: 0.6.*
       sourceRef:
         kind: HelmRepository
         name: drik-homelab
@@ -23,6 +23,3 @@ spec:
   - kind: ConfigMap
     name: dagonite-empire-dev-values
     valuesKey: values.yaml
-  - kind: Secret
-    name: dagonite-empire-dev-secret-values
-    valuesKey: notesPlain

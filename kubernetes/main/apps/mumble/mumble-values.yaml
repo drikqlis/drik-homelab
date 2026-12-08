@@ -10,6 +10,7 @@ data:
       server_name: "Mumble | Drik.IT"
       welcome_text: "Welcome to Mumble | Drik.IT!"
       max_users: "100"
+      existingSecret: mumble-secrets
 
     resources:
       requests:

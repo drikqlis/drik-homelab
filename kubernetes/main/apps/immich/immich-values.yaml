@@ -15,8 +15,8 @@ data:
       DB_PASSWORD:
         valueFrom:
           secretKeyRef:
-            name: immich-secret-values
-            key: DB_PASSWORD
+            name: immich-secrets
+            key: db_password
 
     immich:
       persistence:
@@ -46,10 +46,10 @@ data:
             username: "immich"
             password: ""
             database: "immich"
-            existingSecret: "immich-secret-values"
+            existingSecret: "immich-secrets"
             secretKeys:
-              adminPasswordKey: DB_PASSWORD_ADMIN
-              userPasswordKey: DB_PASSWORD
+              adminPasswordKey: db_password_admin
+              userPasswordKey: db_password
               replicationPasswordKey: ""
 
     redis:

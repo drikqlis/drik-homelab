@@ -19,6 +19,7 @@ data:
 
     proxy:
       enabled: true
+      tokensSecret: signal-cli-secrets
       queue:
         enabled: true
 
