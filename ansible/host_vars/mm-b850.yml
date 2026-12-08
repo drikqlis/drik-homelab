@@ -1,7 +1,7 @@
 ---
 
 installation_drive:
-  name: "{{ bao_host['installation_drive.name'] }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mm-b850').secret['installation_drive.name'] }}"
   efi_partition_suffix: -part1
   efi_partition_label: efi
   root_partition_suffix: -part2
@@ -29,6 +29,6 @@ network_config:
   dns4: 192.168.60.1
   dns4_search: "{{ localdomain }}"
 
-crypt_passphrase: "{{ bao_all.mm_crypt_passphrase }}"
+crypt_passphrase: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_crypt_passphrase }}"
 user_name: "{{ mm_user_name }}"
 user_password: "{{ mm_user_password }}"

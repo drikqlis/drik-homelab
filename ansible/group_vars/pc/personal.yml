@@ -1,5 +1,3 @@
 ---
 
-bao_pc: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/pc').secret }}"
-
-localdomain: "{{ bao_pc.localdomain }}"
+localdomain: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/pc').secret.localdomain }}"

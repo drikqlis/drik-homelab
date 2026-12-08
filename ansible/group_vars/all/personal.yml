@@ -2,26 +2,24 @@
 
 # secrets: docs/openbao.md
 ansible_hashi_vault_engine_mount_point: kv
-bao_all: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret }}"
-bao_host: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/' ~ inventory_hostname).secret }}"
 
 user_name: mateusz
-user_password: "{{ bao_all.user_password }}"
-mm_user_name: "{{ bao_all.mm_user_name }}"
-mm_user_password: "{{ bao_all.mm_user_password }}"
+user_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.user_password }}"
+mm_user_name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_user_name }}"
+mm_user_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_user_password }}"
 
-crypt_passphrase: "{{ bao_all.crypt_passphrase }}"
+crypt_passphrase: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.crypt_passphrase }}"
 ssh_pub_keys:
-  - "{{ bao_all.ssh_pub_key_1 }}"
-  - "{{ bao_all.ssh_pub_key_2 }}"
-pacman_local_mirror_url: "{{ bao_all.pacman_local_mirror_url }}"
+  - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.ssh_pub_key_1 }}"
+  - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.ssh_pub_key_2 }}"
+pacman_local_mirror_url: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.pacman_local_mirror_url }}"
 
-certbot_cloudflare_api_token: "{{ bao_all.certbot_cloudflare_api_token }}"
-certbot_email: "{{ bao_all.certbot_email }}"
+certbot_cloudflare_api_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.certbot_cloudflare_api_token }}"
+certbot_email: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.certbot_email }}"
 
-restic_password: "{{ bao_all.restic_password }}"
-restic_rclone_client_id: "{{ bao_all.restic_rclone_client_id }}"
-restic_rclone_client_secret: "{{ bao_all.restic_rclone_client_secret }}"
-restic_rclone_token: "{{ bao_all.restic_rclone_token }}"
-opnsense_backup_api_key: "{{ bao_all.opnsense_backup_api_key }}"
-opnsense_backup_api_secret: "{{ bao_all.opnsense_backup_api_secret }}"
+restic_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.restic_password }}"
+restic_rclone_client_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.restic_rclone_client_id }}"
+restic_rclone_client_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.restic_rclone_client_secret }}"
+restic_rclone_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.restic_rclone_token }}"
+opnsense_backup_api_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.opnsense_backup_api_key }}"
+opnsense_backup_api_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.opnsense_backup_api_secret }}"

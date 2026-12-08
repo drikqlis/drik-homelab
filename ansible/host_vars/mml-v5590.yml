@@ -16,6 +16,6 @@ kvm_enabled: false
 cli_enabled: false
 ssh_client_enabled: false
 
-crypt_passphrase: "{{ bao_all.mm_crypt_passphrase }}"
+crypt_passphrase: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/all').secret.mm_crypt_passphrase }}"
 user_name: "{{ mm_user_name }}"
 user_password: "{{ mm_user_password }}"

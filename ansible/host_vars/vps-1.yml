@@ -1,7 +1,7 @@
 ---
 
 installation_drive:
-  name: "{{ bao_host['installation_drive.name'] }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/vps-1').secret['installation_drive.name'] }}"
   mbr_partition_suffix: -part1
   efi_partition_suffix: -part2
   efi_partition_label: efi

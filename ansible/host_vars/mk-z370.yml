@@ -1,6 +1,6 @@
 ---
 installation_drive:
-  name: "{{ bao_host['installation_drive.name'] }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mk-z370').secret['installation_drive.name'] }}"
   efi_partition_suffix: -part1
   efi_partition_label: efi
   root_partition_suffix: -part2

@@ -1,19 +1,17 @@
 ---
 
-bao_kube_nodes: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret }}"
+kubernetes_pod_network: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_pod_network }}"
+kubernetes_control_plane_endpoint: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_control_plane_endpoint }}" # noqa yaml[line-length]
+kubernetes_kube_vip_control_plane_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_control_plane_address }}" # noqa yaml[line-length]
+kubernetes_dns_domain: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_dns_domain }}"
+kubernetes_kube_vip_global_range: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_global_range }}"
+kubernetes_kube_vip_local_as: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_local_as }}"
+kubernetes_kube_vip_router_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_router_id }}"
+kubernetes_kube_vip_peer_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_address }}"
+kubernetes_kube_vip_peer_as: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_kube_vip_peer_as }}"
 
-kubernetes_pod_network: "{{ bao_kube_nodes.kubernetes_pod_network }}"
-kubernetes_control_plane_endpoint: "{{ bao_kube_nodes.kubernetes_control_plane_endpoint }}"
-kubernetes_kube_vip_control_plane_address: "{{ bao_kube_nodes.kubernetes_kube_vip_control_plane_address }}"
-kubernetes_dns_domain: "{{ bao_kube_nodes.kubernetes_dns_domain }}"
-kubernetes_kube_vip_global_range: "{{ bao_kube_nodes.kubernetes_kube_vip_global_range }}"
-kubernetes_kube_vip_local_as: "{{ bao_kube_nodes.kubernetes_kube_vip_local_as }}"
-kubernetes_kube_vip_router_id: "{{ bao_kube_nodes.kubernetes_kube_vip_router_id }}"
-kubernetes_kube_vip_peer_address: "{{ bao_kube_nodes.kubernetes_kube_vip_peer_address }}"
-kubernetes_kube_vip_peer_as: "{{ bao_kube_nodes.kubernetes_kube_vip_peer_as }}"
+onepassword_connect_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_token }}"
+onepassword_connect_credentials: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.onepassword_connect_credentials }}"
 
-onepassword_connect_token: "{{ bao_kube_nodes.onepassword_connect_token }}"
-onepassword_connect_credentials: "{{ bao_kube_nodes.onepassword_connect_credentials }}"
-
-kubernetes_oidc_issuer_url: "{{ bao_kube_nodes.kubernetes_oidc_issuer_url }}"
-kubernetes_oidc_client_id: "{{ bao_kube_nodes.kubernetes_oidc_client_id }}"
+kubernetes_oidc_issuer_url: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_issuer_url }}"
+kubernetes_oidc_client_id: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/kube_nodes').secret.kubernetes_oidc_client_id }}"

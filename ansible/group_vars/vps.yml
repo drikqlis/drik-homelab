@@ -1,7 +1,5 @@
 ---
 
-bao_vps: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/vps').secret }}"
-
 host_type: server
 gpu_manufacturer: virt
 kvm_enabled: false
@@ -11,6 +9,6 @@ ufw_enabled: false
 network_interface: enp1s0
 sanoid_root_datasets_snapshot_enabled: false
 
-wireguard_endpoint: "{{ bao_vps.wireguard_endpoint }}"
-wireguard_peer_public_key: "{{ bao_vps.wireguard_peer_public_key }}"
-wireguard_allowed_ips: "{{ bao_vps.wireguard_allowed_ips }}"
+wireguard_endpoint: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/vps').secret.wireguard_endpoint }}"
+wireguard_peer_public_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/vps').secret.wireguard_peer_public_key }}"
+wireguard_allowed_ips: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/vps').secret.wireguard_allowed_ips }}"

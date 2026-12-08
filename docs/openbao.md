@@ -33,7 +33,7 @@ Secrets store for Ansible, OpenTofu and Kubernetes. Inventory group `openbao`: t
    ```
 
 ## Ansible
-Values live in `kv/ansible/group_vars/<group>` and `kv/ansible/host_vars/<host>`, one field per variable. The variable files read them through `bao_all`, `bao_<group>` and `bao_host`. Log in once (valid 12 h; the `export` line fits into `~/.bashrc`):
+Values live in `kv/ansible/group_vars/<group>` and `kv/ansible/host_vars/<host>`, one field per variable. Log in once (valid 12 h; the `export` line fits into `~/.bashrc`):
 ```
 export VAULT_ADDR=https://bao.drik.it:8200 VAULT_CACERT=~/.config/openbao/ca.crt
 bao login -no-print -method=userpass username=iac
@@ -43,7 +43,7 @@ Change a value:
 IFS= read -rsp 'Value: ' V && printf %s "$V" | bao kv patch kv/ansible/group_vars/all restic_password=-
 ```
 
-OpenBao down: every run needs the sudo password from it. Put `user_password` and what the role needs (`bao_openbao: {openbao_client_ips: ...}` for role `openbao`) into a temporary file outside the repo and add `-e @<file>`.
+OpenBao down: every run needs the sudo password from it. Put `user_password` and what the role needs (`openbao_client_ips` for the `openbao` group) into a temporary file outside the repo and add `-e @<file>`.
 
 ## Renewals
 New node certificate: delete `<host>.crt` in the bootstrap dir, rerun `bootstrap.sh`, delete `/etc/openbao/tls.*` on the node, rerun the role.

@@ -1,7 +1,7 @@
 ---
 
 installation_drive:
-  name: "{{ bao_host['installation_drive.name'] }}"
+  name: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bm-2').secret['installation_drive.name'] }}"
   efi_partition_suffix: -part1
   efi_partition_label: efi
   root_partition_suffix: -part2
@@ -61,4 +61,4 @@ zfs_zpools:
       - name: vm/kube-4
         snapshots_enabled: false
     devices:
-      - "{{ bao_host.zfs_devices_nvme_2 }}"
+      - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bm-2').secret.zfs_devices_nvme_2 }}"
