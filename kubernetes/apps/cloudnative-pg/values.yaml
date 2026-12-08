@@ -1,0 +1,9 @@
+config:
+  data:
+    KUBERNETES_CLUSTER_DOMAIN: cluster.drik.it
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 256Mi
