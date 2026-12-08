@@ -19,13 +19,14 @@ data "authentik_property_mapping_provider_scope" "default" {
 }
 
 resource "authentik_provider_oauth2" "argocd" {
-  name               = "argocd"
-  client_id          = "argocd"
-  client_type        = "public"
-  authorization_flow = data.authentik_flow.authorization.id
-  invalidation_flow  = data.authentik_flow.invalidation.id
-  signing_key        = data.authentik_certificate_key_pair.default.id
-  property_mappings  = data.authentik_property_mapping_provider_scope.default.ids
+  name                  = "argocd"
+  client_id             = "argocd"
+  client_type           = "public"
+  authorization_flow    = data.authentik_flow.authorization.id
+  invalidation_flow     = data.authentik_flow.invalidation.id
+  signing_key           = data.authentik_certificate_key_pair.default.id
+  property_mappings     = data.authentik_property_mapping_provider_scope.default.ids
+  access_token_validity = "hours=12"
   allowed_redirect_uris = [
     for url in [
       "https://argo.drik.it/auth/callback",
