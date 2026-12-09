@@ -30,12 +30,13 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} finds no node to run on"
-        - alert: JobFailed
-          expr: kube_job_failed{condition="true"} == 1
+        - alert: CronJobFailing
+          expr: kube_cronjob_status_last_schedule_time > kube_cronjob_status_last_successful_time
+          for: 3h
           labels:
             notify: signal
           annotations:
-            summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+            summary: "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }}: its last run didn't succeed"
         - alert: VolumeFull
           expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
           for: 15m
