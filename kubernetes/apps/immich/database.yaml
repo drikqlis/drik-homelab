@@ -1,0 +1,89 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: immich-db
+  namespace: immich
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: immich
+        password: "{{ .db_password }}"
+  data:
+    - secretKey: db_password
+      remoteRef:
+        key: k8s/immich
+        property: db_password
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-db
+  namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  instances: 1
+  enablePDB: false
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.6-1.1.1
+  storage:
+    size: 20Gi
+    storageClass: localpv-nvme
+  resources:
+    requests:
+      cpu: 500m
+      memory: 3Gi
+    limits:
+      memory: 3Gi
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: kube-5
+  postgresql:
+    shared_preload_libraries:
+      - vchord
+    parameters:
+      shared_buffers: 512MB
+      work_mem: 16MB
+      max_wal_size: 5GB
+      vchordrq.probes: "1"
+  managed:
+    roles:
+      - name: immich
+        login: true
+        superuser: true # updates the vector extension itself
+        passwordSecret:
+          name: immich-db
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      secret:
+        name: immich-db
+      encoding: UTF8
+      localeCollate: en_US.UTF-8
+      localeCType: en_US.UTF-8
+      import:
+        type: microservice
+        databases:
+          - immich
+        source:
+          externalCluster: old
+        postImportApplicationSQL:
+          - DROP SCHEMA vectors
+  externalClusters:
+    - name: old
+      connectionParameters:
+        host: immich-postgresql
+        user: immich
+        dbname: immich
+      password:
+        name: immich-secrets
+        key: db_password
