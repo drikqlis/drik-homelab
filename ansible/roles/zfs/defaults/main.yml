@@ -16,6 +16,7 @@ zfs_zpools:
 zfs_default_pool_properties:
   acltype: posix
   relatime: "on"
+  atime: "off"
   xattr: sa
   dnodesize: auto
   normalization: formD
