@@ -39,6 +39,8 @@ resource "authentik_provider_oauth2" "argocd" {
 resource "authentik_application" "argocd" {
   name              = "Argo CD"
   slug              = "argocd"
+  meta_icon         = "https://raw.githubusercontent.com/cncf/artwork/main/projects/argo/icon/color/argo-icon-color.svg"
+  meta_launch_url   = "https://argo.drik.it"
   protocol_provider = authentik_provider_oauth2.argocd.id
 }
 

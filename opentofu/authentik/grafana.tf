@@ -16,6 +16,8 @@ resource "authentik_provider_oauth2" "grafana" {
 resource "authentik_application" "grafana" {
   name              = "Grafana"
   slug              = "grafana"
+  meta_icon         = "https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg"
+  meta_launch_url   = "https://grafana.drik.it"
   protocol_provider = authentik_provider_oauth2.grafana.id
 }
 
