@@ -70,20 +70,3 @@ spec:
       encoding: UTF8
       localeCollate: en_US.UTF-8
       localeCType: en_US.UTF-8
-      import:
-        type: microservice
-        databases:
-          - immich
-        source:
-          externalCluster: old
-        postImportApplicationSQL:
-          - DROP SCHEMA vectors
-  externalClusters:
-    - name: old
-      connectionParameters:
-        host: immich-postgresql
-        user: immich
-        dbname: immich
-      password:
-        name: immich-secrets
-        key: db_password

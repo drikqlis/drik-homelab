@@ -1,66 +1,18 @@
-global:
-  security:
-    allowInsecureImages: true
 image:
   tag: v2.5.6
 env:
+  DB_HOSTNAME: immich-db-rw
   DB_PASSWORD:
     valueFrom:
       secretKeyRef:
         name: immich-secrets
         key: db_password
+  REDIS_HOSTNAME: immich-valkey
 
 immich:
   persistence:
     library:
       existingClaim: immich-library
-
-useDeprecatedPostgresChart: true
-
-postgresql:
-  enabled: true
-  image:
-    registry: ghcr.io
-    repository: immich-app/postgres
-    tag: 14-vectorchord0.3.0-pgvectors0.3.0
-  clusterDomain: cluster.drik.it
-  primary:
-    resources:
-      requests:
-        cpu: 500m
-        memory: 3Gi
-      limits:
-        memory: 3Gi
-  global:
-    postgresql:
-      auth:
-        postgresPassword: ""
-        username: "immich"
-        password: ""
-        database: "immich"
-        existingSecret: "immich-secrets"
-        secretKeys:
-          adminPasswordKey: db_password_admin
-          userPasswordKey: db_password
-          replicationPasswordKey: ""
-
-redis:
-  global:
-    security:
-      allowInsecureImages: true
-  enabled: true
-  image:
-    repository: bitnamilegacy/redis
-  clusterDomain: cluster.drik.it
-  auth:
-    enabled: false
-  master:
-    resources:
-      requests:
-        cpu: 100m
-        memory: 256Mi
-      limits:
-        memory: 256Mi
 
 server:
   enabled: true
