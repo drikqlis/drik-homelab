@@ -11,13 +11,16 @@ trap 'rm -f "$tmp"' EXIT
 backup() {  # kind source unix-time
     [ -n "$3" ] && printf 'host_backup_timestamp_seconds{host="%s",kind="%s",source="%s"} %d\n' "$host" "$1" "$2" "$3"
 }
+failed() {  # what source: this check itself didn't work
+    printf 'host_backup_check_failed{host="%s",check="%s",source="%s"} 1\n' "$host" "$1" "$2"
+}
 
 {
 # off-site: newest restic snapshot per repo on Google Drive
 for repo in {{ node_metrics_restic_hosts | join(' ') }}; do
     t=$(timeout 600 restic -r "rclone:gdrive:restic/$repo" snapshots --latest 1 --no-lock --json 2>/dev/null \
         | jq -r 'max_by(.time).time // empty')
-    backup restic "$repo" "$([ -n "$t" ] && date -d "$t" +%s)"
+    if [ -n "$t" ]; then backup restic "$repo" "$(date -d "$t" +%s)"; else failed restic "$repo"; fi
 done
 
 # nas-1 copies: newest snapshot that syncoid brought from each host
@@ -33,8 +36,9 @@ for f in /mnt/backup/*/openbao.snap; do
     [ -e "$f" ] && backup openbao "$(basename "$(dirname "$f")")" "$(stat -c %Y "$f")"
 done
 
-timeout 300 rclone about gdrive: --json 2>/dev/null | jq -r --arg h "$host" \
-    '"host_gdrive_total_bytes{host=\"\($h)\"} \(.total)\nhost_gdrive_used_bytes{host=\"\($h)\"} \(.used)"'
+timeout 300 rclone about gdrive: --json 2>/dev/null | jq -er --arg h "$host" \
+    '"host_gdrive_total_bytes{host=\"\($h)\"} \(.total)\nhost_gdrive_used_bytes{host=\"\($h)\"} \(.used)"' \
+    || failed gdrive gdrive
 
 printf 'host_backups_timestamp_seconds{host="%s"} %d\n' "$host" "$(date +%s)"
 } >"$tmp"

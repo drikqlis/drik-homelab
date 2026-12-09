@@ -61,13 +61,18 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.host }} is down (no answer from its node exporter)"
+        # also: a node exporter without the script's file, or one that can't read it
         - alert: HostMetricsStale
-          expr: time() - host_metrics_timestamp_seconds > 900 or time() - host_backups_timestamp_seconds > 3 * 3600
-          for: 10m
+          expr: >-
+            time() - host_metrics_timestamp_seconds > 900
+            or time() - host_backups_timestamp_seconds > 3 * 3600
+            or (up{job="node-exporter"} == 1 unless on (instance) host_metrics_timestamp_seconds)
+            or node_textfile_scrape_error == 1
+          for: 15m
           labels:
             notify: signal
           annotations:
-            summary: "{{ $labels.host }}: its metrics script stopped running"
+            summary: "{{ $labels.instance }}: host metrics script not running or its file unreadable"
         - alert: UnitFailed
           expr: host_systemd_unit_failed == 1
           for: 10m
@@ -97,6 +102,21 @@ spec:
             notify: signal
           annotations:
             summary: "Backup {{ $labels.kind }} of {{ $labels.source }}: newest copy is {{ $value | humanizeDuration }} old"
+        - alert: BackupCheckFailed
+          expr: host_backup_check_failed == 1
+          for: 2h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Can't check the {{ $labels.check }} backup of {{ $labels.source }} (Google Drive not answering?)"
+        # a backup (or disk below) that was there in the last 2 days and is gone now
+        - alert: BackupMissing
+          expr: max_over_time(host_backup_timestamp_seconds{kind!="restic"}[2d]) unless host_backup_timestamp_seconds
+          for: 2h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Backup {{ $labels.kind }} of {{ $labels.source }} has disappeared"
         - alert: GoogleDriveFull
           expr: host_gdrive_used_bytes / host_gdrive_total_bytes > 0.85
           for: 1h
@@ -118,6 +138,13 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: SMART says the disk is failing"
+        - alert: DiskMissing
+          expr: max_over_time(smartctl_device_smart_status[2d]) unless smartctl_device_smart_status
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: disk no longer seen"
         - alert: DiskErrorsGrowing
           expr: increase(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"}[1d]) > 0
           labels:
