@@ -1,0 +1,9 @@
+[Unit]
+Description=Write backup ages and Google Drive space for node exporter
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

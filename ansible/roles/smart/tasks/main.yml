@@ -36,6 +36,33 @@
         - "smart : Daemon reload"
         - "smart : Restart smartd"
 
+- name: SMART exporter for monitoring
+  when: node_metrics_enabled | bool
+  block:
+    - name: Ensure smartctl exporter is installed
+      community.general.pacman:
+        name: prometheus-smartctl-exporter
+        state: present
+
+    - name: Make sure smartctl exporter drop-in dir is present
+      ansible.builtin.file:
+        path: /etc/systemd/system/prometheus-smartctl-exporter.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      when: ansible_facts['virtualization_role'] == 'guest'
+
+    - name: Let smartctl exporter run in VMs with passed-through disks
+      ansible.builtin.copy:
+        content: "[Unit]\nConditionVirtualization=\n"
+        dest: /etc/systemd/system/prometheus-smartctl-exporter.service.d/vm.conf
+        owner: root
+        group: root
+        mode: "0644"
+      when: ansible_facts['virtualization_role'] == 'guest'
+      notify: "smart : Daemon reload"
+
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers
 
@@ -44,3 +71,12 @@
     name: smartd
     enabled: true
     state: started
+
+- name: Enable smartctl exporter
+  ansible.builtin.systemd:
+    name: prometheus-smartctl-exporter
+    state: started
+    enabled: true
+  when: node_metrics_enabled | bool
+  # units come with the package or the template, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"

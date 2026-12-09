@@ -1,0 +1,76 @@
+---
+
+# the cluster can't see the inventory: the scrape list is generated here and committed
+- name: Generate the monitoring's scrape list of the servers
+  ansible.builtin.template:
+    src: scrapes-hosts.yaml.j2
+    dest: "{{ playbook_dir }}/../kubernetes/apps/monitoring/scrapes-hosts.yaml"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Make sure the textfile directory is present
+  ansible.builtin.file:
+    path: "{{ node_metrics_textfile_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add metrics scripts
+  ansible.builtin.template:
+    src: "{{ item }}.sh.j2"
+    dest: "/usr/local/bin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ ['node-metrics'] + (['node-metrics-backups'] if node_metrics_backups | bool else []) }}"
+
+- name: Add metrics units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ ['node-metrics.service', 'node-metrics.timer'] + (['node-metrics-backups.service', 'node-metrics-backups.timer'] if node_metrics_backups | bool else []) }}"
+  notify: "node_metrics : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable metrics timers
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ ['node-metrics.timer'] + (['node-metrics-backups.timer'] if node_metrics_backups | bool else []) }}"
+  # units come with the package or the template, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Node exporter (hosts outside Kubernetes)
+  when: node_metrics_exporter | bool
+  block:
+    - name: Ensure node exporter is installed
+      community.general.pacman:
+        name: prometheus-node-exporter
+        state: present
+
+    - name: Configure node exporter
+      ansible.builtin.copy:
+        content: |
+          NODE_EXPORTER_ARGS="--collector.textfile.directory={{ node_metrics_textfile_dir }}"
+        dest: /etc/conf.d/prometheus-node-exporter
+        owner: root
+        group: root
+        mode: "0644"
+      notify: "node_metrics : Restart node exporter"
+
+    - name: Enable node exporter
+      ansible.builtin.systemd:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+      # units come with the package or the template, not there yet in check mode
+      ignore_errors: "{{ ansible_check_mode }}"

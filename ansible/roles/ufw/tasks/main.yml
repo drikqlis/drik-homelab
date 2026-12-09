@@ -58,6 +58,19 @@
   notify:
     - "ufw : Restart ufw"
 
+- name: Configure ufw rules for metrics, scraped from the Kubernetes nodes
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.0 }}"
+    proto: tcp
+    src: "{{ item.1 }}"
+  loop: "{{ ufw_metrics_ports | product(node_metrics_scrapers) | list }}"
+  vars:
+    ufw_metrics_ports: "{{ (['9100'] if node_metrics_exporter | bool else []) + (['9633'] if smart_enabled | bool and node_metrics_enabled | bool else []) }}"
+  when: node_metrics_enabled | bool
+  notify:
+    - "ufw : Restart ufw"
+
 - name: Enable ufw logging
   community.general.ufw:
     logging: true

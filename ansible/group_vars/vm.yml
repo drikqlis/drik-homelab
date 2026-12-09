@@ -7,5 +7,6 @@ kvm_enabled: false
 network_interface: enp1s0
 zfs_unlock_enabled: true
 zfs_maintenance_enabled: true
+node_metrics_enabled: true
 boot_configure_enabled: true
 installation_secure_boot_microsoft_keys: false

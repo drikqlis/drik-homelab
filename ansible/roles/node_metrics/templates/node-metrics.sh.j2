@@ -1,0 +1,38 @@
+#!/bin/bash
+# Host metrics for node exporter's textfile collector (docs/monitoring.md)
+set -uo pipefail
+dir={{ node_metrics_textfile_dir }}
+host=$(hostname)
+tmp=$(mktemp "$dir/.node-metrics.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+{
+zpool list -Hp -o name,size,alloc,health | while read -r pool size alloc health; do
+    printf 'host_zpool_size_bytes{host="%s",zpool="%s"} %s\n' "$host" "$pool" "$size"
+    printf 'host_zpool_allocated_bytes{host="%s",zpool="%s"} %s\n' "$host" "$pool" "$alloc"
+    printf 'host_zpool_online{host="%s",zpool="%s",health="%s"} %d\n' "$host" "$pool" "$health" "$([ "$health" = ONLINE ] && echo 1 || echo 0)"
+done
+
+failed=$(systemctl list-units --failed --plain --no-legend | awk '{print $1}')
+printf 'host_systemd_failed_units{host="%s"} %d\n' "$host" "$(grep -c . <<<"$failed")"
+for unit in $failed; do
+    printf 'host_systemd_unit_failed{host="%s",unit="%s"} 1\n' "$host" "$unit"
+done
+{% if openbao_enabled | bool %}
+
+# this node: sealed (or not answering), Raft position (the copy must keep up), certificate end
+status=$(BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt \
+    BAO_CLIENT_CERT=/etc/openbao/tls.crt BAO_CLIENT_KEY=/etc/openbao/tls.key \
+    timeout 20 bao status -format=json 2>/dev/null)
+printf 'host_openbao_sealed{host="%s"} %d\n' "$host" "$([ "$(jq -r .sealed <<<"$status")" = false ] && echo 0 || echo 1)"
+index=$(jq -r '.raft_committed_index // empty' <<<"$status" 2>/dev/null)
+[ -n "$index" ] && printf 'host_openbao_raft_committed_index{host="%s"} %s\n' "$host" "$index"
+end=$(openssl x509 -noout -enddate -in /etc/openbao/tls.crt 2>/dev/null | cut -d= -f2)
+[ -n "$end" ] && printf 'host_openbao_cert_expiry_timestamp_seconds{host="%s"} %d\n' "$host" "$(date -d "$end" +%s)"
+{% endif %}
+
+printf 'host_metrics_timestamp_seconds{host="%s"} %d\n' "$host" "$(date +%s)"
+} >"$tmp"
+
+chmod 0644 "$tmp"
+mv "$tmp" "$dir/node-metrics.prom"

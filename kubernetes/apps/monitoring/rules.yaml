@@ -44,20 +44,133 @@ spec:
             notify: signal
           annotations:
             summary: "Volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full"
-        - alert: NodeDiskFull
-          expr: 1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} > 0.85
-          for: 15m
-          labels:
-            notify: signal
-          annotations:
-            summary: "Disk of {{ $labels.instance }} is {{ $value | humanizePercentage }} full"
         - alert: ScrapeFailing
-          expr: up == 0
+          expr: up == 0 unless up{job="node-exporter", host!=""}
           for: 15m
           labels:
             notify: signal
           annotations:
             summary: "Metrics of {{ $labels.job }} on {{ $labels.instance }} can't be read"
+    # servers: ansible role node_metrics (host_* from its scripts), smartctl exporter
+    - name: servers
+      rules:
+        - alert: HostDown
+          expr: up{job="node-exporter", host!=""} == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} is down (no answer from its node exporter)"
+        # also: a node exporter without the script's file, or one that can't read it
+        - alert: HostMetricsStale
+          expr: >-
+            time() - host_metrics_timestamp_seconds > 900
+            or time() - host_backups_timestamp_seconds > 3 * 3600
+            or (up{job="node-exporter"} == 1 unless on (instance) host_metrics_timestamp_seconds)
+            or node_textfile_scrape_error == 1
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.instance }}: host metrics script not running or its file unreadable"
+        - alert: UnitFailed
+          expr: host_systemd_unit_failed == 1
+          for: 10m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }}: {{ $labels.unit }} failed"
+        - alert: PoolNotOnline
+          expr: host_zpool_online == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }}: ZFS pool {{ $labels.zpool }} is {{ $labels.health }}"
+        - alert: PoolFull
+          expr: host_zpool_allocated_bytes / host_zpool_size_bytes > 0.85
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }}: ZFS pool {{ $labels.zpool }} is {{ $value | humanizePercentage }} full"
+        # restic runs once a day and can take hours; the rest are copied nightly
+        - alert: BackupTooOld
+          expr: (time() - host_backup_timestamp_seconds{kind="restic"} > 48 * 3600) or (time() - host_backup_timestamp_seconds{kind!="restic"} > 36 * 3600)
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Backup {{ $labels.kind }} of {{ $labels.source }}: newest copy is {{ $value | humanizeDuration }} old"
+        - alert: BackupCheckFailed
+          expr: host_backup_check_failed == 1
+          for: 2h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Can't check the {{ $labels.check }} backup of {{ $labels.source }} (Google Drive not answering?)"
+        # a backup (or disk below) that was there in the last 2 days and is gone now
+        - alert: BackupMissing
+          expr: max_over_time(host_backup_timestamp_seconds{kind!="restic"}[2d]) unless host_backup_timestamp_seconds
+          for: 2h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Backup {{ $labels.kind }} of {{ $labels.source }} has disappeared"
+        - alert: GoogleDriveFull
+          expr: host_gdrive_used_bytes / host_gdrive_total_bytes > 0.85
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Google Drive (backups) is {{ $value | humanizePercentage }} full"
+        - alert: OpenBaoSealed
+          expr: host_openbao_sealed == 1
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "OpenBao on {{ $labels.host }} is sealed or not answering"
+        # bm-2 is a Raft non-voter copy of bm-1: its position must move whenever bm-1's does
+        - alert: OpenBaoCopyBehind
+          expr: changes(host_openbao_raft_committed_index[1h]) == 0 and on () max(changes(host_openbao_raft_committed_index[1h])) > 0
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "OpenBao on {{ $labels.host }} stopped following the others (no new writes for an hour)"
+        - alert: OpenBaoCertExpiring
+          expr: host_openbao_cert_expiry_timestamp_seconds - time() < 30 * 86400
+          labels:
+            notify: signal
+          annotations:
+            summary: "OpenBao certificate of {{ $labels.host }} expires in {{ $value | humanizeDuration }}"
+        - alert: DiskFailing
+          expr: smartctl_device_smart_status == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: SMART says the disk is failing"
+        - alert: DiskMissing
+          expr: max_over_time(smartctl_device_smart_status[2d]) unless smartctl_device_smart_status
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: disk no longer seen"
+        - alert: DiskErrorsGrowing
+          expr: increase(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"}[1d]) > 0
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: {{ $labels.attribute_name }} grew by {{ $value }} in a day"
+        - alert: NvmeErrors
+          expr: increase(smartctl_device_media_errors[1d]) > 0 or smartctl_device_critical_warning > 0
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: NVMe media errors or critical warning"
     - name: apps
       rules:
         - alert: ArgoAppUnhealthy
@@ -94,3 +207,31 @@ spec:
             notify: signal
           annotations:
             summary: "Certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+    # metrics the alerts above rely on: if one disappears (renamed by an upgrade, scrape removed), its alerts go silent
+    - name: watchdog
+      rules:
+        - alert: MetricsMissing
+          expr: >-
+            label_set(absent(host_metrics_timestamp_seconds), "metric", "host_metrics_timestamp_seconds")
+            or label_set(absent(host_zpool_online), "metric", "host_zpool_online")
+            or label_set(absent(host_backups_timestamp_seconds), "metric", "host_backups_timestamp_seconds")
+            or label_set(absent(host_backup_timestamp_seconds), "metric", "host_backup_timestamp_seconds")
+            or label_set(absent(host_gdrive_total_bytes), "metric", "host_gdrive_total_bytes")
+            or label_set(absent(host_openbao_sealed), "metric", "host_openbao_sealed")
+            or label_set(absent(host_openbao_raft_committed_index), "metric", "host_openbao_raft_committed_index")
+            or label_set(absent(host_openbao_cert_expiry_timestamp_seconds), "metric", "host_openbao_cert_expiry_timestamp_seconds")
+            or label_set(absent(smartctl_device_smart_status), "metric", "smartctl_device_smart_status")
+            or label_set(absent(smartctl_device_attribute), "metric", "smartctl_device_attribute")
+            or label_set(absent(smartctl_device_media_errors), "metric", "smartctl_device_media_errors")
+            or label_set(absent(kube_node_status_condition), "metric", "kube_node_status_condition")
+            or label_set(absent(kube_cronjob_status_last_schedule_time), "metric", "kube_cronjob_status_last_schedule_time")
+            or label_set(absent(kubelet_volume_stats_used_bytes), "metric", "kubelet_volume_stats_used_bytes")
+            or label_set(absent(cnpg_collector_up), "metric", "cnpg_collector_up")
+            or label_set(absent(argocd_app_info), "metric", "argocd_app_info")
+            or label_set(absent(probe_success), "metric", "probe_success")
+            or label_set(absent(probe_ssl_earliest_cert_expiry), "metric", "probe_ssl_earliest_cert_expiry")
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Metric {{ $labels.metric }} is gone: the alerts using it can't fire"
