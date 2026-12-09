@@ -145,33 +145,50 @@ spec:
             notify: signal
           annotations:
             summary: "OpenBao certificate of {{ $labels.host }} expires in {{ $value | humanizeDuration }}"
+        # known bad disks stay in use: the SMART alerts fire on change only (a day ago vs now) and clear a day later.
+        # Comparing with offset, not increase(): increase() counts a new series from 0.
         - alert: DiskFailing
-          expr: smartctl_device_smart_status == 0
+          expr: smartctl_device_smart_status == 0 and smartctl_device_smart_status offset 1d == 1
           for: 5m
           labels:
             notify: signal
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: SMART says the disk is failing"
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}{{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }} ({{ . | first | label "disk" }}){{ end }}: SMART verdict changed to FAILING
         - alert: DiskMissing
           expr: max_over_time(smartctl_device_smart_status[2d]) unless smartctl_device_smart_status
           for: 30m
           labels:
             notify: signal
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: disk no longer seen"
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}{{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }} ({{ . | first | label "disk" }}){{ end }}: disk no longer seen
         - alert: DiskErrorsGrowing
-          # offset, not increase(): increase() counts a new series from 0, so existing errors fired on the first day
           expr: (smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"} - smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"} offset 1d) > 0
           labels:
             notify: signal
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: {{ $labels.attribute_name }} grew by {{ $value }} in a day"
-        - alert: NvmeErrors
-          expr: (smartctl_device_media_errors - smartctl_device_media_errors offset 1d) > 0 or smartctl_device_critical_warning > 0
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}{{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }} ({{ . | first | label "disk" }}){{ end }}: {{ $value }} more
+              {{ if eq $labels.attribute_name "Reallocated_Sector_Ct" }}bad sectors replaced by spares
+              {{- else if eq $labels.attribute_name "Current_Pending_Sector" }}sectors waiting to be replaced
+              {{- else if eq $labels.attribute_name "Offline_Uncorrectable" }}unreadable sectors
+              {{- else }}read errors it could not correct{{ end }} in a day
+        - alert: NvmeMediaErrorsGrowing
+          expr: (smartctl_device_media_errors - smartctl_device_media_errors offset 1d) > 0
           labels:
             notify: signal
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: NVMe media errors or critical warning"
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}{{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }} ({{ . | first | label "disk" }}){{ end }}: {{ $value }} more media errors (data it could not read back) in a day
+        # bits: 1 spare space low, 2 temperature, 4 reliability degraded, 8 read-only, 16 backup power failed
+        - alert: NvmeWarningChanged
+          expr: smartctl_device_critical_warning > 0 and smartctl_device_critical_warning != smartctl_device_critical_warning offset 1d
+          labels:
+            notify: signal
+          annotations:
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}{{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }} ({{ . | first | label "disk" }}){{ end }}: new NVMe critical warning {{ $value }} (1 spare space low, 2 too hot, 4 reliability degraded, 8 read-only)
     - name: apps
       rules:
         - alert: ArgoAppUnhealthy

@@ -30,6 +30,25 @@ index=$(jq -r '.raft_committed_index // empty' <<<"$status" 2>/dev/null)
 end=$(openssl x509 -noout -enddate -in /etc/openbao/tls.crt 2>/dev/null | cut -d= -f2)
 [ -n "$end" ] && printf 'host_openbao_cert_expiry_timestamp_seconds{host="%s"} %d\n' "$host" "$(date -d "$end" +%s)"
 {% endif %}
+{% if smart_enabled | bool %}
+
+# a readable name per disk for the SMART alerts: size, type, model, what uses it, serial
+pools=$(zpool status -LP 2>/dev/null)
+vms=$(for vm in $(virsh list --name 2>/dev/null); do
+    virsh domblklist "$vm" --details | awk '$2 == "disk" || $2 == "lun" {print $4}' | while read -r src; do echo "$vm $(readlink -f "$src")"; done
+done)
+lsblk -dbJ -o NAME,TYPE,ROTA,SIZE,TRAN,SERIAL,MODEL | jq -r '.blockdevices[] | select(.type == "disk" and (.tran == "sata" or .tran == "sas" or .tran == "nvme"))
+    | [.name, .tran, .rota, .size, .serial // "", .model // ""] | @tsv' |
+while IFS=$'\t' read -r name tran rota size serial model; do
+    if [ "$tran" = nvme ]; then kind="NVMe SSD"; elif [ "$rota" = true ]; then kind=HDD; else kind=SSD; fi
+    if ((size >= 10**12)); then size="$(((size + 5 * 10**11) / 10**12)) TB"; else size="$(((size + 5 * 10**8) / 10**9)) GB"; fi
+    use=$(awk -v d="/dev/$name" '/^ *pool:/ {p = ($2 == "arch" ? "system disk" : "pool " $2)} index($1, d) == 1 {print p; exit}' <<<"$pools")
+    [ -n "$use" ] || use=$(awk -v d="/dev/$name" '$2 == d {print "VM " $1; exit}' <<<"$vms")
+    desc="$size $kind $model${use:+, $use}${serial:+, serial $serial}"
+    [ "$tran" = nvme ] && name=${name%n[0-9]}
+    printf 'host_disk_info{host="%s",device="%s",disk="%s"} 1\n' "$host" "$name" "$desc"
+done
+{% endif %}
 
 printf 'host_metrics_timestamp_seconds{host="%s"} %d\n' "$host" "$(date +%s)"
 } >"$tmp"
