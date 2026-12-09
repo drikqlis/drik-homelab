@@ -20,11 +20,15 @@ for unit in $failed; do
 done
 {% if openbao_enabled | bool %}
 
-# sealed, or not answering
-sealed=$(BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt \
+# this node: sealed (or not answering), Raft position (the copy must keep up), certificate end
+status=$(BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt \
     BAO_CLIENT_CERT=/etc/openbao/tls.crt BAO_CLIENT_KEY=/etc/openbao/tls.key \
-    timeout 20 bao status -format=json 2>/dev/null | jq -r .sealed)
-printf 'host_openbao_sealed{host="%s"} %d\n' "$host" "$([ "$sealed" = false ] && echo 0 || echo 1)"
+    timeout 20 bao status -format=json 2>/dev/null)
+printf 'host_openbao_sealed{host="%s"} %d\n' "$host" "$([ "$(jq -r .sealed <<<"$status")" = false ] && echo 0 || echo 1)"
+index=$(jq -r '.raft_committed_index // empty' <<<"$status" 2>/dev/null)
+[ -n "$index" ] && printf 'host_openbao_raft_committed_index{host="%s"} %s\n' "$host" "$index"
+end=$(openssl x509 -noout -enddate -in /etc/openbao/tls.crt 2>/dev/null | cut -d= -f2)
+[ -n "$end" ] && printf 'host_openbao_cert_expiry_timestamp_seconds{host="%s"} %d\n' "$host" "$(date -d "$end" +%s)"
 {% endif %}
 
 printf 'host_metrics_timestamp_seconds{host="%s"} %d\n' "$host" "$(date +%s)"

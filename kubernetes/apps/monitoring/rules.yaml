@@ -131,6 +131,20 @@ spec:
             notify: signal
           annotations:
             summary: "OpenBao on {{ $labels.host }} is sealed or not answering"
+        # bm-2 is a Raft non-voter copy of bm-1: its position must move whenever bm-1's does
+        - alert: OpenBaoCopyBehind
+          expr: changes(host_openbao_raft_committed_index[1h]) == 0 and on () max(changes(host_openbao_raft_committed_index[1h])) > 0
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "OpenBao on {{ $labels.host }} stopped following the others (no new writes for an hour)"
+        - alert: OpenBaoCertExpiring
+          expr: host_openbao_cert_expiry_timestamp_seconds - time() < 30 * 86400
+          labels:
+            notify: signal
+          annotations:
+            summary: "OpenBao certificate of {{ $labels.host }} expires in {{ $value | humanizeDuration }}"
         - alert: DiskFailing
           expr: smartctl_device_smart_status == 0
           for: 5m
