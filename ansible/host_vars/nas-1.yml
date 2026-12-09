@@ -64,6 +64,8 @@ restic_backup_dirs: "/mnt/cloud /mnt/kube-hdd /mnt/other-hdd /mnt/backup"
 restic_exclude:
   # aurutils package repo, rebuildable
   - /mnt/kube-hdd/pvc-cdfebc46-ffa4-4a72-8f03-9626624672e0
+  # VictoriaMetrics (monitoring/vmsingle-vm): the syncoid copy on nas-1 is enough
+  - /mnt/backup/kube-5/pvc-edd2ccf5-55d6-4f0c-a616-83604bc9d56f
 restic_backup_run_hour: "3:00"
 
 opnsense_backup_enabled: true
