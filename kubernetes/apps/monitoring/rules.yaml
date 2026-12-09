@@ -207,3 +207,31 @@ spec:
             notify: signal
           annotations:
             summary: "Certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+    # metrics the alerts above rely on: if one disappears (renamed by an upgrade, scrape removed), its alerts go silent
+    - name: watchdog
+      rules:
+        - alert: MetricsMissing
+          expr: >-
+            label_set(absent(host_metrics_timestamp_seconds), "metric", "host_metrics_timestamp_seconds")
+            or label_set(absent(host_zpool_online), "metric", "host_zpool_online")
+            or label_set(absent(host_backups_timestamp_seconds), "metric", "host_backups_timestamp_seconds")
+            or label_set(absent(host_backup_timestamp_seconds), "metric", "host_backup_timestamp_seconds")
+            or label_set(absent(host_gdrive_total_bytes), "metric", "host_gdrive_total_bytes")
+            or label_set(absent(host_openbao_sealed), "metric", "host_openbao_sealed")
+            or label_set(absent(host_openbao_raft_committed_index), "metric", "host_openbao_raft_committed_index")
+            or label_set(absent(host_openbao_cert_expiry_timestamp_seconds), "metric", "host_openbao_cert_expiry_timestamp_seconds")
+            or label_set(absent(smartctl_device_smart_status), "metric", "smartctl_device_smart_status")
+            or label_set(absent(smartctl_device_attribute), "metric", "smartctl_device_attribute")
+            or label_set(absent(smartctl_device_media_errors), "metric", "smartctl_device_media_errors")
+            or label_set(absent(kube_node_status_condition), "metric", "kube_node_status_condition")
+            or label_set(absent(kube_cronjob_status_last_schedule_time), "metric", "kube_cronjob_status_last_schedule_time")
+            or label_set(absent(kubelet_volume_stats_used_bytes), "metric", "kubelet_volume_stats_used_bytes")
+            or label_set(absent(cnpg_collector_up), "metric", "cnpg_collector_up")
+            or label_set(absent(argocd_app_info), "metric", "argocd_app_info")
+            or label_set(absent(probe_success), "metric", "probe_success")
+            or label_set(absent(probe_ssl_earliest_cert_expiry), "metric", "probe_ssl_earliest_cert_expiry")
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Metric {{ $labels.metric }} is gone: the alerts using it can't fire"
