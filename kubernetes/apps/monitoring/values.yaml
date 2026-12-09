@@ -168,6 +168,22 @@ prometheus-node-exporter:
     limits:
       memory: 64Mi
 
+kubeApiServer:
+  vmScrape:
+    spec:
+      endpoints:
+        - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          port: https
+          scheme: https
+          tlsConfig:
+            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            serverName: kubernetes
+          # histogram buckets were 55 % of all series and nothing uses them; _sum and _count stay
+          metricRelabelConfigs:
+            - action: drop
+              source_labels: [__name__]
+              regex: .+_bucket
+
 # kubeadm binds these to localhost
 kubeControllerManager:
   enabled: false
