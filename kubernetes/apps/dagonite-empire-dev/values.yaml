@@ -16,47 +16,8 @@ resources:
   limits:
     memory: 512Mi
 
-global:
-  postgresql:
-    auth:
-      username: dagonite
-      database: dagonitedb
-      existingSecret: dagonite-empire-dev-db-secrets
-      secretKeys:
-        adminPasswordKey: db_password_admin
-        userPasswordKey: db_password
-
 postgresql:
-  image:
-    registry: ghcr.io
-    repository: drikqlis/postgresql-pgvector
-    tag: "16"
-    pullPolicy: Always
-  global:
-    security:
-      allowInsecureImages: true
-  clusterDomain: cluster.drik.it
-  primary:
-    resources:
-      requests:
-        cpu: 250m
-        memory: 256Mi
-      limits:
-        memory: 256Mi
-    persistence:
-      enabled: true
-      size: 10Gi
-    initdb:
-      scripts:
-        01-enable-pgvector.sql: |
-          CREATE EXTENSION IF NOT EXISTS vector;
-  readReplicas:
-    resources:
-      requests:
-        cpu: 250m
-        memory: 256Mi
-      limits:
-        memory: 256Mi
+  enabled: false
 
 persistence:
   upload:

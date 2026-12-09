@@ -55,18 +55,3 @@ spec:
       encoding: UTF8
       localeCollate: en_US.UTF-8
       localeCType: en_US.UTF-8
-      import:
-        type: microservice
-        databases:
-          - dagonitedb
-        source:
-          externalCluster: old
-  externalClusters:
-    - name: old
-      connectionParameters:
-        host: dagonite-empire-dev-postgresql
-        user: postgres
-        dbname: dagonitedb
-      password:
-        name: dagonite-empire-dev-db-secrets
-        key: db_password_admin
