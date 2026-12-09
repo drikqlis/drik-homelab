@@ -28,7 +28,7 @@ victoria-metrics-operator:
 
 vmsingle:
   spec:
-    retentionPeriod: 90d
+    retentionPeriod: 60d
     storage:
       storageClassName: localpv-nvme
       resources:
