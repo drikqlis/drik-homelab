@@ -16,9 +16,6 @@ resources:
   limits:
     memory: 512Mi
 
-postgresql:
-  enabled: false
-
 persistence:
   upload:
     enabled: true
