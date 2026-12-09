@@ -10,6 +10,7 @@ restic cat config >/dev/null 2>&1 || restic init || exit 1
 restic backup \
     --verbose \
     --exclude-caches \
+    --no-scan \
 {% for path in restic_exclude %}
     --exclude '{{ path }}' \
 {% endfor %}
