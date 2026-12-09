@@ -144,7 +144,7 @@ spec:
   vmProberSpec:
     url: blackbox-exporter.monitoring.svc:9115
   targets:
-    staticConfig:
+    static:
       targets:
         - https://argo.drik.it
         - https://aur.drik.it
