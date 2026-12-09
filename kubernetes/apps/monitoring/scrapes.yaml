@@ -34,6 +34,104 @@ spec:
         - targetLabel: job
           replacement: argocd
 ---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: external-secrets
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - external-secrets
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: external-secrets
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: external-secrets
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cert-manager
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - cert-manager
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cert-manager
+  podMetricsEndpoints:
+    - port: http-metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: cert-manager
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: envoy
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - envoy-gateway
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+      app.kubernetes.io/component: proxy
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+      relabelConfigs:
+        - targetLabel: job
+          replacement: envoy
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: envoy-gateway
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - envoy-gateway
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gateway-helm
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: envoy-gateway
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: authentik
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - authentik
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [authentik, authentik-outpost-ldap]
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: authentik
+    - port: http-metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: authentik
+---
 # every HTTPRoute host, through the gateways
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
