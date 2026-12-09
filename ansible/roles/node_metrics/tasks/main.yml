@@ -1,12 +1,14 @@
 ---
 
-# the scrape list is in Kubernetes, so a new or moved server must be added there by hand
-- name: Check that the monitoring scrapes this host
-  ansible.builtin.assert:
-    that: (network_config.ipv4 | split('/') | first) ~ ':' ~ item in lookup('ansible.builtin.file', playbook_dir ~ '/../kubernetes/apps/monitoring/scrapes.yaml')
-    fail_msg: "Add {{ network_config.ipv4 | split('/') | first }}:{{ item }} to kubernetes/apps/monitoring/scrapes.yaml (VMStaticScrape)"
-    quiet: true
-  loop: "{{ (['9100'] if node_metrics_exporter | bool else []) + (['9633'] if smart_enabled | bool else []) }}"
+# the cluster can't see the inventory: the scrape list is generated here and committed
+- name: Generate the monitoring's scrape list of the servers
+  ansible.builtin.template:
+    src: scrapes-hosts.yaml.j2
+    dest: "{{ playbook_dir }}/../kubernetes/apps/monitoring/scrapes-hosts.yaml"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  run_once: true
 
 - name: Make sure the textfile directory is present
   ansible.builtin.file:
