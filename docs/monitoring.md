@@ -6,6 +6,7 @@ Metrics, dashboards and alerts for the cluster. Alerts worth acting on go to the
 - `kubernetes/apps/blackbox-exporter`: opens every site for the `sites` probe (`monitoring/scrapes.yaml`), through the gateways, like a browser at home.
 - Scraped: kubelet, cAdvisor, API server, CoreDNS, kube-state-metrics, node exporter, CloudNativePG pods, Argo CD's application controller, External Secrets, cert-manager, the Envoy proxies (`/stats/prometheus`) and Envoy Gateway, authentik (server, worker, LDAP outpost), the sites (`monitoring/scrapes.yaml`). Not yet: Cilium (needs its own config change), app metrics of other apps. Not: etcd, scheduler, controller manager, kube-proxy (kubeadm binds them to localhost).
 - https://grafana.drik.it (internal), login with authentik, group `kube-apiserver-admins` (`opentofu/authentik/grafana.tf`, public client with PKCE; gotcha: a new authentik provider gets no `grant_types`, so set them, else "Invalid grant_type for provider"). Dashboards: see below. Local admin only for a port-forward: Secret `grafana-admin`, made once by External Secrets.
+- Backup: the metrics volume has the usual ZFS snapshots and nightly syncoid copy to nas-1, but is left out of nas-1's restic upload to Google Drive (`restic_exclude` in `ansible/host_vars/nas-1.yml`; a new volume, e.g. after a rebuild, needs its path updated there). Its fill level is covered by the VolumeFull alert.
 - The chart's own dashboards and rules are off: its sync job would fetch them from GitHub's newest version on every deploy.
 
 ## Dashboards
