@@ -1,9 +1,6 @@
 fullnameOverride: blackbox-exporter
 revisionHistoryLimit: 3
 
-nodeSelector:
-  kubernetes.io/hostname: kube-5
-
 resources:
   requests:
     cpu: 10m

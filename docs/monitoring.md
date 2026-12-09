@@ -2,7 +2,7 @@
 
 Metrics, dashboards and alerts for the cluster. Alerts worth acting on go to the Signal group `drik-alarms`, sent by the alarm number.
 
-- `kubernetes/apps/monitoring`: chart victoria-metrics-k8s-stack: VictoriaMetrics (single, 90 days, 30 GiB on kube-5), vmagent, vmalert, Alertmanager, Grafana, kube-state-metrics, node exporter on every node. Everything except node exporter runs on kube-5.
+- `kubernetes/apps/monitoring`: chart victoria-metrics-k8s-stack: VictoriaMetrics (single, 90 days, 30 GiB), vmagent, vmalert, Alertmanager, Grafana, kube-state-metrics, node exporter on every node. No node pins: the scheduler places them; VictoriaMetrics stays where its local volume was first made.
 - `kubernetes/apps/blackbox-exporter`: opens every site for the `sites` probe (`monitoring/scrapes.yaml`), through the gateways, like a browser at home.
 - Scraped: kubelet, cAdvisor, API server, CoreDNS, kube-state-metrics, node exporter, CloudNativePG pods, Argo CD's application controller, the sites. Not: etcd, scheduler, controller manager, kube-proxy (kubeadm binds them to localhost).
 - https://grafana.drik.it (internal), login with authentik, group `kube-apiserver-admins` (`opentofu/authentik/grafana.tf`, public client with PKCE). Dashboards come from grafana.com at fixed revisions (`grafana.dashboards` in values). Local admin only for a port-forward: Secret `grafana-admin`, made once by External Secrets.

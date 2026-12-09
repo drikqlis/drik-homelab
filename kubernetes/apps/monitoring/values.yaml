@@ -19,8 +19,6 @@ victoria-metrics-operator:
   crds:
     cleanup:
       enabled: false
-  nodeSelector:
-    kubernetes.io/hostname: kube-5
   resources:
     requests:
       cpu: 20m
@@ -31,8 +29,6 @@ victoria-metrics-operator:
 vmsingle:
   spec:
     retentionPeriod: 90d
-    nodeSelector:
-      kubernetes.io/hostname: kube-5
     storage:
       storageClassName: localpv-nvme
       resources:
@@ -47,8 +43,6 @@ vmsingle:
 
 vmagent:
   spec:
-    nodeSelector:
-      kubernetes.io/hostname: kube-5
     resources:
       requests:
         cpu: 50m
@@ -64,8 +58,6 @@ vmagent:
 
 vmalert:
   spec:
-    nodeSelector:
-      kubernetes.io/hostname: kube-5
     resources:
       requests:
         cpu: 20m
@@ -76,8 +68,6 @@ vmalert:
 
 alertmanager:
   spec:
-    nodeSelector:
-      kubernetes.io/hostname: kube-5
     secrets:
       - alertmanager-signal
     resources:
@@ -112,8 +102,6 @@ alertmanager:
 
 grafana:
   revisionHistoryLimit: 3
-  nodeSelector:
-    kubernetes.io/hostname: kube-5
   admin:
     existingSecret: grafana-admin
   testFramework:
@@ -212,8 +200,6 @@ grafana:
 
 kube-state-metrics:
   revisionHistoryLimit: 3
-  nodeSelector:
-    kubernetes.io/hostname: kube-5
   resources:
     requests:
       cpu: 10m
