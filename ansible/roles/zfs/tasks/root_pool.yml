@@ -1,0 +1,119 @@
+---
+
+- name: List existing datasets on root pool
+  ansible.builtin.command: zfs list -H -t fs -o name
+  changed_when: false
+  check_mode: false
+  register: zfs_root_datasets_list
+  when: zfs_root_datasets | length > 0
+
+- name: Read encryption of existing root pool datasets expecting encryption=off
+  ansible.builtin.command: zfs get -H -o value encryption {{ installation_drive.root_zpool }}/{{ item.name }}
+  loop: "{{ zfs_root_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - not (item.encryption | default(true))
+    - (installation_drive.root_zpool + '/' + item.name) in zfs_root_datasets_list.stdout_lines
+  changed_when: false
+  check_mode: false
+  register: zfs_root_datasets_encryption
+
+- name: Assert encryption matches on existing unencrypted root pool datasets
+  ansible.builtin.assert:
+    that:
+      - item.stdout | trim == 'off'
+    fail_msg: >-
+      Dataset {{ installation_drive.root_zpool }}/{{ item.item.name }} has encryption={{ item.stdout | trim }},
+      expected 'off' (recreate dataset and migrate data to change encryption).
+  loop: "{{ zfs_root_datasets_encryption.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: not (item.skipped | default(false))
+
+- name: Check mountpoints for missing root pool datasets are empty
+  ansible.builtin.find:
+    paths: "{{ item.mount_point }}"
+    file_type: any
+    hidden: true
+  loop: "{{ zfs_root_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: (installation_drive.root_zpool + '/' + item.name) not in zfs_root_datasets_list.stdout_lines
+  register: zfs_root_mountpoint_entries
+
+- name: Refuse creating a dataset over a non-empty directory
+  ansible.builtin.assert:
+    that:
+      - item.matched | default(0) == 0
+    fail_msg: >-
+      Mountpoint {{ item.item.mount_point }} already contains {{ item.matched }} entries;
+      move existing data out before creating {{ installation_drive.root_zpool }}/{{ item.item.name }}
+      so ZFS does not mount over and hide it.
+  loop: "{{ zfs_root_mountpoint_entries.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: not (item.skipped | default(false))
+
+- name: Configure ZFS module options
+  ansible.builtin.copy:
+    content: "options zfs {% for k, v in zfs_modprobe_options.items() %}{{ k }}={{ v }}{{ '' if loop.last else ' ' }}{% endfor %}\n"
+    dest: /etc/modprobe.d/zfs.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: zfs_modprobe_options | length > 0
+  notify: "zfs : Rebuild initramfs"
+
+- name: Apply root pool properties
+  community.general.zfs:
+    name: "{{ installation_drive.root_zpool }}"
+    state: present
+    extra_zfs_properties: "{{ zfs_root_pool_properties }}"
+  when: zfs_root_pool_properties | length > 0
+
+- name: Create root pool datasets
+  ansible.builtin.command:
+    cmd: >
+      zfs create
+      -o mountpoint={{ item.mount_point }}
+      {{ '-o encryption=off' if not (item.encryption | default(true)) else '' }}
+      {% for k, v in (item.properties | default({})).items() %}-o {{ k }}={{ v }} {% endfor %}
+      {{ installation_drive.root_zpool }}/{{ item.name }}
+  loop: "{{ zfs_root_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: (installation_drive.root_zpool + '/' + item.name) not in zfs_root_datasets_list.stdout_lines
+  register: zfs_root_datasets_created
+  changed_when: true
+
+- name: Apply properties to existing root pool datasets
+  community.general.zfs:
+    name: "{{ installation_drive.root_zpool }}/{{ item.name }}"
+    state: present
+    extra_zfs_properties: "{{ item.properties }}"
+  loop: "{{ zfs_root_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.properties is defined
+    - (installation_drive.root_zpool + '/' + item.name) in zfs_root_datasets_list.stdout_lines
+
+- name: Mount newly created root pool datasets
+  ansible.builtin.command: zfs mount -a
+  changed_when: true
+  when: zfs_root_datasets_created is defined and zfs_root_datasets_created.changed
+
+- name: Set mountpoint ownership on root pool datasets
+  ansible.builtin.file:
+    path: "{{ item.mount_point }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group | default(item.owner) }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop: "{{ zfs_root_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.owner is defined
+    - (installation_drive.root_zpool + '/' + item.name) in zfs_root_datasets_list.stdout_lines or not ansible_check_mode

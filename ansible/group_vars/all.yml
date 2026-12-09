@@ -56,6 +56,9 @@ ssh_client_enabled: false
 ufw_enabled: true
 sanoid_enabled: true
 zfs_additional_drives_enabled: false
+zfs_modprobe_options: {}
+zfs_root_pool_properties: {}
+zfs_root_datasets: []
 pacman_local_mirror_enabled: false
 steam_enabled: "{{ host_type == 'personal' }}"
 rgb_enabled: false

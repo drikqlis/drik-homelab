@@ -96,6 +96,18 @@
           when: zfs_additional_drives_enabled | bool and zfs_configure | default(false) | bool
           tags: [zfs]
 
+        - name: ZFS root pool configuration
+          ansible.builtin.import_role:
+            name: zfs
+            tasks_from: root_pool.yml
+          when:
+            - >
+              (zfs_modprobe_options | length > 0)
+              or (zfs_root_pool_properties | length > 0)
+              or (zfs_root_datasets | length > 0)
+            - zfs_configure | default(false) | bool
+          tags: [zfs]
+
         - name: ZFS scrub and trim timers
           ansible.builtin.import_role:
             name: zfs
