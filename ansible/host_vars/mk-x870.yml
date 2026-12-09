@@ -20,6 +20,51 @@ installation_secure_boot_enabled: false
 sanoid_enabled: true
 rgb_enabled: true
 
+zfs_modprobe_options:
+  zfs_arc_max: 8589934592
+  zfs_vdev_sync_read_max_active: 64
+  zfs_vdev_async_read_max_active: 16
+  zfs_vdev_sync_write_max_active: 32
+
+zfs_root_pool_properties:
+  atime: "off"
+
+zfs_root_datasets:
+  - name: models
+    mount_point: "/home/{{ user_name }}/models"
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+    encryption: false
+    snapshots_enabled: false
+    properties:
+      compression: "off"
+      recordsize: "1048576"
+      atime: "off"
+      primarycache: metadata
+      direct: standard
+  - name: models/engram
+    mount_point: "/home/{{ user_name }}/models/engram"
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+    snapshots_enabled: false
+    properties:
+      compression: "off"
+      recordsize: "16384"
+      atime: "off"
+      primarycache: metadata
+      direct: standard
+  - name: kv-states
+    mount_point: "/home/{{ user_name }}/models/kv-states"
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+    mode: "0700"
+    snapshots_enabled: false
+    properties:
+      compression: "off"
+      recordsize: "1048576"
+      atime: "off"
+      primarycache: metadata
+
 network_interface: enp8s0
 network_config:
   connection_name: "Wired connection 1"

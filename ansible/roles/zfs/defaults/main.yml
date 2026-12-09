@@ -24,6 +24,10 @@ zfs_default_pool_properties:
   compression: lz4
   devices: "off"
 
+zfs_modprobe_options: {}
+zfs_root_pool_properties: {}
+zfs_root_datasets: []
+
 zfs_lts_packages:
   - zfs-dkms
   - zfs-utils

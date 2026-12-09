@@ -8,6 +8,14 @@
 	recursive = yes
 
 {% endfor %}
+{% for dataset in zfs_root_datasets | default([]) %}
+{% if dataset.snapshots_enabled | default(true) %}
+[{{ installation_drive.root_zpool }}/{{ dataset.name }}]
+	use_template = {{ dataset.snapshot_template | default(sanoid_root_datasets_snapshot_template) }}
+	recursive = yes
+
+{% endif %}
+{% endfor %}
 {% endif %}
 {% if zfs_additional_drives_enabled %}
 {% for zpool in zfs_zpools %}
