@@ -85,7 +85,8 @@ alertmanager:
       group_by: [alertname, namespace]
       group_wait: 1m
       group_interval: 5m
-      repeat_interval: 24h
+      # under 24 h: Signal edits (the green dot when resolved) only work on messages younger than a day
+      repeat_interval: 23h
       routes:
         - matchers:
             - notify="signal"
