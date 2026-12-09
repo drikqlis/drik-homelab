@@ -160,13 +160,14 @@ spec:
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: disk no longer seen"
         - alert: DiskErrorsGrowing
-          expr: increase(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"}[1d]) > 0
+          # offset, not increase(): increase() counts a new series from 0, so existing errors fired on the first day
+          expr: (smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"} - smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"} offset 1d) > 0
           labels:
             notify: signal
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: {{ $labels.attribute_name }} grew by {{ $value }} in a day"
         - alert: NvmeErrors
-          expr: increase(smartctl_device_media_errors[1d]) > 0 or smartctl_device_critical_warning > 0
+          expr: (smartctl_device_media_errors - smartctl_device_media_errors offset 1d) > 0 or smartctl_device_critical_warning > 0
           labels:
             notify: signal
           annotations:

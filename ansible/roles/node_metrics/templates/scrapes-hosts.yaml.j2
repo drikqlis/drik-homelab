@@ -10,9 +10,11 @@ metadata:
   namespace: monitoring
 spec:
   jobName: {{ job }}
+  # honorLabels: the host metrics carry their own host label already
   targetEndpoints:
 {% for h in hosts | selectattr(flag) %}
-    - targets: [{{ h.network_config.ipv4 | split('/') | first }}:{{ port }}]
+    - honorLabels: true
+      targets: [{{ h.network_config.ipv4 | split('/') | first }}:{{ port }}]
       labels:
         host: {{ h.inventory_hostname }}
 {% endfor %}
