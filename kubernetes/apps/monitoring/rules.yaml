@@ -1,0 +1,95 @@
+---
+# notify="signal": sent to Signal group drik-alarms, again every 24 h while open; other alerts only show in Grafana
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: cluster
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready", status="true"} == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Node {{ $labels.node }} is not ready"
+        - alert: ContainerStuck
+          expr: max by (namespace, pod, reason) (kube_pod_container_status_waiting_reason{reason!~"ContainerCreating|PodInitializing"}) == 1
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} is stuck in {{ $labels.reason }}"
+        - alert: PodUnschedulable
+          expr: kube_pod_status_unschedulable == 1
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} finds no node to run on"
+        - alert: JobFailed
+          expr: kube_job_failed{condition="true"} == 1
+          labels:
+            notify: signal
+          annotations:
+            summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+        - alert: VolumeFull
+          expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full"
+        - alert: NodeDiskFull
+          expr: 1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} > 0.85
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Disk of {{ $labels.instance }} is {{ $value | humanizePercentage }} full"
+        - alert: ScrapeFailing
+          expr: up == 0
+          for: 15m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Metrics of {{ $labels.job }} on {{ $labels.instance }} can't be read"
+    - name: apps
+      rules:
+        - alert: ArgoAppUnhealthy
+          expr: argocd_app_info{health_status!~"Healthy|Progressing"} == 1
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Argo CD app {{ $labels.name }} is {{ $labels.health_status }}"
+        - alert: ArgoAppOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "Argo CD app {{ $labels.name }} is {{ $labels.sync_status }} for an hour"
+        - alert: DatabaseDown
+          expr: cnpg_collector_up == 0 or up{job="cloudnative-pg"} == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Database {{ $labels.namespace }}/{{ $labels.pod }} is down"
+        - alert: SiteDown
+          expr: probe_success{job="sites"} == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.instance }} is down"
+        - alert: CertificateExpiring
+          expr: probe_ssl_earliest_cert_expiry{job="sites"} - time() < 14 * 86400
+          labels:
+            notify: signal
+          annotations:
+            summary: "Certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"

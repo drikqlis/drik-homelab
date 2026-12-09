@@ -64,6 +64,7 @@ I manage my Kubernetes cluster using Argo CD and Helm. For deployments that do n
 - [OpenEBS ZFS CSI Driver](https://github.com/openebs/zfs-localpv) - CSI driver for provisioning Local PVs backed by ZFS and more.
 - [CloudNativePG](https://cloudnative-pg.io) - runs the PostgreSQL databases.
 - [External Secrets Operator](https://external-secrets.io) - creates Kubernetes Secrets from [OpenBao](docs/openbao.md#kubernetes).
+- [VictoriaMetrics](https://victoriametrics.com), Alertmanager, Grafana - [metrics and alerts](docs/monitoring.md) to a Signal group.
 
 ### Argo CD
 [Argo CD](docs/argocd.md) deploys every folder in `kubernetes/apps`: the Helm chart and version, its values and everything else the app needs, such as routes and ExternalSecrets. Argo CD Image Updater commits new image tags of my own apps when a new version is built and published.

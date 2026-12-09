@@ -1,0 +1,72 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cloudnative-pg
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchLabels:
+      cnpg.io/podRole: instance
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: cloudnative-pg
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: argocd
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - argocd
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-application-controller
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: argocd
+---
+# every HTTPRoute host, through the gateways
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: sites
+  namespace: monitoring
+spec:
+  jobName: sites
+  module: http_2xx
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      targets:
+        - https://argo.drik.it
+        - https://aur.drik.it
+        - https://auth.drik.it
+        - https://baz.drik.it
+        - https://dagonite-empire.drik.it
+        - https://dagonite-empire-dev.drik.it
+        - https://grafana.drik.it
+        - https://immich.drik.it
+        - https://jagodanki.drik.it
+        - https://jellyfin.drik.it
+        - https://jellys.drik.it
+        - https://ocis.drik.it
+        - https://prowl.drik.it
+        - https://qbit.drik.it
+        - https://rad.drik.it
+        - https://sab.drik.it
+        - https://signal.drik.it/v1/health
+        - https://solar-creeper.drik.it
+        - https://son.drik.it
+        - https://valetudo.drik.it
+        - https://vault.drik.it
+        - https://wish-journal.drik.it
