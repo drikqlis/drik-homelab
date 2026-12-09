@@ -4,7 +4,7 @@ global:
   cluster:
     dnsDomain: cluster.drik.it.
 
-# dashboards come from grafana.com at fixed revisions (grafana.dashboards), alert rules from rules.yaml
+# dashboards: dashboard-*.yaml, alert rules: rules.yaml
 syncJob:
   enabled: false
 defaultDashboards:
@@ -112,13 +112,6 @@ grafana:
       memory: 384Mi
     limits:
       memory: 384Mi
-  downloadDashboards:
-    resources:
-      requests:
-        cpu: 10m
-        memory: 64Mi
-      limits:
-        memory: 64Mi
   sidecar:
     resources:
       requests:
@@ -126,8 +119,13 @@ grafana:
         memory: 128Mi
       limits:
         memory: 128Mi
+    # ConfigMaps with label grafana_dashboard=1 in this namespace: dashboard-*.yaml, previews (docs/monitoring.md)
     dashboards:
-      enabled: false
+      enabled: true
+      folderAnnotation: grafana_folder
+      defaultFolderName: Homelab
+      provider:
+        foldersFromFilesStructure: true
   grafana.ini:
     server:
       root_url: https://grafana.drik.it
@@ -151,52 +149,6 @@ grafana:
       api_url: https://auth.drik.it/application/o/userinfo/
       role_attribute_path: contains(groups, 'kube-apiserver-admins') && 'Admin'
       role_attribute_strict: true
-  dashboardProviders:
-    dashboardproviders.yaml:
-      apiVersion: 1
-      providers:
-        - name: default
-          type: file
-          options:
-            path: /var/lib/grafana/dashboards/default
-  dashboards:
-    default:
-      node-exporter-full:
-        gnetId: 1860
-        revision: 46
-        datasource: VictoriaMetrics
-      kubernetes-global:
-        gnetId: 15757
-        revision: 47
-        datasource: VictoriaMetrics
-      kubernetes-namespaces:
-        gnetId: 15758
-        revision: 48
-        datasource: VictoriaMetrics
-      kubernetes-nodes:
-        gnetId: 15759
-        revision: 40
-        datasource: VictoriaMetrics
-      kubernetes-pods:
-        gnetId: 15760
-        revision: 43
-        datasource: VictoriaMetrics
-      victoriametrics:
-        gnetId: 10229
-        revision: 63
-        datasource: VictoriaMetrics
-      cloudnative-pg:
-        gnetId: 20417
-        revision: 4
-        datasource: VictoriaMetrics
-      argocd:
-        gnetId: 14584
-        revision: 1
-        datasource: VictoriaMetrics
-      blackbox:
-        gnetId: 13659
-        revision: 1
-        datasource: VictoriaMetrics
 
 kube-state-metrics:
   revisionHistoryLimit: 3
