@@ -9,12 +9,12 @@ Metrics, dashboards and alerts for the cluster. Alerts worth acting on go to the
 - The chart's own dashboards and rules are off: its sync job would fetch them from GitHub's newest version on every deploy.
 
 ## Alerts
-- `monitoring/rules.yaml`. Only alerts with label `notify: signal` are sent, again every 24 h while they last, "resolved" when they end. Without the label they only show in Grafana (Alerting).
-- Alertmanager posts its normal webhook to the signal-cli proxy (`POST /v1/alertmanager`, permission `alertmanager`, drik-homelab-helm-charts `charts/signal-cli/files/auth-proxy.py`), which sends one message: one line per alert, its `summary`. Alertmanager's own `payload` option can't be used: it reads `+48...` as a number.
+- `monitoring/rules.yaml`. Only alerts with label `notify: signal` are sent, again every 24 h while they last. When all alerts of a message are resolved, the message gets a ✅ reaction (silent: Signal notifies only the message's author). Without the label they only show in Grafana (Alerting).
+- Alertmanager posts its normal webhook to the signal-cli proxy (`POST /v1/alertmanager`, permission `alertmanager`, drik-homelab-helm-charts `charts/signal-cli/files/auth-proxy.py`), which sends one message: one line per firing alert ("Alert: " + its `summary`), and remembers it per alert group for the tick (`<queue>/alertmanager.alerts.json` on signal-cli's volume; if it's lost, "Resolved: ..." lines instead). Alertmanager's own `payload` option can't be used: it reads `+48...` as a number.
 - Token: OpenBao `kv/k8s/monitoring` `alertmanager-token`; its rule (number, group) in `kv/k8s/signal-cli` `tokens`, name `alertmanager`. Rule `drikalarm` (receive only, unusable token) keeps the alarm number fetching from Signal. Both made by the private script `monitoring-signal.sh`.
 
 ## Test
-A fake alert, "resolved" 5 minutes later:
+A fake alert; about 5 minutes later it gets the tick:
 ```
 kubectl -n monitoring port-forward svc/vmalertmanager-vm 9093 &
 curl -s -XPOST localhost:9093/api/v2/alerts -H 'Content-Type: application/json' -d "[{\"labels\":{\"alertname\":\"Test\",\"notify\":\"signal\"},\"annotations\":{\"summary\":\"Test alert\"},\"endsAt\":\"$(date -u -d '+5 min' +%FT%TZ)\"}]"
