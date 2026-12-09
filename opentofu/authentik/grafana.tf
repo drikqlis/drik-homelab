@@ -7,6 +7,7 @@ resource "authentik_provider_oauth2" "grafana" {
   signing_key           = data.authentik_certificate_key_pair.default.id
   property_mappings     = data.authentik_property_mapping_provider_scope.default.ids
   access_token_validity = "hours=12"
+  grant_types           = ["authorization_code", "refresh_token"]
   allowed_redirect_uris = [
     { matching_mode = "strict", redirect_uri_type = "authorization", url = "https://grafana.drik.it/login/generic_oauth" },
   ]
