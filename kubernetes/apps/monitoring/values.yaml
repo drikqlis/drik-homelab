@@ -161,6 +161,9 @@ kube-state-metrics:
 
 prometheus-node-exporter:
   revisionHistoryLimit: 3
+  # host metrics script (ansible role node_metrics), host root is mounted at /host/root
+  extraArgs:
+    - --collector.textfile.directory=/host/root/var/lib/node_exporter/textfile
   resources:
     requests:
       cpu: 10m

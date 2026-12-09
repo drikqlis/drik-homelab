@@ -168,3 +168,44 @@ spec:
         - https://valetudo.drik.it
         - https://vault.drik.it
         - https://wish-journal.drik.it
+---
+# servers outside Kubernetes (ansible role node_metrics); same job as the cluster's node exporter
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: hosts
+  namespace: monitoring
+spec:
+  jobName: node-exporter
+  targetEndpoints:
+    - targets: [192.168.100.51:9100]
+      labels:
+        host: bm-1
+    - targets: [192.168.100.52:9100]
+      labels:
+        host: bm-2
+    - targets: [192.168.100.61:9100]
+      labels:
+        host: nas-1
+---
+# disks the host sees itself (ansible role smart)
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: smartctl
+  namespace: monitoring
+spec:
+  jobName: smartctl
+  targetEndpoints:
+    - targets: [192.168.100.51:9633]
+      labels:
+        host: bm-1
+    - targets: [192.168.100.52:9633]
+      labels:
+        host: bm-2
+    - targets: [192.168.100.84:9633]
+      labels:
+        host: kube-4
+    - targets: [192.168.100.85:9633]
+      labels:
+        host: kube-5

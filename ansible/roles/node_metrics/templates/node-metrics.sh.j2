@@ -1,0 +1,34 @@
+#!/bin/bash
+# Host metrics for node exporter's textfile collector (docs/monitoring.md)
+set -uo pipefail
+dir={{ node_metrics_textfile_dir }}
+host=$(hostname)
+tmp=$(mktemp "$dir/.node-metrics.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+{
+zpool list -Hp -o name,size,alloc,health | while read -r pool size alloc health; do
+    printf 'host_zpool_size_bytes{host="%s",zpool="%s"} %s\n' "$host" "$pool" "$size"
+    printf 'host_zpool_allocated_bytes{host="%s",zpool="%s"} %s\n' "$host" "$pool" "$alloc"
+    printf 'host_zpool_online{host="%s",zpool="%s",health="%s"} %d\n' "$host" "$pool" "$health" "$([ "$health" = ONLINE ] && echo 1 || echo 0)"
+done
+
+failed=$(systemctl list-units --failed --plain --no-legend | awk '{print $1}')
+printf 'host_systemd_failed_units{host="%s"} %d\n' "$host" "$(grep -c . <<<"$failed")"
+for unit in $failed; do
+    printf 'host_systemd_unit_failed{host="%s",unit="%s"} 1\n' "$host" "$unit"
+done
+{% if openbao_enabled | bool %}
+
+# sealed, or not answering
+sealed=$(BAO_ADDR=https://{{ openbao_address }}:8200 BAO_CACERT=/etc/openbao/ca.crt \
+    BAO_CLIENT_CERT=/etc/openbao/tls.crt BAO_CLIENT_KEY=/etc/openbao/tls.key \
+    timeout 20 bao status -format=json 2>/dev/null | jq -r .sealed)
+printf 'host_openbao_sealed{host="%s"} %d\n' "$host" "$([ "$sealed" = false ] && echo 0 || echo 1)"
+{% endif %}
+
+printf 'host_metrics_timestamp_seconds{host="%s"} %d\n' "$host" "$(date +%s)"
+} >"$tmp"
+
+chmod 0644 "$tmp"
+mv "$tmp" "$dir/node-metrics.prom"
