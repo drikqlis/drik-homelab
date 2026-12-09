@@ -1,13 +1,10 @@
-image:
-  tag: v2.5.6
-env:
-  DB_HOSTNAME: immich-db-rw
-  DB_PASSWORD:
-    valueFrom:
-      secretKeyRef:
-        name: immich-secrets
-        key: db_password
-  REDIS_HOSTNAME: immich-valkey
+controllers:
+  main:
+    revisionHistoryLimit: 3
+    containers:
+      main:
+        image:
+          tag: v3.4.2
 
 immich:
   persistence:
@@ -15,27 +12,39 @@ immich:
       existingClaim: immich-library
 
 server:
-  enabled: true
-  resources:
-    requests:
-      cpu: 500m
-      memory: 6Gi
-    limits:
-      memory: 6Gi
-
-microservices:
-  enabled: true
+  controllers:
+    main:
+      strategy: Recreate
+      containers:
+        main:
+          env:
+            DB_HOSTNAME: immich-db-rw
+            DB_USERNAME: immich
+            DB_DATABASE_NAME: immich
+            DB_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-secrets
+                  key: db_password
+          probes:
+            startup:
+              spec:
+                failureThreshold: 180 # 30 minutes, for database updates
+          resources:
+            requests:
+              cpu: 500m
+              memory: 6Gi
+            limits:
+              memory: 6Gi
 
 machine-learning:
-  enabled: true
-  resources:
-    requests:
-      cpu: 1
-      memory: 4Gi
-    limits:
-      memory: 4Gi
-  persistence:
-    cache:
-      enabled: true
-      size: 10Gi
-      accessMode: ReadWriteMany
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 1
+              memory: 4Gi
+            limits:
+              memory: 4Gi

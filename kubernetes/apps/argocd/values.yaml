@@ -23,6 +23,11 @@ configs:
       url: docker.io/envoyproxy
       type: helm
       enableOCI: "true"
+    immich:
+      name: immich
+      url: ghcr.io/immich-app/immich-charts
+      type: helm
+      enableOCI: "true"
 
 dex:
   enabled: false
