@@ -20,6 +20,10 @@ network_config:
   dns4: 192.168.100.1
   dns4_search: "{{ localdomain }}"
 
+# restic's nightly walk also fills the cache device
+zfs_modprobe_options:
+  l2arc_noprefetch: 0
+
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: hdd1
@@ -28,6 +32,8 @@ zfs_zpools:
     properties:
       compression: zstd-3
       recordsize: "1048576"
+      # cache device (docs/zfs.md): metadata only
+      secondarycache: metadata
     datasets:
       - name: media
       - name: cloud
