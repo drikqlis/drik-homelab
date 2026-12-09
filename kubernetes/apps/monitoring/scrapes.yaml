@@ -1,0 +1,170 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cloudnative-pg
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchLabels:
+      cnpg.io/podRole: instance
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: cloudnative-pg
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: argocd
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - argocd
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-application-controller
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: argocd
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: external-secrets
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - external-secrets
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: external-secrets
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: external-secrets
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cert-manager
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - cert-manager
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cert-manager
+  podMetricsEndpoints:
+    - port: http-metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: cert-manager
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: envoy
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - envoy-gateway
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+      app.kubernetes.io/component: proxy
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+      relabelConfigs:
+        - targetLabel: job
+          replacement: envoy
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: envoy-gateway
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - envoy-gateway
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gateway-helm
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: envoy-gateway
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: authentik
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - authentik
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [authentik, authentik-outpost-ldap]
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: authentik
+    - port: http-metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: authentik
+---
+# every HTTPRoute host, through the gateways
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: sites
+  namespace: monitoring
+spec:
+  jobName: sites
+  module: http_2xx
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    static:
+      targets:
+        - https://argo.drik.it
+        - https://aur.drik.it
+        - https://auth.drik.it
+        - https://baz.drik.it
+        - https://dagonite-empire.drik.it
+        - https://dagonite-empire-dev.drik.it
+        - https://grafana.drik.it
+        - https://immich.drik.it
+        - https://jagodanki.drik.it
+        - https://jellyfin.drik.it
+        - https://jellys.drik.it
+        - https://ocis.drik.it
+        - https://prowl.drik.it
+        - https://qbit.drik.it
+        - https://rad.drik.it
+        - https://sab.drik.it
+        - https://signal.drik.it/v1/health
+        - https://solar-creeper.drik.it
+        - https://son.drik.it
+        - https://valetudo.drik.it
+        - https://vault.drik.it
+        - https://wish-journal.drik.it

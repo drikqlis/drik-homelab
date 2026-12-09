@@ -1,0 +1,179 @@
+fullnameOverride: vm
+
+global:
+  cluster:
+    dnsDomain: cluster.drik.it.
+
+# dashboards: dashboard-*.yaml, alert rules: rules.yaml
+syncJob:
+  enabled: false
+defaultDashboards:
+  enabled: false
+defaultRules:
+  enabled: false
+
+victoria-metrics-operator:
+  # its certificate is generated again on every render
+  admissionWebhooks:
+    enabled: false
+  crds:
+    cleanup:
+      enabled: false
+  resources:
+    requests:
+      cpu: 20m
+      memory: 256Mi
+    limits:
+      memory: 256Mi
+
+vmsingle:
+  spec:
+    retentionPeriod: 90d
+    storage:
+      storageClassName: localpv-nvme
+      resources:
+        requests:
+          storage: 30Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 1Gi
+      limits:
+        memory: 1Gi
+
+vmagent:
+  spec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 384Mi
+      limits:
+        memory: 384Mi
+    configReloaderResources: &reloader
+      requests:
+        cpu: 5m
+        memory: 32Mi
+      limits:
+        memory: 32Mi
+
+vmalert:
+  spec:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        memory: 128Mi
+    configReloaderResources: *reloader
+
+alertmanager:
+  spec:
+    secrets:
+      - alertmanager-signal
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 64Mi
+    configReloaderResources: *reloader
+  monzoTemplate:
+    enabled: false
+  config:
+    route:
+      receiver: grafana-only
+      group_by: [alertname, namespace]
+      group_wait: 1m
+      group_interval: 5m
+      repeat_interval: 24h
+      routes:
+        - matchers:
+            - notify="signal"
+          receiver: signal
+    receivers:
+      - name: grafana-only
+      # proxy turns the webhook into one message to drik-alarms (drik-homelab-helm-charts, signal-cli auth-proxy.py)
+      - name: signal
+        webhook_configs:
+          - url: http://signal-cli.signal-cli.svc:8080/v1/alertmanager
+            http_config:
+              authorization:
+                credentials_file: /etc/vm/secrets/alertmanager-signal/token
+
+grafana:
+  revisionHistoryLimit: 3
+  admin:
+    existingSecret: grafana-admin
+  testFramework:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 384Mi
+    limits:
+      memory: 384Mi
+  sidecar:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 128Mi
+    # ConfigMaps with label grafana_dashboard=1 in this namespace: dashboard-*.yaml, previews (docs/monitoring.md)
+    dashboards:
+      enabled: true
+      folderAnnotation: grafana_folder
+      defaultFolderName: Homelab
+      provider:
+        foldersFromFilesStructure: true
+  grafana.ini:
+    server:
+      root_url: https://grafana.drik.it
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false
+    auth:
+      disable_login_form: true
+      signout_redirect_url: https://auth.drik.it/application/o/grafana/end-session/
+    auth.generic_oauth:
+      enabled: true
+      name: authentik
+      auto_login: true
+      client_id: grafana
+      use_pkce: true
+      auth_style: InParams
+      scopes: openid profile email
+      auth_url: https://auth.drik.it/application/o/authorize/
+      token_url: https://auth.drik.it/application/o/token/
+      api_url: https://auth.drik.it/application/o/userinfo/
+      role_attribute_path: contains(groups, 'kube-apiserver-admins') && 'Admin'
+      role_attribute_strict: true
+
+kube-state-metrics:
+  revisionHistoryLimit: 3
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 128Mi
+
+prometheus-node-exporter:
+  revisionHistoryLimit: 3
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 64Mi
+
+# kubeadm binds these to localhost
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
