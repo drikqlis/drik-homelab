@@ -46,6 +46,7 @@ zfs_root_datasets:
     mount_point: "/home/{{ user_name }}/models/engram"
     owner: "{{ user_name }}"
     group: "{{ user_name }}"
+    encryption: false
     snapshots_enabled: false
     properties:
       compression: "off"
