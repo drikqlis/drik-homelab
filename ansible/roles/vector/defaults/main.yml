@@ -1,5 +1,0 @@
----
-
-# VictoriaLogs' Elasticsearch insert path on the internal Gateway (kubernetes/apps/monitoring/logs.yaml)
-vector_logs_endpoint: https://logs.drik.it/insert/elasticsearch/
-vector_logs_user: vector

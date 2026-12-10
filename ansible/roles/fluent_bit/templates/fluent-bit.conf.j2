@@ -1,0 +1,29 @@
+# Ansible role fluent_bit: this host's journal to VictoriaLogs (docs/monitoring.md "Logs")
+[SERVICE]
+    Flush         5
+    Log_Level     info
+    storage.path  {{ fluent_bit_dir }}/buffer
+
+[INPUT]
+    Name            systemd
+    Tag             journal
+    DB              {{ fluent_bit_dir }}/journal.db
+    Read_From_Tail  On
+    storage.type    filesystem
+
+[OUTPUT]
+    Name                      http
+    Match                     journal
+    Host                      {{ fluent_bit_logs_host }}
+    Port                      443
+    URI                       /insert/jsonline?_stream_fields=_HOSTNAME,_SYSTEMD_UNIT&_msg_field=MESSAGE&_time_field=date
+    Format                    json_lines
+    Json_Date_Key             date
+    Json_Date_Format          iso8601
+    Compress                  gzip
+    tls                       On
+    tls.verify                On
+    http_User                 {{ fluent_bit_logs_user }}
+    http_Passwd               {{ fluent_bit_logs_password }}
+    Retry_Limit               False
+    storage.total_limit_size  512M

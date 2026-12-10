@@ -1,7 +1,7 @@
 ---
 
-- name: Restart vector
+- name: Restart fluent-bit
   ansible.builtin.systemd:
-    name: vector
+    name: fluent-bit
     state: restarted
   ignore_errors: "{{ ansible_check_mode }}"

@@ -1,0 +1,33 @@
+---
+
+# built in our own repo aur.drik.it (not in the Arch repos)
+- name: Ensure fluent-bit is installed
+  community.general.pacman:
+    name: fluent-bit
+    state: present
+
+- name: Make sure the fluent-bit state directory is present
+  ansible.builtin.file:
+    path: "{{ fluent_bit_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Configure fluent-bit
+  ansible.builtin.template:
+    src: fluent-bit.conf.j2
+    dest: /etc/fluent-bit/fluent-bit.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/bin/fluent-bit --dry-run -c %s
+  notify: "fluent_bit : Restart fluent-bit"
+
+- name: Enable fluent-bit
+  ansible.builtin.systemd:
+    name: fluent-bit
+    state: started
+    enabled: true
+  # the unit comes with the package, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"

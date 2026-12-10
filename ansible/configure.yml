@@ -56,9 +56,9 @@
 
         - name: Journal to VictoriaLogs
           ansible.builtin.import_role:
-            name: vector
-          when: vector_enabled | bool
-          tags: [vector]
+            name: fluent_bit
+          when: fluent_bit_enabled | bool
+          tags: [fluent_bit]
 
         - name: WireGuard tunnel
           ansible.builtin.import_role:

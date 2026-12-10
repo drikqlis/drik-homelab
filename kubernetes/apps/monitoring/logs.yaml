@@ -1,5 +1,5 @@
 ---
-# the servers' journals (Ansible role vector): only VictoriaLogs' Elasticsearch insert path, with a login
+# the servers' journals (Ansible role fluent_bit): only VictoriaLogs' JSON lines insert path, with a login
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -16,7 +16,7 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /insert/elasticsearch
+            value: /insert/jsonline
       backendRefs:
         - name: vlsingle-vm
           port: 9428
