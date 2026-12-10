@@ -30,14 +30,28 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} finds no node to run on"
+        # a CronJob that never succeeded has no last_successful_time
         - alert: CronJobFailing
-          expr: kube_cronjob_status_last_schedule_time > kube_cronjob_status_last_successful_time
+          expr: >-
+            kube_cronjob_status_last_schedule_time > kube_cronjob_status_last_successful_time
+            or (kube_cronjob_status_last_schedule_time unless on (namespace, cronjob) kube_cronjob_status_last_successful_time)
           for: 3h
           labels:
             notify: signal
           annotations:
             title: CronJob failing
             summary: "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }}: its last run didn't succeed"
+        # suspended CronJobs have no next_schedule_time; a run still going is CronJobFailing's
+        - alert: CronJobNotRunning
+          expr: >-
+            time() - kube_cronjob_next_schedule_time > 3600
+            unless on (namespace, cronjob) kube_cronjob_status_active > 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            title: CronJob not running
+            summary: "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }}: its run is over an hour overdue"
         - alert: VolumeFull
           expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
           for: 15m
@@ -267,6 +281,7 @@ spec:
             or label_set(absent(smartctl_device_media_errors), "metric", "smartctl_device_media_errors")
             or label_set(absent(kube_node_status_condition), "metric", "kube_node_status_condition")
             or label_set(absent(kube_cronjob_status_last_schedule_time), "metric", "kube_cronjob_status_last_schedule_time")
+            or label_set(absent(kube_cronjob_next_schedule_time), "metric", "kube_cronjob_next_schedule_time")
             or label_set(absent(kubelet_volume_stats_used_bytes), "metric", "kubelet_volume_stats_used_bytes")
             or label_set(absent(cnpg_collector_up), "metric", "cnpg_collector_up")
             or label_set(absent(argocd_app_info), "metric", "argocd_app_info")
