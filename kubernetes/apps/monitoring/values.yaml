@@ -46,12 +46,12 @@ vlsingle:
   enabled: true
   spec:
     retentionPeriod: 30d
-    retentionMaxDiskSpaceUsageBytes: 15GiB
+    retentionMaxDiskSpaceUsageBytes: 25GiB
     storage:
       storageClassName: localpv-nvme
       resources:
         requests:
-          storage: 20Gi
+          storage: 30Gi
     resources:
       requests:
         cpu: 50m
