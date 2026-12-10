@@ -54,7 +54,7 @@ while IFS=$'\t' read -r name tran rota size serial model; do
     if ((size >= 10**12)); then size="$(((size + 5 * 10**11) / 10**12)) TB"; else size="$(((size + 5 * 10**8) / 10**9)) GB"; fi
     use=$(awk -v d="/dev/$name" '/^ *pool:/ {p = ($2 == "arch" ? "system disk" : "pool " $2)} index($1, d) == 1 {print p; exit}' <<<"$pools")
     [ -n "$use" ] || use=$(awk -v d="/dev/$name" '$2 == d {print "VM " $1; exit}' <<<"$vms")
-    use=${roles[$use]:-${use:-not in use}}
+    if [ -n "$use" ]; then use=${roles[$use]:-$use}; else use="not in use"; fi
     desc="$size $kind $model, $use${serial:+, serial $serial}"
     [ "$tran" = nvme ] && name=${name%n[0-9]}
     printf 'host_disk_info{host="%s",device="%s",disk="%s"} 1\n' "$host" "$name" "$desc"
