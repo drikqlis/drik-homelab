@@ -42,7 +42,6 @@ smart_enabled: false
 node_metrics_enabled: false
 node_metrics_exporter: false
 node_metrics_backups: false
-node_metrics_scrape_listed: true
 fluent_bit_enabled: false
 alarm_enabled: false
 heartbeat_enabled: false

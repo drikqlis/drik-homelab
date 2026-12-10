@@ -98,8 +98,6 @@ vlagent:
 
 vmagent:
   spec:
-    secrets:
-      - mail-1-scrape
     resources:
       requests:
         cpu: 50m
@@ -169,7 +167,7 @@ alertmanager:
                 credentials_file: /etc/vm/secrets/alertmanager-signal/token
       - name: gatus
         webhook_configs:
-          - url_file: /etc/vm/secrets/alertmanager-signal/gatus-url
+          - url: http://192.168.31.3:8080/api/v1/endpoints/heartbeats_cluster/external?success=true
             send_resolved: false
             http_config:
               authorization:
