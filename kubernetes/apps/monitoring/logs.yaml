@@ -41,7 +41,7 @@ spec:
         remoteJWKS:
           uri: https://auth.drik.it/application/o/logs-upload/jwks/
 ---
-# web UI (vmui) and the query API, with the authentik login (opentofu/authentik/logs.tf, group kube-apiserver-admins);
+# web UI (vmui) and the query API, with the authentik login (opentofu/authentik/logs.tf);
 # the rest (/internal admin, /metrics) isn't routed
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
