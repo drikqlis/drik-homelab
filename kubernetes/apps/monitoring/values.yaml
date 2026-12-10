@@ -113,6 +113,9 @@ vmagent:
 
 vmalert:
   spec:
+    # straight to vmsingle like remoteRead/remoteWrite: via vmauth, a vmauth restart failed every rule and reset alerts
+    datasource:
+      url: http://vmsingle-vm.monitoring.svc.cluster.drik.it.:8428
     resources:
       requests:
         cpu: 20m
