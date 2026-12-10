@@ -36,6 +36,7 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: CronJob failing
             summary: "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }}: its last run didn't succeed"
         - alert: VolumeFull
           expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
@@ -123,6 +124,7 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: Google Drive full
             summary: "Google Drive (backups) is {{ $value | humanizePercentage }} full"
         - alert: OpenBaoSealed
           expr: host_openbao_sealed == 1
@@ -130,6 +132,7 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: OpenBao sealed
             summary: "OpenBao on {{ $labels.host }} is sealed or not answering"
         # bm-2 is a Raft non-voter copy of bm-1: its position must move whenever bm-1's does
         - alert: OpenBaoCopyBehind
@@ -138,13 +141,17 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: OpenBao copy behind
             summary: "OpenBao on {{ $labels.host }} stopped following the others (no new writes for an hour)"
         - alert: OpenBaoCertExpiring
           expr: host_openbao_cert_expiry_timestamp_seconds - time() < 30 * 86400
           labels:
             notify: signal
           annotations:
+            title: OpenBao certificate expiring
             summary: "OpenBao certificate of {{ $labels.host }} expires in {{ $value | humanizeDuration }}"
+        # Disk alerts stay on (daily reminder) until acked with a 👍 in Signal. The count is a label, so a change is a
+        # new alert that needs a new ack. "Growing" compares with the lowest value of the last 60 days (= retention).
         - alert: DiskFailing
           expr: smartctl_device_smart_status == 0
           for: 5m
@@ -152,6 +159,8 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: SMART says the disk is failing"
+            description: &disk >-
+              {{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }}{{ . | first | label "disk" }}{{ end }}
         - alert: DiskMissing
           expr: max_over_time(smartctl_device_smart_status[2d]) unless smartctl_device_smart_status
           for: 30m
@@ -159,18 +168,43 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: disk no longer seen"
+            description: *disk
         - alert: DiskErrorsGrowing
-          expr: increase(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"}[1d]) > 0
+          expr: smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"} > min_over_time(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"}[60d:1h])
           labels:
             notify: signal
+            count: "{{ $value }}"
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: {{ $labels.attribute_name }} grew by {{ $value }} in a day"
-        - alert: NvmeErrors
-          expr: increase(smartctl_device_media_errors[1d]) > 0 or smartctl_device_critical_warning > 0
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}:
+              {{ if eq $labels.attribute_name "Reallocated_Sector_Ct" }}bad sectors replaced by spares
+              {{- else if eq $labels.attribute_name "Current_Pending_Sector" }}sectors waiting to be replaced
+              {{- else if eq $labels.attribute_name "Offline_Uncorrectable" }}unreadable sectors
+              {{- else }}read errors it could not correct{{ end }} {{ $value }}, up from
+              {{ with query (printf "min_over_time(smartctl_device_attribute{host=%q,device=%q,attribute_name=%q,attribute_value_type=\"raw\"}[60d:1h])" $labels.host $labels.device $labels.attribute_name) }}{{ . | first | value }}{{ end }}
+            description: *disk
+        - alert: NvmeMediaErrorsGrowing
+          expr: smartctl_device_media_errors > min_over_time(smartctl_device_media_errors[60d:1h])
           labels:
             notify: signal
+            count: "{{ $value }}"
           annotations:
-            summary: "{{ $labels.host }} {{ $labels.device }}: NVMe media errors or critical warning"
+            title: NVMe media errors growing
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}: media errors (data it could not read back) {{ $value }}, up from
+              {{ with query (printf "min_over_time(smartctl_device_media_errors{host=%q,device=%q}[60d:1h])" $labels.host $labels.device) }}{{ . | first | value }}{{ end }}
+            description: *disk
+        - alert: NvmeCriticalWarning
+          expr: smartctl_device_critical_warning > 0
+          labels:
+            notify: signal
+            warning: "{{ $value }}"
+          annotations:
+            title: NVMe critical warning
+            summary: >-
+              {{ $labels.host }} {{ $labels.device }}: warning {{ $value }}
+              (1 spare space low, 2 too hot, 4 reliability degraded, 8 read-only; added up)
+            description: *disk
     - name: apps
       rules:
         - alert: ArgoAppUnhealthy
@@ -179,6 +213,7 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: Argo CD app unhealthy
             summary: "Argo CD app {{ $labels.name }} is {{ $labels.health_status }}"
         - alert: ArgoAppOutOfSync
           expr: argocd_app_info{sync_status!="Synced"} == 1
@@ -186,6 +221,7 @@ spec:
           labels:
             notify: signal
           annotations:
+            title: Argo CD app out of sync
             summary: "Argo CD app {{ $labels.name }} is {{ $labels.sync_status }} for an hour"
         - alert: DatabaseDown
           expr: cnpg_collector_up == 0 or up{job="cloudnative-pg"} == 0

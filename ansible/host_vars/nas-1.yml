@@ -27,6 +27,7 @@ zfs_modprobe_options:
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: hdd1
+    description: NAS data (media, cloud, Kubernetes HDD volumes, backups)
     raid: raidz2
     trim: false
     properties:

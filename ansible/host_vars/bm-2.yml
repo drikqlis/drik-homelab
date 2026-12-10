@@ -40,6 +40,7 @@ kvm_vms:
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme2
+    description: "system disks of VMs {{ kvm_vms | sort | join(', ') }}"
     encryption: false
     properties:
       compression: "off"

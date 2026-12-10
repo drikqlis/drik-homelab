@@ -20,6 +20,7 @@ network_config:
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: nvme1
+    description: Kubernetes NVMe volumes (localpv-nvme)
     datasets:
       - name: kube-nvme
         snapshot_template: kube
