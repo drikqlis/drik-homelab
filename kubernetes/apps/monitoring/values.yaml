@@ -213,6 +213,35 @@ grafana:
 
 kube-state-metrics:
   revisionHistoryLimit: 3
+  # every HTTPRoute hostname, for the SiteNotChecked alert (rules.yaml)
+  rbac:
+    extraRules:
+      - apiGroups: [gateway.networking.k8s.io]
+        resources: [httproutes]
+        verbs: [list, watch]
+  customResourceState:
+    enabled: true
+    config:
+      kind: CustomResourceStateMetrics
+      spec:
+        resources:
+          - groupVersionKind:
+              group: gateway.networking.k8s.io
+              version: v1
+              kind: HTTPRoute
+            metricNamePrefix: kube_httproute
+            labelsFromPath:
+              namespace: [metadata, namespace]
+              route: [metadata, name]
+            metrics:
+              - name: hostname_info
+                help: Hostnames of the HTTPRoute
+                each:
+                  type: Info
+                  info:
+                    path: [spec, hostnames]
+                    labelsFromPath:
+                      hostname: []
   resources:
     requests:
       cpu: 10m

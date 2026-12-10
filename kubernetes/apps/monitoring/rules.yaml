@@ -257,6 +257,15 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.instance }} is down"
+        - alert: SiteNotChecked
+          expr: >-
+            count by (hostname, namespace, route) (kube_httproute_hostname_info)
+            unless on (hostname) label_replace(probe_success{job="sites"}, "hostname", "$1", "instance", "https://([^/:]+).*")
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.hostname }} (route {{ $labels.namespace }}/{{ $labels.route }}) isn't in the sites check: add it to kubernetes/apps/monitoring/scrapes.yaml"
         - alert: CertificateExpiring
           expr: probe_ssl_earliest_cert_expiry{job="sites"} - time() < 14 * 86400
           labels:
@@ -286,6 +295,7 @@ spec:
             or label_set(absent(cnpg_collector_up), "metric", "cnpg_collector_up")
             or label_set(absent(argocd_app_info), "metric", "argocd_app_info")
             or label_set(absent(probe_success), "metric", "probe_success")
+            or label_set(absent(kube_httproute_hostname_info), "metric", "kube_httproute_hostname_info")
             or label_set(absent(probe_ssl_earliest_cert_expiry), "metric", "probe_ssl_earliest_cert_expiry")
           for: 1h
           labels:
