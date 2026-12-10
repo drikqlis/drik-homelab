@@ -54,6 +54,14 @@
     - "{{ alarm_dir }}"
     - "{{ alarm_dir }}/gatus"
 
+- name: Make sure signal-cli's data directory is present
+  ansible.builtin.file:
+    path: "{{ alarm_dir }}/signal-cli"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
+
 - name: Add alarm files
   ansible.builtin.template:
     src: "{{ item.src }}"
