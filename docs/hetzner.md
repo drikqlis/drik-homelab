@@ -10,7 +10,7 @@
 
 ## Firewalls
 - `unlock_firewall`: ping + tcp 22 from `ssh_source_ips` (initramfs SSH unlock, install ISO). Nothing listens on 22 once the server has booted.
-- `mail_firewall`: public mail/web ports.
+- `mail_firewall` (mail-1): 80, 443, 25 (incoming mail), 465 (submission, TLS), 993 (IMAP, TLS) only. vps-1 keeps its old `vps_1_firewall` until the move.
 
 ## Gotchas
 - x86 Cloud servers boot legacy BIOS (no UEFI, Secure Boot, TPM): GRUB, `mbr_partition_suffix` (BIOS boot partition).

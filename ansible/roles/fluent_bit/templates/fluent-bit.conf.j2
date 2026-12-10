@@ -11,6 +11,15 @@
     Read_From_Tail  On
     storage.type    filesystem
 
+{% for j in fluent_bit_pull_journals %}
+[INPUT]
+    Name            systemd
+    Tag             journal
+    Path            {{ fluent_bit_pull_dir }}/{{ j.name }}
+    DB              {{ fluent_bit_dir }}/journal-{{ j.name }}.db
+    storage.type    filesystem
+
+{% endfor %}
 [OUTPUT]
     Name                      http
     Match                     journal

@@ -1,0 +1,11 @@
+---
+
+- name: Daemon reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart journal gateway
+  ansible.builtin.systemd:
+    name: systemd-journal-gatewayd.socket
+    state: restarted
+  ignore_errors: "{{ ansible_check_mode }}"

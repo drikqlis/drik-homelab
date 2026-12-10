@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly "still working" message of the outside alarm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/curl --silent --show-error --fail --max-time 120 --header "Content-Type: application/json" --data @{{ alarm_dir }}/weekly.json http://127.0.0.1:8081/v2/send

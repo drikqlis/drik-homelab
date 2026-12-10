@@ -19,6 +19,10 @@ spec:
       labels:
         host: bm-2
     - honorLabels: true
+      targets: [192.168.31.3:9100]
+      labels:
+        host: mail-1
+    - honorLabels: true
       targets: [192.168.100.61:9100]
       labels:
         host: nas-1

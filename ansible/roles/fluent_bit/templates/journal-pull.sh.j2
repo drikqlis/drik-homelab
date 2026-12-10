@@ -1,0 +1,6 @@
+#!/bin/sh
+dir=$1 host=$2
+last=$(journalctl --directory="$dir" --lines=1 --output=json 2>/dev/null | jq -r '.__REALTIME_TIMESTAMP // empty')
+if [ -n "$last" ]; then since="$((last + 1))us"; else since="$(($(date +%s) - 86400))s"; fi
+exec curl --silent --show-error --fail --no-buffer --header "Accept: application/vnd.fdo.journal" \
+    --header "Range: realtime=$since:" "http://$host:19531/entries?follow"

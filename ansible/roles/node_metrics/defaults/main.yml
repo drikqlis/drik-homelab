@@ -1,5 +1,6 @@
 ---
 
 node_metrics_textfile_dir: /var/lib/node_exporter/textfile
+node_metrics_listen_address: ""
 # restic repos on Google Drive whose newest snapshot is checked (node_metrics_backups): every host with restic
 node_metrics_restic_hosts: "{{ groups['all'] | map('extract', hostvars) | selectattr('restic_enabled', 'defined') | selectattr('restic_enabled') | map(attribute='inventory_hostname') | list }}"

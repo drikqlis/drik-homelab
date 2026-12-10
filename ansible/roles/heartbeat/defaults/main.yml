@@ -1,0 +1,4 @@
+---
+
+heartbeat_host: "{{ (groups['all'] | map('extract', hostvars) | selectattr('alarm_enabled', 'defined') | selectattr('alarm_enabled') | first).wireguard_address | split('/') | first }}"
+heartbeat_url: "http://{{ heartbeat_host }}:8080/api/v1/endpoints/heartbeats_{{ inventory_hostname }}/external?success=true"

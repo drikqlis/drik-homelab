@@ -1,0 +1,6 @@
+[Unit]
+Description=Heartbeat to the outside alarm
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/curl --silent --show-error --fail --max-time 20 --request POST --config /etc/heartbeat/curlrc

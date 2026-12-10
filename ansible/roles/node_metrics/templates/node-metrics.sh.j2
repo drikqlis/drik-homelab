@@ -18,6 +18,11 @@ printf 'host_systemd_failed_units{host="%s"} %d\n' "$host" "$(grep -c . <<<"$fai
 for unit in $failed; do
     printf 'host_systemd_unit_failed{host="%s",unit="%s"} 1\n' "$host" "$unit"
 done
+
+last=$(grep -E 'starting full system upgrade' /var/log/pacman.log | tail -1)
+[ -n "$last" ] || last=$(head -1 /var/log/pacman.log)
+ts=$(sed -E 's/^\[([^]]+)\].*/\1/' <<<"$last")
+[ -n "$ts" ] && printf 'host_pacman_last_upgrade_timestamp_seconds{host="%s"} %d\n' "$host" "$(date -d "$ts" +%s)"
 {% if openbao_enabled | bool %}
 
 # this node: sealed (or not answering), Raft position (the copy must keep up), certificate end

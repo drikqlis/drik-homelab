@@ -1,0 +1,19 @@
+---
+
+alarm_dir: /opt/alarm
+alarm_address: "{{ wireguard_address | split('/') | first }}"
+alarm_gatus_image: twinproduction/gatus:v5.38.0
+alarm_signal_image: bbernhard/signal-cli-rest-api:0.102
+alarm_heartbeat_hosts: "{{ groups['all'] | map('extract', hostvars) | selectattr('heartbeat_enabled', 'defined') | selectattr('heartbeat_enabled') | map(attribute='inventory_hostname') | sort }}"
+alarm_heartbeat_interval: 3m
+alarm_cluster_interval: 5m
+alarm_sites:
+  - name: auth.drik.it
+    url: https://auth.drik.it/-/health/live/
+alarm_mail_checks:
+  - name: mail.drik.it smtp
+    url: starttls://mail.drik.it:25
+  - name: mail.drik.it submissions
+    url: tls://mail.drik.it:465
+  - name: mail.drik.it imaps
+    url: tls://mail.drik.it:993

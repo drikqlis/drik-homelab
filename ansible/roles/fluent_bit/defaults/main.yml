@@ -6,3 +6,5 @@ fluent_bit_logs_host: logs.drik.it
 fluent_bit_client_id: logs-upload
 fluent_bit_token_url: https://auth.drik.it/application/o/token/
 fluent_bit_dir: /var/lib/fluent-bit
+fluent_bit_pull_journals: []
+fluent_bit_pull_dir: /var/lib/journal-pull

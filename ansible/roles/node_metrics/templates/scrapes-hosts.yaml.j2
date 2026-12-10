@@ -14,7 +14,7 @@ spec:
   targetEndpoints:
 {% for h in hosts | selectattr(flag) %}
     - honorLabels: true
-      targets: [{{ h.network_config.ipv4 | split('/') | first }}:{{ port }}]
+      targets: [{{ (h.node_metrics_listen_address | default('', true)) or (h.network_config.ipv4 | split('/') | first) }}:{{ port }}]
       labels:
         host: {{ h.inventory_hostname }}
 {% endfor %}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Fetch the journal of {{ item.name }} (role fluent_bit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-journal-remote --getter="/usr/local/bin/journal-pull {{ fluent_bit_pull_dir }}/{{ item.name }} {{ item.host }}" --output={{ fluent_bit_pull_dir }}/{{ item.name }}/{{ item.name }}.journal --split-mode=none --max-use=2G
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

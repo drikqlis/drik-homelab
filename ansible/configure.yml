@@ -83,6 +83,18 @@
           when: docker_enabled | bool
           tags: [docker]
 
+        - name: Outside alarm
+          ansible.builtin.import_role:
+            name: alarm
+          when: alarm_enabled | bool
+          tags: [alarm]
+
+        - name: Heartbeat to the outside alarm
+          ansible.builtin.import_role:
+            name: heartbeat
+          when: heartbeat_enabled | bool
+          tags: [heartbeat]
+
         - name: Boot config (initramfs hooks, modules, kernel cmdline)
           ansible.builtin.import_role:
             name: installation

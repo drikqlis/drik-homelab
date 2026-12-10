@@ -1,3 +1,5 @@
 {
-  "storage-driver": "zfs"
+  "storage-driver": "zfs"{% if docker_log_driver is defined %},
+  "log-driver": "{{ docker_log_driver }}"{% endif %}
+
 }
