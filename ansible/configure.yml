@@ -83,7 +83,7 @@
           when: docker_enabled | bool
           tags: [docker]
 
-        - name: Outside alarm (mail-1)
+        - name: Outside alarm
           ansible.builtin.import_role:
             name: alarm
           when: alarm_enabled | bool

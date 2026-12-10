@@ -189,8 +189,7 @@ resource "hcloud_rdns" "vps_1_ptr" {
 
 locals {
   mail_ports = {
-    "80"  = "http", "443" = "https", "25" = "smtp", "465" = "smtps", "587" = "submission",
-    "143" = "imap", "993" = "imaps", "110" = "pop3", "995" = "pop3s", "4190" = "managesieve"
+    "80" = "http", "443" = "https", "25" = "smtp", "465" = "submissions", "993" = "imaps"
   }
 }
 

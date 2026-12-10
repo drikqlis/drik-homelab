@@ -9,7 +9,7 @@ alerting:
     headers:
       Content-Type: application/json
     body: |
-      {"number": "${SIGNAL_NUMBER}", "recipients": ["${SIGNAL_GROUP}"], "text_mode": "styled", "message": "[ALERT_TRIGGERED_OR_RESOLVED] **[ALERT_DESCRIPTION]**\n*from the outside alarm on mail-1*"}
+      {"number": "${SIGNAL_NUMBER}", "recipients": ["${SIGNAL_GROUP}"], "text_mode": "styled", "message": "[ALERT_TRIGGERED_OR_RESOLVED] **[ALERT_DESCRIPTION]**\n*from the outside alarm on {{ inventory_hostname }}*"}
     placeholders:
       ALERT_TRIGGERED_OR_RESOLVED:
         TRIGGERED: "🔴"
@@ -28,7 +28,7 @@ external-endpoints:
       interval: {{ alarm_heartbeat_interval }}
     alerts:
       - type: custom
-        description: "{{ h }}: no heartbeat for {{ alarm_heartbeat_interval }} (host or home internet down?)"
+        description: "{{ h }}: no heartbeat for {{ alarm_heartbeat_interval }}"
 {% endfor %}
   - name: cluster
     group: heartbeats

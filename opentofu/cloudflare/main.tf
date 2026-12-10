@@ -41,11 +41,6 @@ data "cloudflare_zone" "drik_it" {
 locals {
   zone_id = data.cloudflare_zone.drik_it.zone_id
 
-  home_names = [
-    "aur", "auth", "dagonite-empire", "dagonite-empire-dev", "immich", "jagodanki", "jellyfin", "jellys", "mumble",
-    "ocis", "solar-creeper", "vault", "vpn", "wish-journal",
-  ]
-
   mail_srv = {
     "_imaps._tcp"        = 993
     "_submissions._tcp"  = 465
@@ -65,7 +60,7 @@ resource "cloudflare_dns_record" "home" {
 }
 
 resource "cloudflare_dns_record" "home_names" {
-  for_each = toset(local.home_names)
+  for_each = toset(local.variables.home_names)
   zone_id  = local.zone_id
   name     = "${each.key}.drik.it"
   type     = "CNAME"
