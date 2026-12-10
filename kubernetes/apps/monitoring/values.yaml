@@ -47,6 +47,16 @@ vlsingle:
   spec:
     retentionPeriod: 30d
     retentionMaxDiskSpaceUsageBytes: 25GiB
+    # kube-5 has 20 vCPUs: cap Go arenas/concurrency so backfill stays inside 512 MiB
+    extraEnvs:
+      - name: GOMAXPROCS
+        value: "2"
+      - name: GOMEMLIMIT
+        value: "400MiB"
+    extraArgs:
+      maxConcurrentInserts: "4"
+      search.maxConcurrentRequests: "4"
+      memory.allowedPercent: "50"
     storage:
       storageClassName: localpv-nvme
       resources:
@@ -55,9 +65,9 @@ vlsingle:
     resources:
       requests:
         cpu: 50m
-        memory: 1Gi
+        memory: 512Mi
       limits:
-        memory: 1Gi
+        memory: 512Mi
 
 vlagent:
   enabled: true
@@ -68,13 +78,23 @@ vlagent:
     tolerations:
       - operator: Exists
         effect: NoSchedule
-    # 128 MiB: OOM-killed on kube-4/5 while reading their existing logs
+    # cap Go/queue scaling on high-vCPU nodes (kube-4/5 scaled maxInmemoryBlocks to 2400/4000 and OOM-killed at 128 MiB)
+    extraEnvs:
+      - name: GOMAXPROCS
+        value: "2"
+      - name: GOMEMLIMIT
+        value: "96MiB"
+    remoteWriteSettings:
+      queues: 2
+    extraArgs:
+      remoteWrite.rateLimit: "2097152"
+      memory.allowedPercent: "40"
     resources:
       requests:
         cpu: 20m
-        memory: 256Mi
+        memory: 128Mi
       limits:
-        memory: 256Mi
+        memory: 128Mi
 
 vmagent:
   spec:
