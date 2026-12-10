@@ -123,7 +123,15 @@ resource "cloudflare_dns_record" "dmarc" {
   zone_id = local.zone_id
   name    = "_dmarc.drik.it"
   type    = "TXT"
-  content = "\"v=DMARC1; p=reject\""
+  content = "\"v=DMARC1; p=reject; rua=mailto:dmarc@drik.it\""
+  ttl     = 1
+}
+
+resource "cloudflare_dns_record" "tls_rpt" {
+  zone_id = local.zone_id
+  name    = "_smtp._tls.drik.it"
+  type    = "TXT"
+  content = "\"v=TLSRPTv1; rua=mailto:tlsrpt@drik.it\""
   ttl     = 1
 }
 
