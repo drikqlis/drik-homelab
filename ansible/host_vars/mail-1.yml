@@ -47,6 +47,7 @@ docker_log_driver: journald
 alarm_enabled: true
 alarm_signal_number: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.alarm_signal_number }}"
 alarm_signal_group: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.alarm_signal_group }}"
+alarm_proxy_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.alarm_proxy_token }}"
 
 node_metrics_enabled: true
 node_metrics_exporter: true

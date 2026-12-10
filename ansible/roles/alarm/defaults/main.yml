@@ -4,6 +4,9 @@ alarm_dir: /opt/alarm
 alarm_address: "{{ wireguard_address | split('/') | first }}"
 alarm_gatus_image: twinproduction/gatus:v5.38.0
 alarm_signal_image: bbernhard/signal-cli-rest-api:0.102
+alarm_proxy_image: python:3.13-alpine
+alarm_proxy_version: "{{ (lookup('file', playbook_dir + '/../kubernetes/apps/signal-cli/app.yaml') | from_yaml).version }}"
+alarm_proxy_url: "https://raw.githubusercontent.com/drikqlis/drik-homelab-helm-charts/signal-cli-{{ alarm_proxy_version }}/charts/signal-cli/files/auth-proxy.py"
 alarm_heartbeat_hosts: "{{ groups['all'] | map('extract', hostvars) | selectattr('heartbeat_enabled', 'defined') | selectattr('heartbeat_enabled') | map(attribute='inventory_hostname') | sort }}"
 alarm_heartbeat_interval: 3m
 alarm_cluster_interval: 5m

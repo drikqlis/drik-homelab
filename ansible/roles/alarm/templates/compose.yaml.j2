@@ -11,7 +11,7 @@ services:
       - gatus-data:/data
     mem_limit: 128m
     depends_on:
-      - signal-cli
+      - proxy
   signal-cli:
     image: {{ alarm_signal_image }}
     restart: unless-stopped
@@ -19,9 +19,29 @@ services:
       MODE: native
       AUTO_RECEIVE_SCHEDULE: "0 4 * * *"
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:8081:8082"
     volumes:
       - ./signal-cli:/home/.local/share/signal-cli
     mem_limit: 512m
+  proxy:
+    image: {{ alarm_proxy_image }}
+    restart: unless-stopped
+    network_mode: service:signal-cli
+    user: "1000:1000"
+    read_only: true
+    command: ["python3", "-I", "/proxy/auth-proxy.py"]
+    environment:
+      PORT: "8082"
+      UPSTREAM_PORT: "8080"
+      TOKENS_FILE: /etc/proxy/tokens.json
+      QUEUE_DIR: /queue
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./proxy/auth-proxy.py:/proxy/auth-proxy.py:ro
+      - ./proxy/tokens.json:/etc/proxy/tokens.json:ro
+      - ./proxy-queue:/queue
+    mem_limit: 64m
+    depends_on:
+      - signal-cli
 volumes:
   gatus-data:
