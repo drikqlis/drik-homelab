@@ -1,5 +1,5 @@
 ---
-# the servers' journals (Ansible role fluent_bit): only VictoriaLogs' JSON lines insert path, with a login
+# the servers' journals (Ansible role fluent_bit): only VictoriaLogs' JSON lines insert path, with an authentik token
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -21,6 +21,7 @@ spec:
         - name: vlsingle-vm
           port: 9428
 ---
+# a token from authentik: client credentials of one of the servers' logins (opentofu/authentik/logs.tf, log_hosts)
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
@@ -31,24 +32,21 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: logs
-  basicAuth:
-    users:
-      name: logs-upload
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: logs-upload
-  namespace: monitoring
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  data:
-    - secretKey: .htpasswd
-      remoteRef:
-        key: k8s/monitoring
-        property: logs-htpasswd
+  jwt:
+    providers:
+      - name: authentik
+        issuer: https://auth.drik.it/
+        audiences:
+            - logs-upload-bm-1
+            - logs-upload-bm-2
+            - logs-upload-nas-1
+            - logs-upload-kube-1
+            - logs-upload-kube-2
+            - logs-upload-kube-3
+            - logs-upload-kube-4
+            - logs-upload-kube-5
+        remoteJWKS:
+          uri: https://auth.drik.it/application/o/logs-upload-bm-1/jwks/
 ---
 # web UI (vmui) and the query API, with the authentik login (opentofu/authentik/logs.tf, group kube-apiserver-admins);
 # the rest (/internal admin, /metrics) isn't routed

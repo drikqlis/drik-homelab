@@ -23,7 +23,10 @@
     Compress                  gzip
     tls                       On
     tls.verify                On
-    http_User                 {{ fluent_bit_logs_user }}
-    http_Passwd               {{ fluent_bit_logs_password }}
+    oauth2.enable             On
+    oauth2.token_url          {{ fluent_bit_token_url }}
+    oauth2.auth_method        post
+    oauth2.client_id          {{ fluent_bit_client_id }}
+    oauth2.client_secret      {{ fluent_bit_client_secret }}
     Retry_Limit               False
     storage.total_limit_size  512M
