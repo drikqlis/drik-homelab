@@ -49,3 +49,79 @@ spec:
       remoteRef:
         key: k8s/monitoring
         property: logs-htpasswd
+---
+# web UI (vmui) and the query API, with the authentik login (opentofu/authentik/logs.tf, group kube-apiserver-admins);
+# the rest (/internal admin, /metrics) isn't routed
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: logs-ui
+  namespace: monitoring
+spec:
+  parentRefs:
+    - name: internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - logs.drik.it
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /select/vmui/
+            statusCode: 302
+    # /oauth2/callback and /logout: answered by the login policy, so they must be on this route
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /select
+        - path:
+            type: PathPrefix
+            value: /oauth2
+        - path:
+            type: Exact
+            value: /logout
+      backendRefs:
+        - name: vlsingle-vm
+          port: 9428
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: logs-ui
+  namespace: monitoring
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: logs-ui
+  oidc:
+    provider:
+      issuer: https://auth.drik.it/application/o/logs/
+    clientID: logs
+    clientSecret:
+      name: logs-oidc
+    redirectURL: https://logs.drik.it/oauth2/callback
+    logoutPath: /logout
+    scopes: [openid, profile, email]
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: logs-oidc
+  namespace: monitoring
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  data:
+    - secretKey: client-secret
+      remoteRef:
+        key: k8s/monitoring
+        property: logs-oidc-client-secret
