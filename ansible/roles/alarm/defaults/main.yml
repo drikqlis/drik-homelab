@@ -11,7 +11,9 @@ alarm_sites:
   - name: auth.drik.it
     url: https://auth.drik.it/-/health/live/
 alarm_mail_checks:
-  - name: mail.drik.it submission
-    url: starttls://mail.drik.it:587
+  - name: mail.drik.it smtp
+    url: starttls://mail.drik.it:25
+  - name: mail.drik.it submissions
+    url: tls://mail.drik.it:465
   - name: mail.drik.it imaps
     url: tls://mail.drik.it:993
