@@ -1,0 +1,51 @@
+---
+# the servers' journals (Ansible role journal_upload): only VictoriaLogs' journald insert path, with a login
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  parentRefs:
+    - name: internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - logs.drik.it
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /insert/journald
+      backendRefs:
+        - name: vlsingle-vm
+          port: 9428
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: logs
+  basicAuth:
+    users:
+      name: logs-upload
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: logs-upload
+  namespace: monitoring
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  data:
+    - secretKey: .htpasswd
+      remoteRef:
+        key: k8s/monitoring
+        property: logs-upload-htpasswd

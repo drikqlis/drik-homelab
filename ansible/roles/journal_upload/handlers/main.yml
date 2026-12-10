@@ -1,0 +1,7 @@
+---
+
+- name: Restart journal upload
+  ansible.builtin.systemd:
+    name: systemd-journal-upload
+    state: restarted
+  ignore_errors: "{{ ansible_check_mode }}"
