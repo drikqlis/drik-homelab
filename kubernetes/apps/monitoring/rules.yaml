@@ -201,9 +201,15 @@ spec:
             warning: "{{ $value }}"
           annotations:
             title: NVMe critical warning
+            # the drive's critical_warning bits; several at once add up
             summary: >-
-              {{ $labels.host }} {{ $labels.device }}: warning {{ $value }}
-              (1 spare space low, 2 too hot, 4 reliability degraded, 8 read-only; added up)
+              {{ $labels.host }} {{ $labels.device }}:
+              {{ if eq $value 1.0 }}spare space for worn-out cells is running low
+              {{- else if eq $value 2.0 }}it is too hot
+              {{- else if eq $value 4.0 }}the drive reports itself unreliable (too many internal errors or worn out)
+              {{- else if eq $value 8.0 }}it has switched to read-only
+              {{- else if eq $value 16.0 }}its backup power has failed
+              {{- else }}several warnings at once, code {{ $value }} (sum of: 1 spare low, 2 too hot, 4 unreliable, 8 read-only, 16 backup power){{ end }}
             description: *disk
     - name: apps
       rules:
