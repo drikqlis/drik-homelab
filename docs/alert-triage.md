@@ -3,7 +3,9 @@
 For an agent session started from the Signal group `drik-alarms` (how: [monitoring.md](monitoring.md#alerts)). The prompt lists the alerts: the one asked about, the other open ones, and the ones the user acked (known, still firing).
 
 ## Rules
-- Investigate read-only. Change nothing: no `kubectl apply/edit/delete/rollout`, no Ansible or OpenTofu runs except `--check` / `plan`, no restarts, no writes on the servers. Fixes are proposals; the user decides.
+- Investigate read-only on the live cluster and servers: no `kubectl apply/edit/delete/rollout`, no Ansible or OpenTofu runs except `--check` / `plan`, no restarts, no writes on the servers.
+- Proposed code/config fixes **may** be opened as a PR on a new branch in this repo (or pushed to an existing open fix PR if asked), never pushed directly to `main` and never merged — the user reviews and merges.
+- Never set Kubernetes `limits` different from `requests` (always keep `requests == limits` for predictable scheduling and no surprise OOM evictions).
 - Read the docs first: `README.md`, [monitoring.md](monitoring.md), and the doc of the affected area (`docs/<topic>.md`: [smart.md](smart.md), [zfs.md](zfs.md), [backups.md](backups.md), [openbao.md](openbao.md), ...). Then only the code and live state you need.
 - The rule behind each alert is in `kubernetes/apps/monitoring/rules.yaml`: check what it really measures before concluding.
 - Don't print secrets (Secret values, tokens, keys). This repo is public: nothing private goes into it.
