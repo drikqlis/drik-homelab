@@ -41,6 +41,40 @@ vmsingle:
       limits:
         memory: 1Gi
 
+# logs: docs/monitoring.md "Logs"
+vlsingle:
+  enabled: true
+  spec:
+    retentionPeriod: 30d
+    retentionMaxDiskSpaceUsageBytes: 25GiB
+    storage:
+      storageClassName: localpv-nvme
+      resources:
+        requests:
+          storage: 30Gi
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+      limits:
+        memory: 512Mi
+
+vlagent:
+  enabled: true
+  spec:
+    k8sCollector:
+      enabled: true
+    # every node, control plane too
+    tolerations:
+      - operator: Exists
+        effect: NoSchedule
+    resources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        memory: 128Mi
+
 vmagent:
   spec:
     resources:
@@ -127,6 +161,8 @@ grafana:
       defaultFolderName: Homelab
       provider:
         foldersFromFilesStructure: true
+  plugins:
+    - victoriametrics-logs-datasource@0.34.0
   grafana.ini:
     server:
       root_url: https://grafana.drik.it

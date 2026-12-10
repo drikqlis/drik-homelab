@@ -1,0 +1,8 @@
+---
+
+# VictoriaLogs' JSON lines insert path on the internal Gateway (kubernetes/apps/monitoring/logs.yaml)
+fluent_bit_logs_host: logs.drik.it
+# the servers' shared authentik login (opentofu/authentik/logs.tf), client credentials
+fluent_bit_client_id: logs-upload
+fluent_bit_token_url: https://auth.drik.it/application/o/token/
+fluent_bit_dir: /var/lib/fluent-bit

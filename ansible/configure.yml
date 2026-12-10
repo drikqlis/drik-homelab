@@ -54,6 +54,12 @@
           when: node_metrics_enabled | bool
           tags: [node_metrics]
 
+        - name: Journal to VictoriaLogs
+          ansible.builtin.import_role:
+            name: fluent_bit
+          when: fluent_bit_enabled | bool
+          tags: [fluent_bit]
+
         - name: WireGuard tunnel
           ansible.builtin.import_role:
             name: wireguard
