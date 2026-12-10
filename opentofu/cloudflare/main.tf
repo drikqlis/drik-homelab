@@ -78,6 +78,15 @@ resource "cloudflare_dns_record" "mail" {
   proxied = false
 }
 
+resource "cloudflare_dns_record" "mail_1" {
+  zone_id = local.zone_id
+  name    = "mail-1.drik.it"
+  type    = "A"
+  content = local.variables.mail_1_ip
+  ttl     = 1
+  proxied = false
+}
+
 resource "cloudflare_dns_record" "vps_1" {
   zone_id = local.zone_id
   name    = "vps-1.drik.it"
