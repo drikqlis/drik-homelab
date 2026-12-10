@@ -1,7 +1,7 @@
 ---
 
 localdomain: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/server').secret.localdomain }}"
-fluent_bit_client_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/server').secret.fluent_bit_client_secrets[inventory_hostname] }}"
+fluent_bit_client_secret: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/server').secret.fluent_bit_client_secret }}"
 
 # nothing reads access times (docs/zfs.md)
 zfs_root_pool_properties:

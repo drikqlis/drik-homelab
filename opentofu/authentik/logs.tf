@@ -1,5 +1,5 @@
 # VictoriaLogs at logs.drik.it (kubernetes/apps/monitoring/logs.yaml): the web UI behind Envoy Gateway's OIDC (client
-# secret logs_client_secret, also in kv/k8s/monitoring) and one upload login per server
+# secret logs_client_secret, also in kv/k8s/monitoring) and the servers' upload login
 resource "authentik_provider_oauth2" "logs" {
   name                  = "logs"
   client_id             = "logs"
@@ -30,19 +30,13 @@ resource "authentik_policy_binding" "logs" {
   order  = 0
 }
 
-locals {
-  # servers whose Fluent Bit sends their journal (Ansible fluent_bit_enabled: groups baremetal, vm); the Envoy check
-  # in kubernetes/apps/monitoring/logs.yaml lists the same client IDs. Secrets: logs_upload_secrets (host -> secret)
-  log_hosts = toset(["bm-1", "bm-2", "nas-1", "kube-1", "kube-2", "kube-3", "kube-4", "kube-5"])
-}
-
-# client credentials only; global issuer (https://auth.drik.it/), so Envoy checks one issuer for all of them
+# the servers' Fluent Bit (Ansible fluent_bit_enabled), one shared login, client credentials only; global issuer
+# (https://auth.drik.it/) and audience logs-upload are what Envoy checks. Secret: logs_upload_secret
 resource "authentik_provider_oauth2" "logs_upload" {
-  for_each              = local.log_hosts
-  name                  = "logs-upload-${each.key}"
-  client_id             = "logs-upload-${each.key}"
+  name                  = "logs-upload"
+  client_id             = "logs-upload"
   client_type           = "confidential"
-  client_secret         = sensitive(local.variables.logs_upload_secrets[each.key])
+  client_secret         = sensitive(local.variables.logs_upload_secret)
   authorization_flow    = data.authentik_flow.authorization.id
   invalidation_flow     = data.authentik_flow.invalidation.id
   signing_key           = data.authentik_certificate_key_pair.default.id
@@ -53,9 +47,8 @@ resource "authentik_provider_oauth2" "logs_upload" {
 }
 
 resource "authentik_application" "logs_upload" {
-  for_each          = local.log_hosts
-  name              = "Logs upload ${each.key}"
-  slug              = "logs-upload-${each.key}"
+  name              = "Logs upload"
+  slug              = "logs-upload"
   meta_launch_url   = "blank://blank"
-  protocol_provider = authentik_provider_oauth2.logs_upload[each.key].id
+  protocol_provider = authentik_provider_oauth2.logs_upload.id
 }

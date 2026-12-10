@@ -21,7 +21,7 @@ spec:
         - name: vlsingle-vm
           port: 9428
 ---
-# a token from authentik: client credentials of one of the servers' logins (opentofu/authentik/logs.tf, log_hosts)
+# a token from authentik for the servers' shared login logs-upload (opentofu/authentik/logs.tf)
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
@@ -37,16 +37,9 @@ spec:
       - name: authentik
         issuer: https://auth.drik.it/
         audiences:
-            - logs-upload-bm-1
-            - logs-upload-bm-2
-            - logs-upload-nas-1
-            - logs-upload-kube-1
-            - logs-upload-kube-2
-            - logs-upload-kube-3
-            - logs-upload-kube-4
-            - logs-upload-kube-5
+          - logs-upload
         remoteJWKS:
-          uri: https://auth.drik.it/application/o/logs-upload-bm-1/jwks/
+          uri: https://auth.drik.it/application/o/logs-upload/jwks/
 ---
 # web UI (vmui) and the query API, with the authentik login (opentofu/authentik/logs.tf, group kube-apiserver-admins);
 # the rest (/internal admin, /metrics) isn't routed
