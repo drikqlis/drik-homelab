@@ -23,6 +23,10 @@ network_config:
 # restic's nightly walk also fills the cache device
 zfs_modprobe_options:
   l2arc_noprefetch: 0
+  # 6 GiB of the 9: at the default (RAM - 1 GiB) the ARC filled RAM and collapsed 3-5 GB at once, faster than the cache device could take it
+  zfs_arc_max: 6442450944
+  # dnodes of the ~3M files/dirs; the default 10 % capped them at 0.93 GB during the walk
+  zfs_arc_dnode_limit_percent: 50
 
 zfs_additional_drives_enabled: true
 zfs_zpools:

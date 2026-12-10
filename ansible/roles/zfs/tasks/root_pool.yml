@@ -65,6 +65,15 @@
   when: zfs_modprobe_options | length > 0
   notify: "zfs : Rebuild initramfs"
 
+- name: Apply ZFS module options live
+  ansible.builtin.shell: |
+    f=/sys/module/zfs/parameters/{{ item.key }}
+    [ "$(cat "$f")" = "{{ item.value }}" ] && exit 0
+    echo "{{ item.value }}" > "$f" && echo changed
+  register: zfs_param_live
+  changed_when: "'changed' in zfs_param_live.stdout"
+  loop: "{{ zfs_modprobe_options | dict2items }}"
+
 - name: Apply root pool properties
   community.general.zfs:
     name: "{{ installation_drive.root_zpool }}"
