@@ -55,9 +55,9 @@ vlsingle:
     resources:
       requests:
         cpu: 50m
-        memory: 512Mi
+        memory: 1Gi
       limits:
-        memory: 512Mi
+        memory: 1Gi
 
 vlagent:
   enabled: true
@@ -68,12 +68,13 @@ vlagent:
     tolerations:
       - operator: Exists
         effect: NoSchedule
+    # 128 MiB: OOM-killed on kube-4/5 while reading their existing logs
     resources:
       requests:
         cpu: 20m
-        memory: 128Mi
+        memory: 256Mi
       limits:
-        memory: 128Mi
+        memory: 256Mi
 
 vmagent:
   spec:
