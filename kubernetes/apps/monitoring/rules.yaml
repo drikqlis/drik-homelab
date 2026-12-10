@@ -302,3 +302,9 @@ spec:
             notify: signal
           annotations:
             summary: "Metric {{ $labels.metric }} is gone: the alerts using it can't fire"
+        # always firing: Alertmanager pings the outside alarm on mail-1 with it every minute (route "gatus");
+        # silence there = the cluster's alerting is down
+        - alert: Heartbeat
+          expr: vector(1)
+          labels:
+            notify: gatus

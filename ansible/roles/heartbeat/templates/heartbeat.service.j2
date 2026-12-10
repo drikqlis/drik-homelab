@@ -1,0 +1,7 @@
+[Unit]
+Description=Heartbeat to the outside alarm (Gatus on mail-1)
+
+[Service]
+Type=oneshot
+# "-": mail-1 being unreachable is the cluster's HostDown alert, not a failed unit on every home server
+ExecStart=-/usr/bin/curl --silent --show-error --fail --max-time 20 --request POST --config /etc/heartbeat/curlrc

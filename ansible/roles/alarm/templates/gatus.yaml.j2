@@ -1,0 +1,68 @@
+# Ansible role alarm; ${...} come from .env
+storage:
+  type: sqlite
+  path: /data/data.db
+
+alerting:
+  custom:
+    url: http://signal-cli:8080/v2/send
+    method: POST
+    headers:
+      Content-Type: application/json
+    body: |
+      {"number": "${SIGNAL_NUMBER}", "recipients": ["${SIGNAL_GROUP}"], "text_mode": "styled", "message": "[ALERT_TRIGGERED_OR_RESOLVED] **[ALERT_DESCRIPTION]**\n*from the outside alarm on mail-1*"}
+    placeholders:
+      ALERT_TRIGGERED_OR_RESOLVED:
+        TRIGGERED: "🔴"
+        RESOLVED: "🟢"
+    default-alert:
+      send-on-resolved: true
+      failure-threshold: 1
+      success-threshold: 1
+
+external-endpoints:
+{% for h in alarm_heartbeat_hosts %}
+  - name: {{ h }}
+    group: heartbeats
+    token: ${HEARTBEAT_TOKEN}
+    heartbeat:
+      interval: {{ alarm_heartbeat_interval }}
+    alerts:
+      - type: custom
+        description: "{{ h }}: no heartbeat for {{ alarm_heartbeat_interval }} (host or home internet down?)"
+{% endfor %}
+  - name: cluster
+    group: heartbeats
+    token: ${HEARTBEAT_TOKEN}
+    heartbeat:
+      interval: {{ alarm_cluster_interval }}
+    alerts:
+      - type: custom
+        description: "Cluster alerting silent for {{ alarm_cluster_interval }}: no ping from Alertmanager"
+
+endpoints:
+{% for s in alarm_sites %}
+  - name: {{ s.name }}
+    group: sites
+    url: {{ s.url }}
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: custom
+        failure-threshold: 3
+        description: "{{ s.name }} unreachable from the internet"
+{% endfor %}
+{% for m in alarm_mail_checks %}
+  - name: {{ m.name }}
+    group: mail
+    url: {{ m.url }}
+    interval: 5m
+    conditions:
+      - "[CONNECTED] == true"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+    alerts:
+      - type: custom
+        failure-threshold: 2
+        description: "{{ m.name }}: no connection or certificate expires within 7 days"
+{% endfor %}

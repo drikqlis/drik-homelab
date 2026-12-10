@@ -1,0 +1,43 @@
+---
+
+- name: Make sure the heartbeat directory is present
+  ansible.builtin.file:
+    path: /etc/heartbeat
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+# curl reads the header from the file, so the token stays out of the process list
+- name: Add heartbeat token and address
+  ansible.builtin.copy:
+    content: |
+      header = "Authorization: Bearer {{ alarm_heartbeat_token }}"
+      url = "{{ heartbeat_url }}"
+    dest: /etc/heartbeat/curlrc
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Add heartbeat units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - heartbeat.service
+    - heartbeat.timer
+  notify: "heartbeat : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable heartbeat timer
+  ansible.builtin.systemd:
+    name: heartbeat.timer
+    state: started
+    enabled: true
+  # units come with the template, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"

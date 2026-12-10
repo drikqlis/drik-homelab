@@ -169,3 +169,18 @@ spec:
         - https://valetudo.drik.it
         - https://vault.drik.it
         - https://wish-journal.drik.it
+---
+# mail-1 (outside, over the tunnel): like scrapes-hosts.yaml, target from the secret mail-1-scrape
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: mail-1
+  namespace: monitoring
+spec:
+  honorLabels: true
+  fileSDConfigs:
+    - files:
+        - /etc/vm/secrets/mail-1-scrape/targets.json
+  relabelConfigs:
+    - targetLabel: job
+      replacement: node-exporter

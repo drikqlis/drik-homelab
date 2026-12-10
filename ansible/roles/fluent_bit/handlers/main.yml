@@ -5,3 +5,7 @@
     name: fluent-bit
     state: restarted
   ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Daemon reload
+  ansible.builtin.systemd:
+    daemon_reload: true

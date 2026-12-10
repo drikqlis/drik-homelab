@@ -39,3 +39,20 @@ wireguard_preshared_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansi
 wireguard_address: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.wireguard_address }}"
 
 ssh_listen_address: "{{ wireguard_address | split('/') | first }}"
+# + the home servers' network, for the replies to home's connections (OPNsense still blocks mail-1 -> home)
+wireguard_allowed_ips: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/group_vars/vps').secret.wireguard_allowed_ips }}, 192.168.100.0/24"
+
+# Docker like vps-1 (ZFS storage) for the alarm now and mailcow after the move (task 40); logs into the journal
+docker_enabled: true
+docker_log_driver: journald
+
+# outside alarm (docs/monitoring.md "Outside alarm")
+alarm_enabled: true
+alarm_signal_number: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.alarm_signal_number }}"
+alarm_signal_group: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.alarm_signal_group }}"
+
+# metrics for the cluster, on the tunnel; the address stays out of the repo (scrape list from a secret)
+node_metrics_enabled: true
+node_metrics_exporter: true
+node_metrics_listen_address: "{{ wireguard_address | split('/') | first }}"
+node_metrics_scrape_listed: false

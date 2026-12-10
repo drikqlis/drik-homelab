@@ -38,3 +38,5 @@
     name: docker
     enabled: true
     state: started
+  # the unit comes with the package, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"

@@ -57,3 +57,8 @@ zfs_zpools:
         snapshots_enabled: false
     devices:
       - "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/bm-1').secret.zfs_devices_nvme_2 }}"
+
+# mail-1's journal (role alarm serves it on the tunnel) into VictoriaLogs
+fluent_bit_pull_journals:
+  - name: mail-1
+    host: "{{ hostvars['mail-1'].wireguard_address | split('/') | first }}"

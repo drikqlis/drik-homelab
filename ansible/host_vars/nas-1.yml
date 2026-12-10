@@ -28,6 +28,8 @@ zfs_modprobe_options:
   # dnodes of the ~3M files/dirs; the default 10 % capped them at 0.93 GB during the walk
   zfs_arc_dnode_limit_percent: 50
 
+heartbeat_enabled: true
+
 zfs_additional_drives_enabled: true
 zfs_zpools:
   - name: hdd1

@@ -1,0 +1,101 @@
+---
+
+# services bind the tunnel address, which only exists once wg-quick is up
+- name: Allow binding addresses that aren't up yet
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: "1"
+    sysctl_file: /etc/sysctl.d/90-nonlocal-bind.conf
+
+# journal-gatewayd links libmicrohttpd without depending on it
+- name: Ensure journal gateway requirements are installed
+  community.general.pacman:
+    name: libmicrohttpd
+    state: present
+
+- name: Make sure the journal gateway drop-in directory is present
+  ansible.builtin.file:
+    path: /etc/systemd/system/systemd-journal-gatewayd.socket.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Journal gateway on the tunnel only (bm-1 fetches it, fluent_bit_pull_journals)
+  ansible.builtin.copy:
+    content: |
+      [Socket]
+      ListenStream=
+      ListenStream={{ alarm_address }}:19531
+      FreeBind=yes
+    dest: /etc/systemd/system/systemd-journal-gatewayd.socket.d/listen.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - "alarm : Daemon reload"
+    - "alarm : Restart journal gateway"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable journal gateway
+  ansible.builtin.systemd:
+    name: systemd-journal-gatewayd.socket
+    state: started
+    enabled: true
+
+- name: Make sure the alarm directories are present
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - "{{ alarm_dir }}"
+    - "{{ alarm_dir }}/gatus"
+
+- name: Add alarm files
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ alarm_dir }}/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - { src: compose.yaml.j2, dest: compose.yaml }
+    - { src: env.j2, dest: .env }
+    - { src: gatus.yaml.j2, dest: gatus/config.yaml }
+    - { src: weekly.json.j2, dest: weekly.json }
+  register: alarm_files
+
+- name: Start the alarm containers
+  ansible.builtin.command:
+    cmd: docker compose up --detach --remove-orphans --quiet-pull
+    chdir: "{{ alarm_dir }}"
+  register: alarm_up
+  changed_when: alarm_up.stderr is search('Created|Recreated|Started|Pulled')
+  when: not ansible_check_mode
+
+- name: Add the weekly "still working" message units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - alarm-weekly.service
+    - alarm-weekly.timer
+  notify: "alarm : Daemon reload"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the weekly message timer
+  ansible.builtin.systemd:
+    name: alarm-weekly.timer
+    state: started
+    enabled: true
+  ignore_errors: "{{ ansible_check_mode }}"

@@ -42,7 +42,11 @@ smart_enabled: false
 node_metrics_enabled: false
 node_metrics_exporter: false
 node_metrics_backups: false
+# false: left out of the committed scrape list, scraped from a secret instead (mail-1: its address stays out of the repo)
+node_metrics_scrape_listed: true
 fluent_bit_enabled: false
+alarm_enabled: false
+heartbeat_enabled: false
 # Kubernetes nodes: vmagent's traffic leaves the cluster with their addresses (ufw role)
 node_metrics_scrapers: "{{ groups['kube_nodes'] | map('extract', hostvars, ['network_config', 'ipv4']) | map('regex_replace', '/.*$', '') | list }}"
 zfs_unlock_enabled: false

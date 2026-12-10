@@ -23,6 +23,53 @@
     group: root
     mode: "0700"
 
+- name: Fetch other hosts' journals
+  when: fluent_bit_pull_journals | length > 0
+  block:
+    # journal-remote links libmicrohttpd without depending on it
+    - name: Ensure journal-remote requirements are installed
+      community.general.pacman:
+        name: [libmicrohttpd, jq]
+        state: present
+
+    - name: Make sure the fetched journal directories are present
+      ansible.builtin.file:
+        path: "{{ fluent_bit_pull_dir }}/{{ item.name }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+      loop: "{{ fluent_bit_pull_journals }}"
+
+    - name: Add the journal fetch script
+      ansible.builtin.template:
+        src: journal-pull.sh.j2
+        dest: /usr/local/bin/journal-pull
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Add the journal fetch units
+      ansible.builtin.template:
+        src: journal-pull.service.j2
+        dest: "/etc/systemd/system/journal-pull-{{ item.name }}.service"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ fluent_bit_pull_journals }}"
+      notify: "fluent_bit : Daemon reload"
+
+    - name: Flush handlers
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable the journal fetch units
+      ansible.builtin.systemd:
+        name: "journal-pull-{{ item.name }}.service"
+        state: started
+        enabled: true
+      loop: "{{ fluent_bit_pull_journals }}"
+      ignore_errors: "{{ ansible_check_mode }}"
+
 - name: Configure fluent-bit
   ansible.builtin.template:
     src: fluent-bit.conf.j2
