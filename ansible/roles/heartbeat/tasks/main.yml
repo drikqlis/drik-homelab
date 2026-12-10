@@ -8,7 +8,6 @@
     group: root
     mode: "0700"
 
-# curl reads the header from the file, so the token stays out of the process list
 - name: Add heartbeat token and address
   ansible.builtin.copy:
     content: |
@@ -39,5 +38,4 @@
     name: heartbeat.timer
     state: started
     enabled: true
-  # units come with the template, not there yet in check mode
   ignore_errors: "{{ ansible_check_mode }}"

@@ -1,4 +1,3 @@
-# Ansible role alarm: outside alarm on mail-1 (docs/monitoring.md "Outside alarm")
 name: alarm
 services:
   gatus:
@@ -16,7 +15,6 @@ services:
   signal-cli:
     image: {{ alarm_signal_image }}
     restart: unless-stopped
-    # native: no resident JVM, the host's memory is for mailcow
     environment:
       MODE: native
     ports:

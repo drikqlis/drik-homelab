@@ -1,13 +1,11 @@
 ---
 
-# services bind the tunnel address, which only exists once wg-quick is up
 - name: Allow binding addresses that aren't up yet
   ansible.posix.sysctl:
     name: net.ipv4.ip_nonlocal_bind
     value: "1"
     sysctl_file: /etc/sysctl.d/90-nonlocal-bind.conf
 
-# journal-gatewayd links libmicrohttpd without depending on it
 - name: Ensure journal gateway requirements are installed
   community.general.pacman:
     name: libmicrohttpd

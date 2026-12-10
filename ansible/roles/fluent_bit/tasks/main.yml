@@ -26,7 +26,6 @@
 - name: Fetch other hosts' journals
   when: fluent_bit_pull_journals | length > 0
   block:
-    # journal-remote links libmicrohttpd without depending on it
     - name: Ensure journal-remote requirements are installed
       community.general.pacman:
         name: [libmicrohttpd, jq]

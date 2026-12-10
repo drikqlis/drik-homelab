@@ -1,7 +1,4 @@
 #!/bin/sh
-# journal-pull DIR HOST: one host's journal from its journal gateway, as a stream for systemd-journal-remote --getter.
-# journal-remote alone always starts at the beginning, so after a restart this resumes after the newest entry in DIR
-# (first start: the last day).
 dir=$1 host=$2
 last=$(journalctl --directory="$dir" --lines=1 --output=json 2>/dev/null | jq -r '.__REALTIME_TIMESTAMP // empty')
 if [ -n "$last" ]; then since="$((last + 1))us"; else since="$(($(date +%s) - 86400))s"; fi

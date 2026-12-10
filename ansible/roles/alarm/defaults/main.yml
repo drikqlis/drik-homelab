@@ -1,13 +1,11 @@
 ---
 
 alarm_dir: /opt/alarm
-# only on the tunnel: home connects in (OPNsense SERV -> mail-1 8080, 9100, 19531), nothing public
 alarm_address: "{{ wireguard_address | split('/') | first }}"
 alarm_gatus_image: twinproduction/gatus:v5.38.0
 alarm_signal_image: bbernhard/signal-cli-rest-api:0.102
 alarm_heartbeat_hosts: "{{ groups['all'] | map('extract', hostvars) | selectattr('heartbeat_enabled', 'defined') | selectattr('heartbeat_enabled') | map(attribute='inventory_hostname') | sort }}"
 alarm_heartbeat_interval: 3m
-# Alertmanager's Heartbeat alert pings every minute (monitoring/values.yaml)
 alarm_cluster_interval: 5m
 alarm_sites:
   - name: auth.drik.it

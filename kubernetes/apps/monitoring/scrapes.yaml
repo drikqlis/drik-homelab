@@ -170,7 +170,6 @@ spec:
         - https://vault.drik.it
         - https://wish-journal.drik.it
 ---
-# mail-1 (outside, over the tunnel): like scrapes-hosts.yaml, target from the secret mail-1-scrape
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMScrapeConfig
 metadata:

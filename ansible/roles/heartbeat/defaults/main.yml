@@ -1,5 +1,4 @@
 ---
 
-# Gatus on mail-1 (role alarm) expects a ping every minute; silence for 3 minutes = alarm from mail-1
 heartbeat_host: "{{ hostvars['mail-1'].wireguard_address | split('/') | first }}"
 heartbeat_url: "http://{{ heartbeat_host }}:8080/api/v1/endpoints/heartbeats_{{ inventory_hostname }}/external?success=true"

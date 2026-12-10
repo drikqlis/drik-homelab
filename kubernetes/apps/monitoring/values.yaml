@@ -98,7 +98,6 @@ vlagent:
 
 vmagent:
   spec:
-    # mail-1's scrape target (scrapes.yaml "mail-1")
     secrets:
       - mail-1-scrape
     resources:
@@ -168,7 +167,6 @@ alertmanager:
             http_config:
               authorization:
                 credentials_file: /etc/vm/secrets/alertmanager-signal/token
-      # outside alarm on mail-1 (ansible role alarm); the URL holds the tunnel address, so it's in the secret
       - name: gatus
         webhook_configs:
           - url_file: /etc/vm/secrets/alertmanager-signal/gatus-url
