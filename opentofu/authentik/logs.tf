@@ -48,7 +48,7 @@ resource "authentik_provider_oauth2" "logs_upload" {
   signing_key           = data.authentik_certificate_key_pair.default.id
   property_mappings     = data.authentik_property_mapping_provider_scope.default.ids
   issuer_mode           = "global"
-  access_token_validity = "hours=1"
+  access_token_validity = "hours=12"
   grant_types           = ["client_credentials"]
 }
 
