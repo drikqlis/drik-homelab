@@ -112,7 +112,7 @@ spec:
             summary: "Can't check the {{ $labels.check }} backup of {{ $labels.source }} (Google Drive not answering?)"
         # a backup (or disk below) that was there in the last 2 days and is gone now
         - alert: BackupMissing
-          expr: max_over_time(host_backup_timestamp_seconds{kind!="restic"}[2d]) unless host_backup_timestamp_seconds
+          expr: max_over_time(host_backup_timestamp_seconds{kind!="restic"}[2d]) unless on (host, kind, source) host_backup_timestamp_seconds
           for: 2h
           labels:
             notify: signal
@@ -162,7 +162,7 @@ spec:
             description: &disk >-
               {{ with query (printf "last_over_time(host_disk_info{host=%q,device=%q}[2d])" $labels.host $labels.device) }}{{ . | first | label "disk" }}{{ end }}
         - alert: DiskMissing
-          expr: max_over_time(smartctl_device_smart_status[2d]) unless smartctl_device_smart_status
+          expr: max_over_time(smartctl_device_smart_status[2d]) unless on (host, device) smartctl_device_smart_status
           for: 30m
           labels:
             notify: signal
