@@ -88,6 +88,13 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.instance }}: host metrics script not running or its file unreadable"
+        - alert: HostNotUpgraded
+          expr: time() - host_pacman_last_upgrade_timestamp_seconds > 30 * 86400
+          for: 1h
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }}: no pacman -Syu for {{ $value | humanizeDuration }}"
         - alert: UnitFailed
           expr: host_systemd_unit_failed == 1
           for: 10m
@@ -257,6 +264,13 @@ spec:
             notify: signal
           annotations:
             summary: "{{ $labels.instance }} is down"
+        - alert: OutsideAlarmDown
+          expr: probe_success{job="outside-alarm"} == 0
+          for: 5m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Outside alarm on mail-1 (Gatus) not answering: home down would go unnoticed"
         - alert: SiteNotChecked
           expr: >-
             count by (hostname, namespace, route) (kube_httproute_hostname_info)
