@@ -8,9 +8,10 @@
 
 # built in our own repo aur.drik.it (not in the Arch repos); a host's package lists are as old as its last upgrade,
 # so they're refreshed for the first install only
+# the AUR build links libpq (its PostgreSQL output) without depending on postgresql-libs
 - name: Ensure fluent-bit is installed
   community.general.pacman:
-    name: fluent-bit
+    name: [fluent-bit, postgresql-libs]
     state: present
     update_cache: "{{ fluent_bit_installed.rc != 0 }}"
 
