@@ -42,7 +42,7 @@ smart_enabled: false
 node_metrics_enabled: false
 node_metrics_exporter: false
 node_metrics_backups: false
-journal_upload_enabled: false
+vector_enabled: false
 # Kubernetes nodes: vmagent's traffic leaves the cluster with their addresses (ufw role)
 node_metrics_scrapers: "{{ groups['kube_nodes'] | map('extract', hostvars, ['network_config', 'ipv4']) | map('regex_replace', '/.*$', '') | list }}"
 zfs_unlock_enabled: false

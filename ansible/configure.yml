@@ -54,11 +54,11 @@
           when: node_metrics_enabled | bool
           tags: [node_metrics]
 
-        - name: Journals to VictoriaLogs
+        - name: Journal to VictoriaLogs
           ansible.builtin.import_role:
-            name: journal_upload
-          when: journal_upload_enabled | bool
-          tags: [journal_upload]
+            name: vector
+          when: vector_enabled | bool
+          tags: [vector]
 
         - name: WireGuard tunnel
           ansible.builtin.import_role:

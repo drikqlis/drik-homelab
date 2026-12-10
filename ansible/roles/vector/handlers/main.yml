@@ -1,7 +1,7 @@
 ---
 
-- name: Restart journal upload
+- name: Restart vector
   ansible.builtin.systemd:
-    name: systemd-journal-upload
+    name: vector
     state: restarted
   ignore_errors: "{{ ansible_check_mode }}"

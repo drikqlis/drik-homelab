@@ -1,5 +1,0 @@
----
-
-# VictoriaLogs' journald insert path on the internal Gateway (kubernetes/apps/monitoring/logs.yaml)
-journal_upload_url: https://logs.drik.it/insert/journald
-journal_upload_user: journal

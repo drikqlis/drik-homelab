@@ -1,0 +1,24 @@
+---
+
+- name: Ensure vector is installed
+  community.general.pacman:
+    name: vector
+    state: present
+
+- name: Configure vector
+  ansible.builtin.template:
+    src: vector.yaml.j2
+    dest: /etc/vector/vector.yaml
+    owner: vector
+    group: vector
+    mode: "0400"
+    validate: /usr/bin/vector validate --no-environment --config-yaml %s
+  notify: "vector : Restart vector"
+
+- name: Enable vector
+  ansible.builtin.systemd:
+    name: vector
+    state: started
+    enabled: true
+  # units come with the package, not there yet in check mode
+  ignore_errors: "{{ ansible_check_mode }}"

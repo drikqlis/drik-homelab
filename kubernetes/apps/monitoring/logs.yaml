@@ -1,5 +1,5 @@
 ---
-# the servers' journals (Ansible role journal_upload): only VictoriaLogs' journald insert path, with a login
+# the servers' journals (Ansible role vector): only VictoriaLogs' Elasticsearch insert path, with a login
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -16,7 +16,7 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /insert/journald
+            value: /insert/elasticsearch
       backendRefs:
         - name: vlsingle-vm
           port: 9428
@@ -48,4 +48,4 @@ spec:
     - secretKey: .htpasswd
       remoteRef:
         key: k8s/monitoring
-        property: logs-upload-htpasswd
+        property: logs-htpasswd
