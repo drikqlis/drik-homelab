@@ -5,7 +5,7 @@
     name: "{{ sanoid_syncoid_source_dataset }}"
     users: "{{ sanoid_syncoid_user }}"
     permissions: send,hold,mount,snapshot,destroy
-  when: sanoid_syncoid_source
+  when: sanoid_syncoid_source or sanoid_syncoid_pull_source
 
 - name: Grant zfs permissions on target
   community.general.zfs_delegate_admin:
@@ -62,7 +62,7 @@
     owner: "{{ sanoid_syncoid_user }}"
     group: "{{ sanoid_syncoid_user }}"
   register: sanoid_ssh_key_gen_result
-  when: sanoid_syncoid_source
+  when: sanoid_syncoid_source or sanoid_syncoid_pulls | length > 0
 
 - name: Authorize the source key on the target host
   ansible.posix.authorized_key:
@@ -117,3 +117,46 @@
         name: syncoid.timer
         enabled: true
         state: started
+
+- name: Authorize this host's key on the hosts it pulls from
+  ansible.posix.authorized_key:
+    user: "{{ sanoid_syncoid_user }}"
+    key: "{{ sanoid_ssh_key_gen_result.public_key }} {{ sanoid_ssh_key_gen_result.comment }}"
+    key_options: 'from="{{ network_config.ipv4 | split("/") | first }}"'
+  delegate_to: "{{ item.inventory_host }}"
+  loop: "{{ sanoid_syncoid_pulls }}"
+  when: sanoid_syncoid_pulls | length > 0
+
+- name: Pull jobs
+  when: sanoid_syncoid_pulls | length > 0
+  block:
+    - name: Add pull services
+      ansible.builtin.template:
+        src: syncoid-pull.service.j2
+        dest: "/etc/systemd/system/syncoid-pull-{{ item.name }}.service"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ sanoid_syncoid_pulls }}"
+      notify: "sanoid : Daemon reload"
+
+    - name: Add pull timers
+      ansible.builtin.template:
+        src: syncoid-pull.timer.j2
+        dest: "/etc/systemd/system/syncoid-pull-{{ item.name }}.timer"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ sanoid_syncoid_pulls }}"
+      notify: "sanoid : Daemon reload"
+
+    - name: Flush handlers
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable pull timers
+      ansible.builtin.systemd:
+        name: "syncoid-pull-{{ item.name }}.timer"
+        enabled: true
+        state: started
+      loop: "{{ sanoid_syncoid_pulls }}"
+      ignore_errors: "{{ ansible_check_mode }}"
