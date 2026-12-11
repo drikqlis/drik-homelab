@@ -6,6 +6,8 @@ alerting:
   custom:
     url: http://signal-cli:8082/v1/alertmanager
     method: POST
+    client:
+      timeout: 2m
     headers:
       Content-Type: application/json
       Authorization: Bearer ${PROXY_TOKEN}
