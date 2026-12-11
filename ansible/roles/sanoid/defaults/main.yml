@@ -2,10 +2,13 @@
 
 sanoid_root_datasets_snapshot_enabled: true
 sanoid_root_datasets_snapshot_template: default
+sanoid_root_datasets_recursive: true
 
 sanoid_syncoid_enabled: false
 sanoid_syncoid_source: false
 sanoid_syncoid_target: false
+sanoid_syncoid_pull_source: false
+sanoid_syncoid_pulls: []
 sanoid_syncoid_user: syncoid
 sanoid_syncoid_run_hour: 0:05
 sanoid_syncoid_source_dataset: sourcedatapool/dataset1

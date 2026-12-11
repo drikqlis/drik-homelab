@@ -85,3 +85,9 @@ restic_enabled: true
 restic_backup_dirs: "/opt/mailcow-dockerized /var/lib/docker/volumes /opt/mailcow-backup"
 restic_backup_run_hour: "1:00"
 restic_pre_backup: /usr/local/bin/mailcow-dump
+
+sanoid_root_datasets_snapshot_enabled: true
+sanoid_root_datasets_recursive: false
+sanoid_syncoid_enabled: true
+sanoid_syncoid_pull_source: true
+sanoid_syncoid_source_dataset: arch/root

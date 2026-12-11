@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull ZFS snapshots of {{ item.name }} with syncoid
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ sanoid_syncoid_user }}
+Group={{ sanoid_syncoid_user }}
+ExecStart=/usr/sbin/syncoid --no-sync-snap --sendoptions=w --sshport={{ item.port }} {{ sanoid_syncoid_user }}@{{ item.host }}:{{ item.dataset }} {{ sanoid_syncoid_target_dataset }}/{{ item.name }}

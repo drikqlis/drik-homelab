@@ -92,3 +92,10 @@ node_metrics_backups: true
 sanoid_syncoid_enabled: true
 sanoid_syncoid_target: true
 sanoid_syncoid_target_dataset: hdd1/backup
+sanoid_syncoid_pulls:
+  - name: mail-1
+    inventory_host: mail-1
+    host: "{{ hostvars['mail-1'].wireguard_address | split('/') | first }}"
+    port: 2137
+    dataset: arch/root
+    hour: "2:30"

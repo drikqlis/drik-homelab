@@ -10,6 +10,8 @@ Role `ansible/roles/restic`, enabled per host with `restic_enabled: true` (nas-1
 - The script creates the repo on the first run, backs up `restic_backup_dirs`, runs `forget` (keep 14 daily / 4 weekly / 6 monthly) nightly and `prune --max-unused 30%` + `check` weekly (Sunday). Weekly prune keeps re-uploads of repacked files low.
 - Exit code of the unit = worst of backup/forget/prune/check; `systemctl status restic-backup` shows failures.
 
+- mail-1 (outside, never connects home): nas-1 pulls its snapshots instead (`sanoid_syncoid_pulls`, raw encrypted, [mail.md](mail.md)); the other hosts push.
+
 ## Secrets (OpenBao `kv/ansible/group_vars/all`)
 `restic_password`, `restic_rclone_client_id`, `restic_rclone_client_secret`, `restic_rclone_token` (single-line JSON from `rclone config`).
 

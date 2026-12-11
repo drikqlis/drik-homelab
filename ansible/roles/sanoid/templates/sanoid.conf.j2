@@ -5,7 +5,7 @@
 {% for dataset in installation_zfs_datasets %}
 [{{ installation_drive.root_zpool }}/{{ dataset.name }}]
 	use_template = {{ sanoid_root_datasets_snapshot_template }}
-	recursive = yes
+	recursive = {{ 'yes' if sanoid_root_datasets_recursive else 'no' }}
 
 {% endfor %}
 {% for dataset in zfs_root_datasets | default([]) %}

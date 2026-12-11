@@ -1,5 +1,5 @@
 Cmnd_Alias ZFS_COMANDS = /usr/bin/zfs send *, /usr/bin/zfs get *, /usr/bin/zfs set *, /usr/bin/zfs list *, /usr/bin/zfs destroy *, /usr/bin/zfs snapshot *, /usr/bin/zfs rollback *, /usr/bin/zfs hold *, /usr/bin/zfs release *, /usr/bin/zfs bookmark *, /usr/bin/zpool get *
-{% if sanoid_syncoid_source %}
+{% if sanoid_syncoid_source or sanoid_syncoid_pull_source %}
 syncoid ALL=(root) NOPASSWD: ZFS_COMANDS
 {% endif %}
 {% if sanoid_syncoid_target %}

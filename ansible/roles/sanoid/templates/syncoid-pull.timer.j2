@@ -1,0 +1,9 @@
+[Unit]
+Description=Pull ZFS snapshots of {{ item.name }} with syncoid
+
+[Timer]
+OnCalendar=*-*-* {{ item.hour }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
