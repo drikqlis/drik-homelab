@@ -8,8 +8,20 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
-      envoyDeployment:
-        replicas: 1
+      # kube-vip announces the IP from kube-1..3 (BGP): an Envoy on each keeps traffic local (externalTrafficPolicy Local)
+      envoyDaemonSet:
+        pod:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
         container:
           resources:
             requests:
@@ -33,7 +45,7 @@ spec:
                           memory: 64Mi
       envoyService:
         type: LoadBalancer
-        externalTrafficPolicy: Cluster
+        externalTrafficPolicy: Local
         loadBalancerIP: 192.168.101.11
         annotations:
           kube-vip.io/loadbalancerIPs: 192.168.101.11
@@ -96,6 +108,12 @@ spec:
       kind: Gateway
       name: public
   headers:
+    earlyRequestHeaders:
+      set:
+        - name: X-Real-IP
+          value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+      remove:
+        - X-Forwarded-For
     lateResponseHeaders:
       set:
         - name: Strict-Transport-Security

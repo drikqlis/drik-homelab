@@ -96,6 +96,12 @@ spec:
       kind: Gateway
       name: internal
   headers:
+    earlyRequestHeaders:
+      set:
+        - name: X-Real-IP
+          value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+      remove:
+        - X-Forwarded-For
     lateResponseHeaders:
       set:
         - name: Strict-Transport-Security
