@@ -130,6 +130,29 @@
 - name: Pull jobs
   when: sanoid_syncoid_pulls | length > 0
   block:
+    - name: Read the host keys of the hosts to pull from
+      ansible.builtin.slurp:
+        src: /etc/ssh/ssh_host_ed25519_key.pub
+      delegate_to: "{{ item.inventory_host }}"
+      loop: "{{ sanoid_syncoid_pulls }}"
+      register: sanoid_pull_host_keys
+
+    - name: Pin those host keys
+      ansible.builtin.known_hosts:
+        path: /home/{{ sanoid_syncoid_user }}/.ssh/known_hosts
+        name: "[{{ item.item.host }}]:{{ item.item.port }}"
+        key: "[{{ item.item.host }}]:{{ item.item.port }} {{ (item.content | b64decode).split()[:2] | join(' ') }}"
+      loop: "{{ sanoid_pull_host_keys.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Ownership of known_hosts
+      ansible.builtin.file:
+        path: /home/{{ sanoid_syncoid_user }}/.ssh/known_hosts
+        owner: "{{ sanoid_syncoid_user }}"
+        group: "{{ sanoid_syncoid_user }}"
+        mode: "0600"
+
     - name: Add pull services
       ansible.builtin.template:
         src: syncoid-pull.service.j2
