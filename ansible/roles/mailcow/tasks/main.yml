@@ -116,40 +116,38 @@
     mode: "0700"
   when: mailcow_dump_dir | length > 0
 
-- name: Current MTA-STS policy
+- name: MTA-STS policy (edit; the API has no read route)
   ansible.builtin.uri:
-    url: "https://127.0.0.1/api/v1/get/mta-sts/{{ mailcow_mta_sts.domain }}"
-    validate_certs: false
-    headers:
-      Host: "{{ mailcow_server_hostname }}"
-      X-API-Key: "{{ mailcow_api_key }}"
-  register: mailcow_mta_sts_current
-  no_log: true
-  when: mailcow_mta_sts | length > 0 and not ansible_check_mode
-
-- name: MTA-STS policy
-  ansible.builtin.uri:
-    url: "https://127.0.0.1/api/v1/{{ 'edit' if mailcow_mta_sts_current.json else 'add' }}/mta-sts"
+    url: https://127.0.0.1/api/v1/edit/mta-sts
     method: POST
     validate_certs: false
     headers:
       Host: "{{ mailcow_server_hostname }}"
       X-API-Key: "{{ mailcow_api_key }}"
     body_format: json
-    body: "{{ {'items': [mailcow_mta_sts.domain], 'attr': mta_sts} if mailcow_mta_sts_current.json else mta_sts }}"
-  vars:
-    mta_sts:
-      domain: "{{ mailcow_mta_sts.domain }}"
-      version: STSv1
-      mode: "{{ mailcow_mta_sts.mode }}"
-      mx: "{{ mailcow_mta_sts.mx }}"
-      max_age: "{{ mailcow_mta_sts.max_age }}"
-      active: 1
-  register: mailcow_mta_sts_set
+    body:
+      items: ["{{ mailcow_mta_sts.domain }}"]
+      attr: "{{ mailcow_mta_sts_attr }}"
+  register: mailcow_mta_sts_edit
   changed_when: false
-  failed_when: (mailcow_mta_sts_set.json | first).type != 'success'
+  failed_when: false
+  no_log: true
+  when: mailcow_mta_sts | length > 0 and not ansible_check_mode
+
+- name: MTA-STS policy (add when the domain has none yet)
+  ansible.builtin.uri:
+    url: https://127.0.0.1/api/v1/add/mta-sts
+    method: POST
+    validate_certs: false
+    headers:
+      Host: "{{ mailcow_server_hostname }}"
+      X-API-Key: "{{ mailcow_api_key }}"
+    body_format: json
+    body: "{{ mailcow_mta_sts_attr | combine({'domain': mailcow_mta_sts.domain}) }}"
+  register: mailcow_mta_sts_add
+  changed_when: true
+  failed_when: (mailcow_mta_sts_add.json | first).type != 'success'
   no_log: true
   when: >-
     mailcow_mta_sts | length > 0 and not ansible_check_mode and
-    (not mailcow_mta_sts_current.json or mailcow_mta_sts_current.json.mode != mailcow_mta_sts.mode
-     or mailcow_mta_sts_current.json.max_age | int != mailcow_mta_sts.max_age | int)
+    (mailcow_mta_sts_edit.json is not defined or (mailcow_mta_sts_edit.json | first).type != 'success')

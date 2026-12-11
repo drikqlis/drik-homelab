@@ -12,5 +12,11 @@ mailcow_api_key: ""
 mailcow_api_allow_from: "127.0.0.1,::1,172.22.1.1"
 mailcow_postfix_extra: ""
 mailcow_mta_sts: {}
+mailcow_mta_sts_attr:
+  version: STSv1
+  mode: "{{ mailcow_mta_sts.mode | default('testing') }}"
+  mx: "{{ mailcow_mta_sts.mx | default(mailcow_server_hostname) }}"
+  max_age: "{{ mailcow_mta_sts.max_age | default(604800) }}"
+  active: 1
 mailcow_fail2ban: {}
 mailcow_dump_dir: ""
