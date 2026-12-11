@@ -16,8 +16,7 @@ services:
     image: {{ alarm_signal_image }}
     restart: unless-stopped
     environment:
-      MODE: native
-      AUTO_RECEIVE_SCHEDULE: "0 4 * * *"
+      MODE: json-rpc
     ports:
       - "127.0.0.1:8081:8082"
     volumes:
