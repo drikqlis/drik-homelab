@@ -5,7 +5,7 @@ Goal: after a power outage only the bare-metal hosts need a passphrase; everythi
 | Host | Pools | Unlock |
 |---|---|---|
 | bm-1, bm-2 | `arch` | passphrase at boot: console or SSH (role `ssh_unlock`) |
-| bao-1, mail-1 | `arch` | passphrase at boot: Hetzner console or SSH (role `ssh_unlock`, DHCP) |
+| mail-1 | `arch` | passphrase at boot: Hetzner console or SSH (role `ssh_unlock`, DHCP) |
 | bm-1, bm-2 | `nvme2/vm` (VM images) | key file `/etc/zfs/keys/zfs.key` on the bm root pool (docs/zfs-vm-images.md) |
 | kube-1..5, nas-1 | `arch` | passphrase sealed in the vTPM (PCR 7), role `zfs_unlock` |
 | kube-4/5, nas-1 | `nvme1`, `hdd1` | key file on the guest's encrypted root |
