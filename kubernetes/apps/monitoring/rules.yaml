@@ -286,6 +286,40 @@ spec:
             notify: signal
           annotations:
             summary: "Certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+    - name: signal
+      rules:
+        # DrikAlarm's own alerts can't arrive when it is the one lost: Alertmanager also sends this one from DrikBot
+        - alert: SignalAccountDown
+          expr: signal_account_up == 0
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "Signal account {{ $labels.account }} fails its check for 30 min: unlinked, deregistered or Signal unreachable"
+            description: "signal-cli logs: kubectl -n signal-cli logs deploy/signal-cli -c proxy | grep 'account check'"
+        - alert: OutsideAlarmUnlinked
+          expr: signal_account_devices{account="DrikAlarm"} < 2 and signal_account_up{account="DrikAlarm"} == 1
+          for: 30m
+          labels:
+            notify: signal
+          annotations:
+            summary: "mail-1 is no longer a linked device of DrikAlarm: the outside alarm can't send"
+            description: "Link it again: docs/monitoring.md, Signal link"
+        - alert: StillWorking
+          expr: vector(1) and on() (day_of_week() == 1 and hour() == 9 and minute() < 10)
+          labels:
+            notify: signal
+          annotations:
+            icon: "🟢"
+            title: Home alarm
+            summary: still working
+        - alert: SignalNumberRenewal
+          expr: vector(1) and on() (time() > 1798880400)
+          labels:
+            notify: signal
+          annotations:
+            summary: "DrikBot's number (Orange Ekstra Numer) is paid until 2027-01-09: check in Orange that it renews"
+            description: "Then move the date in rules.yaml (SignalNumberRenewal) to a week before the next end"
     # metrics the alerts above rely on: if one disappears (renamed by an upgrade, scrape removed), its alerts go silent
     - name: watchdog
       rules:
@@ -311,6 +345,7 @@ spec:
             or label_set(absent(probe_success), "metric", "probe_success")
             or label_set(absent(kube_httproute_hostname_info), "metric", "kube_httproute_hostname_info")
             or label_set(absent(probe_ssl_earliest_cert_expiry), "metric", "probe_ssl_earliest_cert_expiry")
+            or label_set(absent(signal_account_up), "metric", "signal_account_up")
           for: 1h
           labels:
             notify: signal

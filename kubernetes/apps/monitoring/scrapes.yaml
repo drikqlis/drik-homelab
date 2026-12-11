@@ -73,6 +73,25 @@ spec:
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMPodScrape
 metadata:
+  name: signal-cli
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - signal-cli
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: signal-cli
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: signal-cli
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
   name: envoy
   namespace: monitoring
 spec:

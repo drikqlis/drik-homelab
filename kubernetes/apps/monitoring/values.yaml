@@ -147,6 +147,11 @@ alertmanager:
       repeat_interval: 23h
       routes:
         - matchers:
+            - alertname="SignalAccountDown"
+            - account="DrikAlarm"
+          receiver: signal-bot
+          continue: true
+        - matchers:
             - notify="gatus"
           receiver: gatus
           group_by: [alertname]
@@ -165,6 +170,13 @@ alertmanager:
             http_config:
               authorization:
                 credentials_file: /etc/vm/secrets/alertmanager-signal/token
+      # DrikBot to the user directly (rule alertmanager-bot): only for DrikAlarm itself being lost
+      - name: signal-bot
+        webhook_configs:
+          - url: http://signal-cli.signal-cli.svc:8080/v1/alertmanager
+            http_config:
+              authorization:
+                credentials_file: /etc/vm/secrets/alertmanager-signal/bot-token
       - name: gatus
         webhook_configs:
           - url: http://192.168.31.3:8080/api/v1/endpoints/heartbeats_cluster/external?success=true
