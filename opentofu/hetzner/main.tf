@@ -224,28 +224,6 @@ resource "hcloud_firewall" "mail_firewall" {
 }
 
 import {
-  to = hcloud_server.bao_1
-  id = "179298736"
-}
-
-resource "hcloud_server" "bao_1" {
-  name         = "bao-1"
-  image        = "debian-13"
-  server_type  = "cx23"
-  location     = "hel1"
-  firewall_ids = [hcloud_firewall.unlock_firewall.id]
-  backups      = false
-  ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
-  public_net {
-    ipv4_enabled = true
-    ipv6_enabled = false
-  }
-  lifecycle {
-    ignore_changes = [image, ssh_keys]
-  }
-}
-
-import {
   to = hcloud_server.mail_1
   id = "179298651"
 }
