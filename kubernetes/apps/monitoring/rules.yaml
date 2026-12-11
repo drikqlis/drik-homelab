@@ -252,13 +252,6 @@ spec:
           annotations:
             summary: "{{ $labels.host }} {{ $labels.device }}: {{ $value }} °C"
             description: *disk
-        - alert: RouterHot
-          expr: max by (host) (node_cpu_temperature_celsius{job="opnsense"}) > 85
-          for: 10m
-          labels:
-            notify: signal
-          annotations:
-            summary: "OPNsense CPU at {{ $value }} °C"
     - name: apps
       rules:
         - alert: ArgoAppUnhealthy
@@ -365,7 +358,6 @@ spec:
             or label_set(absent(smartctl_device_media_errors), "metric", "smartctl_device_media_errors")
             or label_set(absent(smartctl_device_temperature), "metric", "smartctl_device_temperature")
             or label_set(absent(node_hwmon_temp_max_celsius{chip=~"platform_coretemp_.*"}), "metric", "node_hwmon_temp_max_celsius")
-            or label_set(absent(node_cpu_temperature_celsius{job="opnsense"}), "metric", "node_cpu_temperature_celsius")
             or label_set(absent(kube_node_status_condition), "metric", "kube_node_status_condition")
             or label_set(absent(kube_cronjob_status_last_schedule_time), "metric", "kube_cronjob_status_last_schedule_time")
             or label_set(absent(kube_cronjob_next_schedule_time), "metric", "kube_cronjob_next_schedule_time")

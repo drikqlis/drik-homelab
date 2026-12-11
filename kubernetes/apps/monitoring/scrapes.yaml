@@ -203,16 +203,3 @@ spec:
     static:
       targets:
         - http://192.168.31.3:8080/health
----
-# OPNsense plugin os-node_exporter (installed in the GUI)
-apiVersion: operator.victoriametrics.com/v1beta1
-kind: VMStaticScrape
-metadata:
-  name: opnsense
-  namespace: monitoring
-spec:
-  jobName: opnsense
-  targetEndpoints:
-    - targets: [192.168.100.1:9100]
-      labels:
-        host: opnsense
