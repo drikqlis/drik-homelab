@@ -116,7 +116,7 @@
     mode: "0700"
   when: mailcow_dump_dir | length > 0
 
-- name: MTA-STS policy (edit; the API has no read route)
+- name: MTA-STS policy
   ansible.builtin.uri:
     url: https://127.0.0.1/api/v1/edit/mta-sts
     method: POST
@@ -134,7 +134,7 @@
   no_log: true
   when: mailcow_mta_sts | length > 0 and not ansible_check_mode
 
-- name: MTA-STS policy (add when the domain has none yet)
+- name: MTA-STS policy, first time
   ansible.builtin.uri:
     url: https://127.0.0.1/api/v1/add/mta-sts
     method: POST
