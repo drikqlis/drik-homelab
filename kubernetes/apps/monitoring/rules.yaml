@@ -232,6 +232,33 @@ spec:
               {{- else if eq $value 16.0 }}its backup power has failed
               {{- else }}several warnings at once, code {{ $value }} (sum of: 1 spare low, 2 too hot, 4 unreliable, 8 read-only, 16 backup power){{ end }}
             description: *disk
+        # the chips' own levels: CPU "high" (bm-1 74 °C, bm-2 62 °C), NVMe warning temperature (82 °C); SATA disks have none
+        - alert: CpuHot
+          expr: max by (host, chip) (node_hwmon_temp_celsius{chip=~"platform_coretemp_.*"} >= node_hwmon_temp_max_celsius)
+          for: 10m
+          labels:
+            notify: signal
+          annotations:
+            summary: >-
+              {{ $labels.host }}: CPU {{ $labels.chip | reReplaceAll "platform_coretemp_" "" }} at {{ $value }} °C, its high mark is
+              {{ with query (printf "max(node_hwmon_temp_max_celsius{host=%q,chip=%q})" $labels.host $labels.chip) }}{{ . | first | value }}{{ end }} °C
+        - alert: DiskHot
+          expr: >-
+            smartctl_device_temperature{temperature_type="current"} >= on (host, device) smartctl_device_temperature{temperature_type="op_limit_max"}
+            or (smartctl_device_temperature{temperature_type="current"} > 50 unless on (host, device) smartctl_device_temperature{temperature_type="op_limit_max"})
+          for: 10m
+          labels:
+            notify: signal
+          annotations:
+            summary: "{{ $labels.host }} {{ $labels.device }}: {{ $value }} °C"
+            description: *disk
+        - alert: RouterHot
+          expr: max by (host) (node_cpu_temperature_celsius{job="opnsense"}) > 85
+          for: 10m
+          labels:
+            notify: signal
+          annotations:
+            summary: "OPNsense CPU at {{ $value }} °C"
     - name: apps
       rules:
         - alert: ArgoAppUnhealthy
@@ -336,6 +363,9 @@ spec:
             or label_set(absent(smartctl_device_smart_status), "metric", "smartctl_device_smart_status")
             or label_set(absent(smartctl_device_attribute), "metric", "smartctl_device_attribute")
             or label_set(absent(smartctl_device_media_errors), "metric", "smartctl_device_media_errors")
+            or label_set(absent(smartctl_device_temperature), "metric", "smartctl_device_temperature")
+            or label_set(absent(node_hwmon_temp_max_celsius{chip=~"platform_coretemp_.*"}), "metric", "node_hwmon_temp_max_celsius")
+            or label_set(absent(node_cpu_temperature_celsius{job="opnsense"}), "metric", "node_cpu_temperature_celsius")
             or label_set(absent(kube_node_status_condition), "metric", "kube_node_status_condition")
             or label_set(absent(kube_cronjob_status_last_schedule_time), "metric", "kube_cronjob_status_last_schedule_time")
             or label_set(absent(kube_cronjob_next_schedule_time), "metric", "kube_cronjob_next_schedule_time")
