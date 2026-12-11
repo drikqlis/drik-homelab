@@ -3,7 +3,7 @@
 Own git server: private repos, container and Helm registry. Internal Gateway only.
 
 ## Where
-- App `kubernetes/apps/forgejo`: chart `oci://code.forgejo.org/forgejo-helm/forgejo` (Argo CD OCI repo `forgejo` in `argocd/values.yaml`), the chart's default Forgejo version (LTS line).
+- App `kubernetes/apps/forgejo`: chart `oci://code.forgejo.org/forgejo-helm/forgejo` (Argo CD OCI repo `forgejo` in `argocd/values.yaml`), Forgejo version pinned in `values.yaml` `image.tag` (newest stable, not the chart's LTS default; user 2026-12-12: update often). Update: bump `image.tag` (and the chart `version` in app.yaml) in one PR; read the Forgejo release notes for breaking changes first. No downgrades: a newer version migrates the database.
 - Pinned to kube-5: pod, database (CloudNativePG `forgejo-db`, 8 GiB) and data PVC `forgejo-data` (50 GiB, `localpv-nvme`: repos, packages, attachments, `app.ini`). Both PVCs are in the ZFS snapshots + syncoid to nas-1 ([zfs-snapshots.md](zfs-snapshots.md)).
 - Login: authentik OpenID Connect (`opentofu/authentik/forgejo.tf`), users made on first login (username = authentik username). Access and Forgejo admin: authentik group `forgejo-admins`. No self-registration, no mail.
 - Break-glass admin `breakglass` (local password) for when authentik is down: `bao kv get -mount=kv -field=admin_password k8s/forgejo`. The chart resets it to that value on every start.
