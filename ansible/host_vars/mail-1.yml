@@ -52,3 +52,36 @@ alarm_proxy_token: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/ho
 node_metrics_enabled: true
 node_metrics_exporter: true
 node_metrics_listen_address: "{{ wireguard_address | split('/') | first }}"
+
+mailcow_enabled: true
+mailcow_server_hostname: mail.drik.it
+mailcow_http_port: "80"
+mailcow_https_port: "443"
+mailcow_le_enabled: true
+mailcow_host_nginx: false
+mailcow_additional_san: mta-sts.drik.it
+mailcow_additional_server_names: mta-sts.drik.it
+mailcow_api_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.mailcow_api_key }}"
+mailcow_postfix_extra: |
+  tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1
+mailcow_mta_sts_policy: |
+  version: STSv1
+  mode: testing
+  mx: mail.drik.it
+  max_age: 604800
+mailcow_fail2ban:
+  max_attempts: 5
+  retry_window: 86400
+  ban_time: 86400
+  ban_time_increment: true
+  max_ban_time: 604800
+  netban_ipv4: 32
+  netban_ipv6: 128
+  whitelist: "{{ lookup('community.hashi_vault.vault_kv2_get', 'opentofu/cloudflare/variables').secret.home_ip }}"
+  blacklist: ""
+mailcow_dump_dir: /opt/mailcow-backup
+
+restic_enabled: true
+restic_backup_dirs: "/opt/mailcow-dockerized /var/lib/docker/volumes /opt/mailcow-backup"
+restic_backup_run_hour: "1:00"
+restic_pre_backup: /usr/local/bin/mailcow-dump

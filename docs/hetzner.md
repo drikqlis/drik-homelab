@@ -4,8 +4,8 @@
 
 | Server | Type | Role |
 |---|---|---|
-| vps-1 | cx32 | mailcow (until mail-1 takes over, then its primary IP moves) |
-| mail-1 | cx33 | mailcow replacement |
+| vps-1 | cx32 | old mailcow; off after the move, without IP, deleted a few days later |
+| mail-1 | cx33 | mailcow ([mail.md](mail.md)), outside alarm; has the primary IP `vps_1_primary_ip` (rDNS mail.drik.it on the IP) |
 | bao-1 | cx23 | unused |
 
 ## Firewalls

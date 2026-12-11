@@ -6,6 +6,10 @@ export RESTIC_PACK_SIZE=64
 export RCLONE_BWLIMIT=8.5M
 
 restic cat config >/dev/null 2>&1 || restic init || exit 1
+{% if restic_pre_backup %}
+
+{{ restic_pre_backup }} || exit 1
+{% endif %}
 
 restic backup \
     --verbose \

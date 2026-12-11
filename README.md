@@ -49,7 +49,7 @@ Next is `configure.yml` that is responsible for, guess what, configuration of al
 - **Kubernetes installation** - for bootstraping my Kubernetes cluster and adding new nodes. I use kubeadm, cilium and kube-vip with BGP configured on my opnSense router for load-balancing. I know I could use kubespray but I wanted to learn, besides I use Arch and it is not supported.
 
 ## 🌍 OpenTofu (Terraform)
-Currently I use OpenTofu for OpenBao, my Hetzner servers, my DNS at Cloudflare ([docs/dns.md](docs/dns.md)) and parts of my Authentik instance. I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
+Currently I use OpenTofu for OpenBao, my Hetzner servers, my DNS at Cloudflare ([docs/dns.md](docs/dns.md)), mail ([docs/mail.md](docs/mail.md)) and parts of my Authentik instance. I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
 - [ ] Libvirt VM creation
 - [ ] Authentik management
 

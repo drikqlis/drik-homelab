@@ -175,16 +175,15 @@ resource "hcloud_server" "vps_1" {
   backups      = true
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
-    ipv4_enabled = true
-    ipv4         = hcloud_primary_ip.vps_1_primary_ip.id
+    ipv4_enabled = false
     ipv6_enabled = false
   }
 }
 
 resource "hcloud_rdns" "vps_1_ptr" {
-  server_id  = hcloud_server.vps_1.id
-  ip_address = hcloud_server.vps_1.ipv4_address
-  dns_ptr    = local.variables.vps_1_ptr_record
+  primary_ip_id = hcloud_primary_ip.vps_1_primary_ip.id
+  ip_address    = hcloud_primary_ip.vps_1_primary_ip.ip_address
+  dns_ptr       = local.variables.vps_1_ptr_record
 }
 
 locals {
@@ -261,6 +260,7 @@ resource "hcloud_server" "mail_1" {
   ssh_keys     = [hcloud_ssh_key.mk_ssh_key.id]
   public_net {
     ipv4_enabled = true
+    ipv4         = hcloud_primary_ip.vps_1_primary_ip.id
     ipv6_enabled = false
   }
   lifecycle {

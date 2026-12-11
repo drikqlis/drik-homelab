@@ -51,7 +51,45 @@
     - {regex: "^SKIP_CLAMD=", line: "{{ 'SKIP_CLAMD=n' if mailcow_clamav_enabled else 'SKIP_CLAMD=y' }}"}
   notify: Run docker-compose up
 
+- name: Set optional config options
+  ansible.builtin.lineinfile:
+    dest: /opt/mailcow-dockerized/mailcow.conf
+    regexp: "{{ item.regex }}"
+    line: "{{ item.line }}"
+  loop:
+    - {regex: "^ADDITIONAL_SAN=", line: "ADDITIONAL_SAN={{ mailcow_additional_san }}", set: "{{ mailcow_additional_san }}"}
+    - {regex: "^ADDITIONAL_SERVER_NAMES=", line: "ADDITIONAL_SERVER_NAMES={{ mailcow_additional_server_names }}", set: "{{ mailcow_additional_server_names }}"}
+    - {regex: "^#? ?API_KEY=", line: "API_KEY={{ mailcow_api_key }}", set: "{{ mailcow_api_key }}"}
+    - {regex: "^#? ?API_ALLOW_FROM=", line: "API_ALLOW_FROM={{ mailcow_api_allow_from }}", set: "{{ mailcow_api_key }}"}
+  when: item.set | length > 0
+  no_log: true
+  notify: Run docker-compose up
+
+- name: Postfix settings
+  ansible.builtin.blockinfile:
+    path: /opt/mailcow-dockerized/data/conf/postfix/extra.cf
+    block: "{{ mailcow_postfix_extra }}"
+    create: true
+    mode: "0644"
+  when: mailcow_postfix_extra | length > 0
+  notify: Run docker-compose up
+
+- name: Make sure the MTA-STS directory is present
+  ansible.builtin.file:
+    path: /opt/mailcow-dockerized/data/web/.well-known
+    state: directory
+    mode: "0755"
+  when: mailcow_mta_sts_policy | length > 0
+
+- name: MTA-STS policy
+  ansible.builtin.copy:
+    content: "{{ mailcow_mta_sts_policy }}"
+    dest: /opt/mailcow-dockerized/data/web/.well-known/mta-sts.txt
+    mode: "0644"
+  when: mailcow_mta_sts_policy | length > 0
+
 - name: Add nginx config
+  when: mailcow_host_nginx | bool
   ansible.builtin.template:
     src: mailcow.conf.j2
     dest: /etc/nginx/conf.d/mailcow.conf
@@ -59,3 +97,35 @@
     group: root
     mode: "0644"
   notify: Reload nginx
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Brute-force blocker settings
+  ansible.builtin.uri:
+    url: https://127.0.0.1/api/v1/edit/fail2ban
+    method: POST
+    validate_certs: false
+    headers:
+      Host: "{{ mailcow_server_hostname }}"
+      X-API-Key: "{{ mailcow_api_key }}"
+    body_format: json
+    body:
+      items: [none]
+      attr: "{{ mailcow_fail2ban }}"
+  register: mailcow_f2b
+  retries: 10
+  delay: 15
+  until: mailcow_f2b.status == 200 and (mailcow_f2b.json | first).type == 'success'
+  changed_when: false
+  no_log: true
+  when: mailcow_fail2ban | length > 0 and mailcow_api_key | length > 0 and not ansible_check_mode
+
+- name: Database dump script (run before restic, restic_pre_backup)
+  ansible.builtin.template:
+    src: mailcow-dump.j2
+    dest: /usr/local/bin/mailcow-dump
+    owner: root
+    group: root
+    mode: "0700"
+  when: mailcow_dump_dir | length > 0

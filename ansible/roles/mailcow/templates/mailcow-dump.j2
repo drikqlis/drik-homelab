@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd /opt/mailcow-dockerized
+. ./mailcow.conf
+mkdir -p {{ mailcow_dump_dir }}
+docker compose exec -T mysql-mailcow mysqldump -uroot -p"$DBROOT" --all-databases --single-transaction --routines --events \
+    | gzip > {{ mailcow_dump_dir }}/mysql.sql.gz.tmp
+mv {{ mailcow_dump_dir }}/mysql.sql.gz.tmp {{ mailcow_dump_dir }}/mysql.sql.gz
