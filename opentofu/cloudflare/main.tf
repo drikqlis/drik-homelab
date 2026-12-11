@@ -81,10 +81,27 @@ resource "cloudflare_dns_record" "mail" {
 resource "cloudflare_dns_record" "mail_1" {
   zone_id = local.zone_id
   name    = "mail-1.drik.it"
-  type    = "A"
-  content = local.variables.mail_1_ip
+  type    = "CNAME"
+  content = "mail.drik.it"
   ttl     = 1
   proxied = false
+}
+
+resource "cloudflare_dns_record" "mta_sts" {
+  zone_id = local.zone_id
+  name    = "mta-sts.drik.it"
+  type    = "CNAME"
+  content = "mail.drik.it"
+  ttl     = 1
+  proxied = false
+}
+
+resource "cloudflare_dns_record" "mta_sts_id" {
+  zone_id = local.zone_id
+  name    = "_mta-sts.drik.it"
+  type    = "TXT"
+  content = "\"v=STSv1; id=20261211\""
+  ttl     = 1
 }
 
 resource "cloudflare_dns_record" "vps_1" {

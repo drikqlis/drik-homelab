@@ -44,6 +44,6 @@ certbot_certs:
       - autodiscover.drik.it
       - autoconfig.drik.it
 
-restic_enabled: true
+restic_enabled: false
 restic_backup_dirs: "/opt/mailcow-dockerized /var/lib/docker/volumes"
 restic_backup_run_hour: "1:00"

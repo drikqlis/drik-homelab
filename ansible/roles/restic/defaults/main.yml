@@ -7,6 +7,7 @@ restic_rclone_token: example
 
 restic_repository: "rclone:gdrive:restic/{{ ansible_facts['hostname'] }}"
 restic_backup_dirs: "/etc /home /root /var"
+restic_pre_backup: ""
 restic_exclude: []
 restic_keep_daily: "14"
 restic_keep_weekly: "4"

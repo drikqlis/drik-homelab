@@ -5,3 +5,12 @@ mailcow_http_port: "8080"
 mailcow_https_port: "8443"
 mailcow_le_enabled: false
 mailcow_clamav_enabled: false
+mailcow_host_nginx: true
+mailcow_additional_san: ""
+mailcow_additional_server_names: ""
+mailcow_api_key: ""
+mailcow_api_allow_from: "127.0.0.1,::1,172.22.1.1"
+mailcow_postfix_extra: ""
+mailcow_mta_sts_policy: ""
+mailcow_fail2ban: {}
+mailcow_dump_dir: ""
