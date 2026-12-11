@@ -4,16 +4,17 @@ storage:
 
 alerting:
   custom:
-    url: http://signal-cli:8080/v2/send
+    url: http://signal-cli:8082/v1/alertmanager
     method: POST
     headers:
       Content-Type: application/json
+      Authorization: Bearer ${PROXY_TOKEN}
     body: |
-      {"number": "${SIGNAL_NUMBER}", "recipients": ["${SIGNAL_GROUP}"], "text_mode": "styled", "message": "[ALERT_TRIGGERED_OR_RESOLVED] **[ALERT_DESCRIPTION]**\n*from the outside alarm on {{ inventory_hostname }}*"}
+      {"groupKey": "[ENDPOINT_GROUP]/[ENDPOINT_NAME]", "status": "[ALERT_TRIGGERED_OR_RESOLVED]", "alerts": [{"status": "[ALERT_TRIGGERED_OR_RESOLVED]", "fingerprint": "[ENDPOINT_GROUP]/[ENDPOINT_NAME]", "labels": {"alertname": "OutsideAlarm"}, "annotations": {"title": "Outside alarm", "summary": "[ALERT_DESCRIPTION]"}}]}
     placeholders:
       ALERT_TRIGGERED_OR_RESOLVED:
-        TRIGGERED: "🔴"
-        RESOLVED: "🟢"
+        TRIGGERED: "firing"
+        RESOLVED: "resolved"
     default-alert:
       send-on-resolved: true
       failure-threshold: 1

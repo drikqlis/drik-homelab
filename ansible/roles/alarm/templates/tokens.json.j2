@@ -1,0 +1,1 @@
+{{ {(alarm_proxy_token | hash('sha256')): {"name": "alarm", "number": alarm_signal_number, "recipients": [alarm_signal_group], "allow": ["alertmanager", "send"]}} | to_json }}

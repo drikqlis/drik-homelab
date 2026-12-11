@@ -54,13 +54,34 @@
     - "{{ alarm_dir }}"
     - "{{ alarm_dir }}/gatus"
 
-- name: Make sure signal-cli's data directory is present
+- name: Make sure the directories of signal-cli and the proxy are present
   ansible.builtin.file:
-    path: "{{ alarm_dir }}/signal-cli"
+    path: "{{ alarm_dir }}/{{ item }}"
     state: directory
     owner: "1000"
     group: "1000"
     mode: "0700"
+  loop:
+    - signal-cli
+    - proxy
+    - proxy-queue
+
+- name: Add the proxy's token rule
+  ansible.builtin.template:
+    src: tokens.json.j2
+    dest: "{{ alarm_dir }}/proxy/tokens.json"
+    owner: "1000"
+    group: "1000"
+    mode: "0400"
+  register: alarm_proxy_tokens
+
+- name: Add the proxy token for the weekly message
+  ansible.builtin.copy:
+    content: "Authorization: Bearer {{ alarm_proxy_token }}\n"
+    dest: "{{ alarm_dir }}/proxy-auth"
+    owner: root
+    group: root
+    mode: "0600"
 
 - name: Add alarm files
   ansible.builtin.template:
@@ -83,6 +104,13 @@
   register: alarm_up
   changed_when: alarm_up.stderr is search('Created|Recreated|Started|Pulled')
   when: not ansible_check_mode
+
+- name: Restart the proxy for a new token rule
+  ansible.builtin.command:
+    cmd: docker compose restart proxy
+    chdir: "{{ alarm_dir }}"
+  changed_when: true
+  when: not ansible_check_mode and alarm_proxy_tokens is changed
 
 - name: Add the weekly "still working" message units
   ansible.builtin.template:
