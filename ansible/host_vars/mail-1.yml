@@ -64,8 +64,8 @@ mailcow_additional_server_names: mta-sts.drik.it
 mailcow_api_key: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansible/host_vars/mail-1').secret.mailcow_api_key }}"
 mailcow_postfix_extra: |
   tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1
-mailcow_mta_sts_policy: |
-  version: STSv1
+mailcow_mta_sts:
+  domain: drik.it
   mode: testing
   mx: mail.drik.it
   max_age: 604800

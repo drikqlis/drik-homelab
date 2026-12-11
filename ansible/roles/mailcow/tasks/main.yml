@@ -74,20 +74,6 @@
   when: mailcow_postfix_extra | length > 0
   notify: Run docker-compose up
 
-- name: Make sure the MTA-STS directory is present
-  ansible.builtin.file:
-    path: /opt/mailcow-dockerized/data/web/.well-known
-    state: directory
-    mode: "0755"
-  when: mailcow_mta_sts_policy | length > 0
-
-- name: MTA-STS policy
-  ansible.builtin.copy:
-    content: "{{ mailcow_mta_sts_policy }}"
-    dest: /opt/mailcow-dockerized/data/web/.well-known/mta-sts.txt
-    mode: "0644"
-  when: mailcow_mta_sts_policy | length > 0
-
 - name: Add nginx config
   when: mailcow_host_nginx | bool
   ansible.builtin.template:
@@ -129,3 +115,46 @@
     group: root
     mode: "0700"
   when: mailcow_dump_dir | length > 0
+
+- name: Remove the old static MTA-STS file (mailcow serves the policy from its database)
+  ansible.builtin.file:
+    path: /opt/mailcow-dockerized/data/web/.well-known/mta-sts.txt
+    state: absent
+
+- name: Current MTA-STS policy
+  ansible.builtin.uri:
+    url: "https://127.0.0.1/api/v1/get/mta-sts/{{ mailcow_mta_sts.domain }}"
+    validate_certs: false
+    headers:
+      Host: "{{ mailcow_server_hostname }}"
+      X-API-Key: "{{ mailcow_api_key }}"
+  register: mailcow_mta_sts_current
+  no_log: true
+  when: mailcow_mta_sts | length > 0 and not ansible_check_mode
+
+- name: MTA-STS policy
+  ansible.builtin.uri:
+    url: "https://127.0.0.1/api/v1/{{ 'edit' if mailcow_mta_sts_current.json else 'add' }}/mta-sts"
+    method: POST
+    validate_certs: false
+    headers:
+      Host: "{{ mailcow_server_hostname }}"
+      X-API-Key: "{{ mailcow_api_key }}"
+    body_format: json
+    body: "{{ {'items': [mailcow_mta_sts.domain], 'attr': mta_sts} if mailcow_mta_sts_current.json else mta_sts }}"
+  vars:
+    mta_sts:
+      domain: "{{ mailcow_mta_sts.domain }}"
+      version: STSv1
+      mode: "{{ mailcow_mta_sts.mode }}"
+      mx: "{{ mailcow_mta_sts.mx }}"
+      max_age: "{{ mailcow_mta_sts.max_age }}"
+      active: 1
+  register: mailcow_mta_sts_set
+  changed_when: false
+  failed_when: (mailcow_mta_sts_set.json | first).type != 'success'
+  no_log: true
+  when: >-
+    mailcow_mta_sts | length > 0 and not ansible_check_mode and
+    (not mailcow_mta_sts_current.json or mailcow_mta_sts_current.json.mode != mailcow_mta_sts.mode
+     or mailcow_mta_sts_current.json.max_age | int != mailcow_mta_sts.max_age | int)
