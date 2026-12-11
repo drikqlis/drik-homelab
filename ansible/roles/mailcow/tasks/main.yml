@@ -116,11 +116,6 @@
     mode: "0700"
   when: mailcow_dump_dir | length > 0
 
-- name: Remove the old static MTA-STS file (mailcow serves the policy from its database)
-  ansible.builtin.file:
-    path: /opt/mailcow-dockerized/data/web/.well-known/mta-sts.txt
-    state: absent
-
 - name: Current MTA-STS policy
   ansible.builtin.uri:
     url: "https://127.0.0.1/api/v1/get/mta-sts/{{ mailcow_mta_sts.domain }}"
