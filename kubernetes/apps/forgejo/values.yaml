@@ -1,0 +1,86 @@
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 512Mi
+nodeSelector:
+  kubernetes.io/hostname: kube-5
+initContainers:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 128Mi
+test:
+  enabled: false
+persistence:
+  claimName: forgejo-data
+  size: 50Gi
+  storageClass: localpv-nvme
+gitea:
+  admin:
+    existingSecret: forgejo-admin
+    email: breakglass@git.drik.it
+  oauth:
+    - name: authentik
+      provider: openidConnect
+      existingSecret: forgejo-oauth
+      autoDiscoverUrl: https://auth.drik.it/application/o/forgejo/.well-known/openid-configuration
+      scopes: email profile
+      groupClaimName: groups
+      adminGroup: forgejo-admins
+  metrics:
+    enabled: true
+  additionalConfigFromEnvs:
+    - name: FORGEJO__DATABASE__PASSWD
+      valueFrom:
+        secretKeyRef:
+          name: forgejo-db
+          key: password
+  config:
+    APP_NAME: Drik Git
+    server:
+      DOMAIN: git.drik.it
+      ROOT_URL: https://git.drik.it/
+      DISABLE_SSH: true
+      START_SSH_SERVER: false
+    database:
+      DB_TYPE: postgres
+      HOST: forgejo-db-rw:5432
+      NAME: forgejo
+      USER: forgejo
+      SSL_MODE: require
+    service:
+      DISABLE_REGISTRATION: false
+      ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+      SHOW_REGISTRATION_BUTTON: false
+      REQUIRE_SIGNIN_VIEW: false
+      DEFAULT_KEEP_EMAIL_PRIVATE: true
+      ENABLE_NOTIFY_MAIL: false
+    oauth2_client:
+      ENABLE_AUTO_REGISTRATION: true
+      USERNAME: nickname
+      UPDATE_AVATAR: false
+    openid:
+      ENABLE_OPENID_SIGNIN: false
+      ENABLE_OPENID_SIGNUP: false
+    repository:
+      DEFAULT_PRIVATE: private
+      DEFAULT_BRANCH: main
+      ENABLE_PUSH_CREATE_USER: true
+      ENABLE_PUSH_CREATE_ORG: true
+      DEFAULT_PUSH_CREATE_PRIVATE: true
+    packages:
+      ENABLED: true
+    session:
+      PROVIDER: db
+    mailer:
+      ENABLED: false
+    actions:
+      ENABLED: false
+    metrics:
+      ENABLED: true
+    cron.update_checker:
+      ENABLED: false

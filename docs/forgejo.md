@@ -1,0 +1,21 @@
+# Forgejo (git.drik.it)
+
+Own git server: private repos, container and Helm registry. Internal Gateway only.
+
+## Where
+- App `kubernetes/apps/forgejo`: chart `oci://code.forgejo.org/forgejo-helm/forgejo` (Argo CD OCI repo `forgejo` in `argocd/values.yaml`), the chart's default Forgejo version (LTS line).
+- Pinned to kube-5: pod, database (CloudNativePG `forgejo-db`, 8 GiB) and data PVC `forgejo-data` (50 GiB, `localpv-nvme`: repos, packages, attachments, `app.ini`). Both PVCs are in the ZFS snapshots + syncoid to nas-1 ([zfs-snapshots.md](zfs-snapshots.md)).
+- Login: authentik OpenID Connect (`opentofu/authentik/forgejo.tf`), users made on first login (username = authentik username). Access and Forgejo admin: authentik group `forgejo-admins`. No self-registration, no mail.
+- Break-glass admin `breakglass` (local password) for when authentik is down: `bao kv get -mount=kv -field=admin_password k8s/forgejo`. The chart resets it to that value on every start.
+- Secrets (OpenBao `kv/k8s/forgejo`): `db_password`, `oauth_client_secret` (same value as `forgejo_client_secret` in `kv/opentofu/authentik/variables`), `admin_password`. Forgejo's own `SECRET_KEY`/`INTERNAL_TOKEN` are generated on the first start and live in `app.ini` on the data PVC.
+- Metrics: `/metrics` on the pod (VMPodScrape `forgejo`), blocked on the Gateway (404). In the `sites` check.
+
+## Use
+- Clone/push over HTTPS only (no SSH): `git clone https://git.drik.it/<org>/<repo>.git`. Auth for git and registries: a personal access token (Settings > Applications) as the password.
+- Push to a new path creates the repo (private) or org: `git push https://git.drik.it/<org>/<repo>.git main`.
+- Packages (images, charts) are readable without login when the owner (org) is public; repos stay private. Images: `git.drik.it/<org>/<image>:<tag>` (`docker login git.drik.it`). Helm: `https://git.drik.it/api/packages/<org>/helm`.
+
+## Gotchas
+- `strategy: Recreate` (chart default): one pod with an RWO volume, a short outage on every rollout.
+- Changing the authentik source: edit `gitea.oauth` in values; the init container updates the auth source by name on the next start.
+- The DNS override `git.drik.it` -> internal Gateway is set by hand in OPNsense ([gateway.md](gateway.md)).
