@@ -15,3 +15,39 @@ spec:
     - backendRefs:
         - name: woodpecker-server
           port: 80
+    - matches:
+        - path:
+            type: Exact
+            value: /
+          method: GET
+        - path:
+            type: Exact
+            value: /login
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /authorize
+            statusCode: 302
+    - matches:
+        - path:
+            type: Exact
+            value: /
+          method: GET
+          headers:
+            - name: Cookie
+              type: RegularExpression
+              value: (^|.*; *)user_sess=.*
+        - path:
+            type: Exact
+            value: /login
+          method: GET
+          queryParams:
+            - name: error
+              type: RegularExpression
+              value: .+
+      backendRefs:
+        - name: woodpecker-server
+          port: 80
