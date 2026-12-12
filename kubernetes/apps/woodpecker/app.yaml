@@ -1,0 +1,4 @@
+namespace: woodpecker
+repoURL: https://woodpecker-ci.org/
+chart: woodpecker
+version: 3.7.8

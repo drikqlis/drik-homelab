@@ -186,6 +186,7 @@ spec:
       targets:
         - https://argo.drik.it
         - https://aur.drik.it
+        - https://ci.drik.it
         - https://auth.drik.it
         - https://baz.drik.it
         - https://dagonite-empire.drik.it

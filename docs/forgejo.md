@@ -14,6 +14,8 @@ Own git server: private repos, container and Helm registry. Internal Gateway onl
 - New repos get the default branch `master`; pushed repos keep theirs.
 - Metrics: `/metrics` on the pod (VMPodScrape `forgejo`), blocked on the Gateway (404). In the `sites` check.
 
+- OpenTofu `opentofu/forgejo` (provider go-gitea/gitea, Forgejo's API is Gitea-compatible): orgs `lab`, `apps`, `mods`, `ai`, `forks` and their owners, OAuth2 apps (Woodpecker). Token of `drikadmin` in `kv/opentofu/forgejo/provider` (`token`). Users and repos are not in OpenTofu.
+
 ## Use
 - Clone/push over HTTPS only (no SSH): `git clone https://git.drik.it/<org>/<repo>.git`. Auth for git and registries: a personal access token (Settings > Applications) as the password.
 - Push to a new path creates the repo (private) or org: `git push https://git.drik.it/<org>/<repo>.git main`.

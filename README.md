@@ -49,7 +49,7 @@ Next is `configure.yml` that is responsible for, guess what, configuration of al
 - **Kubernetes installation** - for bootstraping my Kubernetes cluster and adding new nodes. I use kubeadm, cilium and kube-vip with BGP configured on my opnSense router for load-balancing. I know I could use kubespray but I wanted to learn, besides I use Arch and it is not supported.
 
 ## 🌍 OpenTofu (Terraform)
-Currently I use OpenTofu for OpenBao, my Hetzner servers, my DNS at Cloudflare ([docs/dns.md](docs/dns.md)), mail ([docs/mail.md](docs/mail.md)) and parts of my Authentik instance. I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
+Currently I use OpenTofu for OpenBao, my Hetzner servers, my DNS at Cloudflare ([docs/dns.md](docs/dns.md)), mail ([docs/mail.md](docs/mail.md)), parts of my Authentik instance and the organizations and OAuth apps of my Forgejo ([docs/forgejo.md](docs/forgejo.md)). I would also like to create my VMs in libvirt using OpenTofu. I hope to implement this and more in near future.
 - [ ] Libvirt VM creation
 - [ ] Authentik management
 
@@ -72,6 +72,7 @@ I manage my Kubernetes cluster using Argo CD and Helm. For deployments that do n
 ### Deployments
 - [Authentik](https://goauthentik.io/) - used for SSO and identity management for all my services.
 - [Forgejo](https://forgejo.org) - [own git server](docs/forgejo.md) with container and Helm registry.
+- [Woodpecker CI](https://woodpecker-ci.org) - [CI](docs/woodpecker.md) for the Forgejo repos, every step its own pod.
 - [Jellyfin](https://jellyfin.org) - opensource Software Media System for all things media.
 - [Vaultwarden](https://github.com/dani-garcia/vaultwarden) - unofficial Bitwarden compatible server written in Rust used for password management.
 - [Dagonite Empire](https://github.com/KrystianKempski/DagoniteEmpire) - comprehensive tool for starting an online, text-based RPG campaign.
