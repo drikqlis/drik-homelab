@@ -69,6 +69,7 @@ spec:
 ```
 - A changed value reaches the Secret within an hour. Most apps read it only when they start: restart them (`signal-cli` re-reads its `tokens` by itself).
 - Check: `kubectl get clustersecretstore,externalsecret -A`.
+- Shared values live once under `kv/k8s/shared/`, read by each app's ExternalSecret through `data` entries: `smtp-noreply` (`username`, `password`: the noreply@drik.it mailbox for authentik, vaultwarden, oCIS, dagonite-empire(-dev), Forgejo). A password change there reaches every app within ESO's refresh (1 h default; apps that read mail settings only at start need a restart).
 - Every ExternalSecret can read all of `kv/k8s/`, so only cluster admins may create them (`rbac.aggregateTo*` off).
 - No validation webhook: a mistake shows up in the ExternalSecret's status, not when it is applied.
 - Deleting an ExternalSecret deletes its Secret. The CRDs stay when the Helm release is removed, otherwise every Secret would go with them.
