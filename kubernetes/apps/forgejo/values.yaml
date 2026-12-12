@@ -88,6 +88,10 @@ gitea:
       DEFAULT_PUSH_CREATE_PRIVATE: true
     packages:
       ENABLED: true
+    ui:
+      DEFAULT_THEME: forgejo-dark
+    webhook:
+      ALLOWED_HOST_LIST: ci.drik.it
     session:
       PROVIDER: db
     mailer:
