@@ -8,7 +8,6 @@ locals {
   }
 }
 
-# public so packages are pullable without login; repos stay private (docs/forgejo.md)
 resource "gitea_org" "org" {
   for_each                      = local.orgs
   name                          = each.key

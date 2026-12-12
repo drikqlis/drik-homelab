@@ -15,7 +15,7 @@ terraform {
   }
 }
 
-# login: docs/openbao.md; token of the Forgejo admin drikadmin (docs/forgejo.md)
+# login: docs/openbao.md
 provider "vault" {
   skip_child_token = true
 }

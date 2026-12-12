@@ -30,7 +30,6 @@ spec:
         cpu: 100m
         memory: 1Gi
 ---
-# steps reach each other, DNS, the internet and git.drik.it, nothing else at home
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

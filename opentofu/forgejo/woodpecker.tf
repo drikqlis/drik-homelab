@@ -1,4 +1,3 @@
-# Woodpecker at ci.drik.it (kubernetes/apps/woodpecker, docs/woodpecker.md): login through Forgejo
 resource "gitea_oauth2_app" "woodpecker" {
   name                = "woodpecker"
   redirect_uris       = ["https://ci.drik.it/authorize"]

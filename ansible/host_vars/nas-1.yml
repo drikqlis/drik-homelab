@@ -45,7 +45,6 @@ zfs_zpools:
       - name: media
       - name: cloud
       - name: kube-hdd
-      # throwaway Kubernetes volumes (StorageClass nfs-scratch): no snapshots, not in restic
       - name: kube-scratch
         snapshots_enabled: false
       - name: other-hdd
