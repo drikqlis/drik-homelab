@@ -10,8 +10,8 @@ spec:
     - missingkey=error
   generators:
     - git:
-        repoURL: https://github.com/drikqlis/drik-homelab.git
-        revision: main
+        repoURL: https://git.drik.it/lab/driklab.git
+        revision: master
         files:
           - path: kubernetes/apps/*/app.yaml
   syncPolicy:
@@ -37,8 +37,8 @@ spec:
             releaseName: '{{ .path.basename }}'
             valueFiles:
               - $homelab/{{ .path.path }}/values.yaml
-        - repoURL: https://github.com/drikqlis/drik-homelab.git
-          targetRevision: main
+        - repoURL: https://git.drik.it/lab/driklab.git
+          targetRevision: master
           ref: homelab
           path: '{{ .path.path }}'
           directory:

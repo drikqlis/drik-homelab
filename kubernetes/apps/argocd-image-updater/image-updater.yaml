@@ -8,8 +8,8 @@ spec:
   writeBackConfig:
     method: git:secret:argocd/argocd-image-updater-secrets
     gitConfig:
-      repository: git@github.com:drikqlis/drik-homelab.git
-      branch: main
+      repository: https://git.drik.it/lab/driklab.git
+      branch: master
   applicationRefs:
     - namePattern: jagodanki
       writeBackConfig:

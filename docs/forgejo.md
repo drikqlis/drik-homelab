@@ -17,6 +17,8 @@ Own git server: private repos, container and Helm registry. Internal Gateway onl
 
 - OpenTofu `opentofu/forgejo` (provider go-gitea/gitea, Forgejo's API is Gitea-compatible): orgs `lab`, `apps`, `mods`, `ai`, `forks` and their owners, OAuth2 apps (Woodpecker). Token of `drikadmin` in `kv/opentofu/forgejo/provider` (`token`). Users and repos are not in OpenTofu.
 
+- Bot user `drikbot` (OpenTofu `drikbot.tf`, avatar = DrikBot's Signal picture): team `bots` in `lab` (code + packages write) and `apps` (code read, packages write). Token (`write:repository`, `write:package`, `read:user`) in `kv/k8s/shared/forgejo-drikbot` (`username`, `token`): Argo CD, the Image Updater, CI image pushes. Made with `forgejo admin user generate-access-token --username drikbot` (the provider can only make tokens for its own user).
+
 ## Use
 - Clone/push over HTTPS only (no SSH): `git clone https://git.drik.it/<org>/<repo>.git`. Auth for git and registries: a personal access token (Settings > Applications) as the password.
 - Push to a new path creates the repo (private) or org: `git push https://git.drik.it/<org>/<repo>.git main`.
