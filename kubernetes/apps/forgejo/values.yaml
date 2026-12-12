@@ -6,8 +6,6 @@ resources:
     memory: 512Mi
   limits:
     memory: 512Mi
-nodeSelector:
-  kubernetes.io/hostname: kube-5
 initContainers:
   resources:
     requests:
@@ -24,7 +22,7 @@ persistence:
 gitea:
   admin:
     existingSecret: forgejo-admin
-    email: breakglass@git.drik.it
+    email: admin@drik.it
   oauth:
     - name: authentik
       provider: openidConnect
@@ -41,8 +39,18 @@ gitea:
         secretKeyRef:
           name: forgejo-db
           key: password
+    - name: FORGEJO__MAILER__USER
+      valueFrom:
+        secretKeyRef:
+          name: forgejo-smtp
+          key: username
+    - name: FORGEJO__MAILER__PASSWD
+      valueFrom:
+        secretKeyRef:
+          name: forgejo-smtp
+          key: password
   config:
-    APP_NAME: Drik Git
+    APP_NAME: DrikGit
     server:
       DOMAIN: git.drik.it
       ROOT_URL: https://git.drik.it/
@@ -60,7 +68,7 @@ gitea:
       SHOW_REGISTRATION_BUTTON: false
       REQUIRE_SIGNIN_VIEW: false
       DEFAULT_KEEP_EMAIL_PRIVATE: true
-      ENABLE_NOTIFY_MAIL: false
+      ENABLE_NOTIFY_MAIL: true
     oauth2_client:
       ENABLE_AUTO_REGISTRATION: true
       USERNAME: nickname
@@ -70,7 +78,7 @@ gitea:
       ENABLE_OPENID_SIGNUP: false
     repository:
       DEFAULT_PRIVATE: private
-      DEFAULT_BRANCH: main
+      DEFAULT_BRANCH: master
       ENABLE_PUSH_CREATE_USER: true
       ENABLE_PUSH_CREATE_ORG: true
       DEFAULT_PUSH_CREATE_PRIVATE: true
@@ -79,7 +87,11 @@ gitea:
     session:
       PROVIDER: db
     mailer:
-      ENABLED: false
+      ENABLED: true
+      PROTOCOL: smtps
+      SMTP_ADDR: mail.drik.it
+      SMTP_PORT: 465
+      FROM: DrikGit <noreply@drik.it>
     actions:
       ENABLED: false
     metrics:

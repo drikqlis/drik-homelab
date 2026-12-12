@@ -43,9 +43,6 @@ spec:
       memory: 256Mi
     limits:
       memory: 256Mi
-  affinity:
-    nodeSelector:
-      kubernetes.io/hostname: kube-5
   bootstrap:
     initdb:
       database: forgejo

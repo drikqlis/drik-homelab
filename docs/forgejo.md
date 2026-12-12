@@ -4,10 +4,12 @@ Own git server: private repos, container and Helm registry. Internal Gateway onl
 
 ## Where
 - App `kubernetes/apps/forgejo`: chart `oci://code.forgejo.org/forgejo-helm/forgejo` (Argo CD OCI repo `forgejo` in `argocd/values.yaml`), Forgejo version pinned in `values.yaml` `image.tag` (newest stable, not the chart's LTS default; user 2026-12-12: update often). Update: bump `image.tag` (and the chart `version` in app.yaml) in one PR; read the Forgejo release notes for breaking changes first. No downgrades: a newer version migrates the database.
-- Pinned to kube-5: pod, database (CloudNativePG `forgejo-db`, 8 GiB) and data PVC `forgejo-data` (50 GiB, `localpv-nvme`: repos, packages, attachments, `app.ini`). Both PVCs are in the ZFS snapshots + syncoid to nas-1 ([zfs-snapshots.md](zfs-snapshots.md)).
-- Login: authentik OpenID Connect (`opentofu/authentik/forgejo.tf`), users made on first login (username = authentik username). Access and Forgejo admin: authentik group `forgejo-admins`. No self-registration, no mail.
-- Break-glass admin `breakglass` (local password) for when authentik is down: `bao kv get -mount=kv -field=admin_password k8s/forgejo`. The chart resets it to that value on every start.
-- Secrets (OpenBao `kv/k8s/forgejo`): `db_password`, `oauth_client_secret` (same value as `forgejo_client_secret` in `kv/opentofu/authentik/variables`), `admin_password`. Forgejo's own `SECRET_KEY`/`INTERNAL_TOKEN` are generated on the first start and live in `app.ini` on the data PVC.
+- No node pinning: the scheduler picks the node on the first start, the `localpv-nvme` volumes then keep the pod and database there (moves: Homelab rightsizing task). Database CloudNativePG `forgejo-db` (8 GiB), data PVC `forgejo-data` (50 GiB: repos, packages, attachments, `app.ini`). Both PVCs are in the ZFS snapshots + syncoid to nas-1 ([zfs-snapshots.md](zfs-snapshots.md)).
+- Login: authentik OpenID Connect (`opentofu/authentik/forgejo.tf`), users made on first login (username = authentik username). Access and Forgejo admin: authentik group `forgejo-admins`. Self-registration only through authentik (`ALLOW_ONLY_EXTERNAL_REGISTRATION`; with `DISABLE_REGISTRATION` the OIDC login could not create accounts).
+- Break-glass admin `drikadmin` (`admin` is a reserved name in Forgejo; local password) for when authentik is down: `bao kv get -mount=kv -field=admin_password k8s/forgejo`. The chart resets it to that value on every start.
+- Secrets (OpenBao `kv/k8s/forgejo`): `db_password`, `oauth_client_secret` (same value as `forgejo_client_secret` in `kv/opentofu/authentik/variables`), `admin_password`, `smtp_username`/`smtp_password` (the noreply@drik.it mailbox, copy of the ones in `kv/k8s/vaultwarden` and `kv/k8s/authentik`: change all on a password change). Forgejo's own `SECRET_KEY`/`INTERNAL_TOKEN` are generated on the first start and live in `app.ini` on the data PVC.
+- Mail: notifications from `DrikGit <noreply@drik.it>` over mail.drik.it:465.
+- New repos get the default branch `master`; pushed repos keep theirs.
 - Metrics: `/metrics` on the pod (VMPodScrape `forgejo`), blocked on the Gateway (404). In the `sites` check.
 
 ## Use
