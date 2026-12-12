@@ -21,14 +21,3 @@ resource "gitea_team_membership" "owner" {
   username = "mateusz"
 }
 
-import {
-  for_each = local.orgs
-  to       = gitea_org.org[each.key]
-  id       = each.value.id
-}
-
-import {
-  for_each = local.orgs
-  to       = gitea_team_membership.owner[each.key]
-  id       = "${each.value.owners_team}/mateusz"
-}
