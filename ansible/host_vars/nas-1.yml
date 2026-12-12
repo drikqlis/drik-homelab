@@ -47,6 +47,8 @@ zfs_zpools:
       - name: kube-hdd
       - name: kube-scratch
         snapshots_enabled: false
+        owner: nas
+        mode: "0750"
       - name: other-hdd
       - name: backup
         snapshot_template: backup
