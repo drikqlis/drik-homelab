@@ -1,0 +1,4 @@
+namespace: forgejo
+repoURL: code.forgejo.org/forgejo-helm
+chart: forgejo
+version: 17.3.4

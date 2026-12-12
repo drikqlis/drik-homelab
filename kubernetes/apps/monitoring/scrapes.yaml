@@ -151,6 +151,25 @@ spec:
         - targetLabel: job
           replacement: authentik
 ---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: forgejo
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - forgejo
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      relabelConfigs:
+        - targetLabel: job
+          replacement: forgejo
+---
 # every HTTPRoute host, through the gateways
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
@@ -171,6 +190,7 @@ spec:
         - https://baz.drik.it
         - https://dagonite-empire.drik.it
         - https://dagonite-empire-dev.drik.it
+        - https://git.drik.it
         - https://grafana.drik.it
         - https://immich.drik.it
         - https://jagodanki.drik.it

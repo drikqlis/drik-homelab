@@ -71,6 +71,7 @@ I manage my Kubernetes cluster using Argo CD and Helm. For deployments that do n
 
 ### Deployments
 - [Authentik](https://goauthentik.io/) - used for SSO and identity management for all my services.
+- [Forgejo](https://forgejo.org) - [own git server](docs/forgejo.md) with container and Helm registry.
 - [Jellyfin](https://jellyfin.org) - opensource Software Media System for all things media.
 - [Vaultwarden](https://github.com/dani-garcia/vaultwarden) - unofficial Bitwarden compatible server written in Rust used for password management.
 - [Dagonite Empire](https://github.com/KrystianKempski/DagoniteEmpire) - comprehensive tool for starting an online, text-based RPG campaign.
