@@ -45,6 +45,9 @@ zfs_zpools:
       - name: media
       - name: cloud
       - name: kube-hdd
+      # throwaway Kubernetes volumes (StorageClass nfs-scratch): no snapshots, not in restic
+      - name: kube-scratch
+        snapshots_enabled: false
       - name: other-hdd
       - name: backup
         snapshot_template: backup
@@ -66,6 +69,8 @@ nfs_server_root_access: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ansib
 nfs_server_shares:
   - mount_point: /srv/nfs/kube-hdd
     source: /mnt/kube-hdd
+  - mount_point: /srv/nfs/kube-scratch
+    source: /mnt/kube-scratch
   - mount_point: /srv/nfs/media
     source: /mnt/media
   - mount_point: /srv/nfs/cloud

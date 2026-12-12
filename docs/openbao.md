@@ -47,7 +47,7 @@ A list is easier in an editor: `bao kv get -format=json -field=zfs_devices kv/an
 OpenBao down: every run needs the user name and sudo password from it. Put `user_name`, `user_password` and what the role needs (`openbao_client_ips` for the `openbao` group) into a temporary file outside the repo and add `-e @<file>`.
 
 ## OpenTofu
-`hetzner` and `authentik` use the same login. `kv/opentofu/<folder>/provider`: API tokens, read while OpenTofu runs, never saved in the state. `kv/opentofu/<folder>/variables`: private values (end up in the state).
+`hetzner`, `authentik` and `forgejo` use the same login. `kv/opentofu/<folder>/provider`: API tokens, read while OpenTofu runs, never saved in the state. `kv/opentofu/<folder>/variables`: private values (end up in the state).
 
 ## Kubernetes
 External Secrets Operator (`apps/external-secrets`) copies values from `kv/k8s/<app>` (named like the folder in `apps/`) into Kubernetes Secrets. `ClusterSecretStore` `openbao` (`apps/external-secrets-store`) holds the address, the CA and the login: the operator's own service account token, accepted by `auth/kubernetes`, read-only and only below `kv/k8s/`.
