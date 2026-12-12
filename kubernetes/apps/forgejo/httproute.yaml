@@ -17,6 +17,29 @@ spec:
           port: 3000
     - matches:
         - path:
+            type: Exact
+            value: /user/login
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /user/oauth2/authentik
+            statusCode: 302
+    - matches:
+        - path:
+            type: Exact
+            value: /user/login
+          method: GET
+          queryParams:
+            - name: local
+              value: "1"
+      backendRefs:
+        - name: forgejo-http
+          port: 3000
+    - matches:
+        - path:
             type: PathPrefix
             value: /metrics
       filters:

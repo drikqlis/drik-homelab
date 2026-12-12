@@ -56,6 +56,7 @@ gitea:
       ROOT_URL: https://git.drik.it/
       DISABLE_SSH: true
       START_SSH_SERVER: false
+      LANDING_PAGE: explore
     database:
       DB_TYPE: postgres
       HOST: forgejo-db-rw:5432
