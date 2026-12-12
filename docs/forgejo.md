@@ -10,6 +10,7 @@ Own git server: private repos, container and Helm registry. Internal Gateway onl
 - Not logged in: Explore (repos, users, orgs, code search) needs login, users are `limited` (profiles only for logged-in users; `DEFAULT_USER_VISIBILITY`, existing users set by hand). Orgs stay public so packages are pullable without login (an org page shows its name and packages). The global `[service] REQUIRE_SIGNIN_VIEW` stays off: it would also block anonymous package pulls.
 - Break-glass admin `drikadmin` (`admin` is a reserved name in Forgejo; local password) for when authentik is down: `bao kv get -mount=kv -field=admin_password k8s/forgejo`. The chart resets it to that value on every start.
 - Secrets (OpenBao `kv/k8s/forgejo`): `db_password`, `oauth_client_secret` (same value as `forgejo_client_secret` in `kv/opentofu/authentik/variables`), `admin_password`. Mail login: the shared `kv/k8s/shared/smtp-noreply` ([openbao.md](openbao.md)). Forgejo's own `SECRET_KEY`/`INTERNAL_TOKEN` are generated on the first start and live in `app.ini` on the data PVC.
+- Webhooks only to `ci.drik.it` (`[webhook] ALLOWED_HOST_LIST`; the default `external` blocks private addresses, and ci.drik.it is 192.168.101.12). A new webhook target goes into that list.
 - Mail: notifications from `DrikGit <noreply@drik.it>` over mail.drik.it:465.
 - New repos get the default branch `master`; pushed repos keep theirs.
 - Metrics: `/metrics` on the pod (VMPodScrape `forgejo`), blocked on the Gateway (404). In the `sites` check.
