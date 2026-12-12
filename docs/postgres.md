@@ -12,4 +12,4 @@ Every app database is a CloudNativePG `Cluster` in the app's folder (`kubernetes
 Copy `database.yaml` from vaultwarden (ExternalSecret for the owner password + Cluster), `imageCatalogRef` name `postgresql`. Memory request = limit. No node pinning: the scheduler picks the node, the `localpv-nvme` volume keeps it there.
 
 ## Backups
-No Barman/S3: the volumes are in the ZFS snapshot chain (hourly, nas-1 nightly, Google Drive) ([zfs-snapshots.md](zfs-snapshots.md), [backups.md](backups.md)). PostgreSQL starts from such a snapshot like after a power cut. Restore steps: temporary Cluster, `scripts/restore-volume.sh` (tested 2026-12-09 with vaultwarden).
+No Barman/S3: the volumes are in the ZFS snapshot chain (hourly, nas-1 nightly, Google Drive) ([zfs-snapshots.md](zfs-snapshots.md), [backups.md](backups.md)). PostgreSQL starts from such a snapshot like after a power cut. Restore: a temporary Cluster, hibernate it, copy the snapshot from nas-1 into its volume, wake it (tested 2026-12-09 with vaultwarden; script and exact steps in the private homelab notes).
